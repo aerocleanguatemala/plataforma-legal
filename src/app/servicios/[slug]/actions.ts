@@ -7,6 +7,7 @@ import { and, eq } from "drizzle-orm";
 import { computeQuote } from "@/lib/quote/engine";
 import { pricingConfigSchema, type Answers } from "@/lib/quote/types";
 import { newReference } from "@/lib/requests/reference";
+import { getSession } from "@/lib/session";
 
 export type SubmitState = {
   error?: string;
@@ -81,6 +82,7 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
     return { error: "Faltan respuestas obligatorias sobre el servicio.", values };
   }
 
+  const session = await getSession();
   const now = new Date();
   let reference = "";
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -92,6 +94,7 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
           .values({
             reference,
             serviceId: service.id,
+            userId: session?.user.id ?? null,
             contactName: input.contactName,
             contactEmail: input.contactEmail,
             contactPhone: input.contactPhone,
@@ -121,5 +124,5 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
     }
   }
 
-  redirect(`/solicitud/${reference}`);
+  redirect(session ? `/portal/solicitudes/${reference}?nueva=1` : `/solicitud/${reference}`);
 }

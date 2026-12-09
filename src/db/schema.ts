@@ -12,6 +12,9 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import type { PricingConfig, Quote, Answers } from "@/lib/quote/types";
+import { user } from "./auth-schema";
+
+export * from "./auth-schema";
 
 /**
  * Jurisdicciones: permite expandir a otros países de LatAm sin cambiar el esquema.
@@ -104,6 +107,8 @@ export const serviceRequests = pgTable("service_requests", {
   serviceId: uuid("service_id")
     .notNull()
     .references(() => services.id),
+  /** Cuenta del cliente, si solicitó con sesión iniciada. */
+  userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
   status: requestStatusEnum("status").notNull().default("nueva"),
   contactName: text("contact_name").notNull(),
   contactEmail: text("contact_email").notNull(),
@@ -120,6 +125,21 @@ export const serviceRequests = pgTable("service_requests", {
   acceptedPrivacyAt: timestamp("accepted_privacy_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Documentos que el cliente o la firma suben a una solicitud. El archivo vive fuera de /public. */
+export const documents = pgTable("documents", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  requestId: uuid("request_id")
+    .notNull()
+    .references(() => serviceRequests.id, { onDelete: "cascade" }),
+  uploadedBy: text("uploaded_by").notNull(), // "cliente:<userId>" o "admin:<usuario>"
+  fileName: text("file_name").notNull(),
+  mimeType: text("mime_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  sha256: varchar("sha256", { length: 64 }).notNull(),
+  storageKey: text("storage_key").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 /** Bitácora de auditoría: cada cambio relevante en una solicitud queda registrado. */

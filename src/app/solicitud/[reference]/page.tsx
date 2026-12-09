@@ -67,7 +67,13 @@ async function Confirmation({ params }: { params: PageProps<"/solicitud/[referen
         <li><b className="text-ink">3.</b> Con tu aprobación y pago, iniciamos el trabajo.</li>
       </ol>
 
-      <Link href="/servicios" className="mt-10 inline-block text-sm font-medium text-brand">← Volver a servicios</Link>
+      <div className="mt-10 rounded-2xl bg-paper p-5 text-sm">
+        <p className="font-medium">Guarda tu código de seguimiento</p>
+        <p className="mt-1 text-ink-soft">
+          Para tus próximos trámites, <Link href="/registro" className="font-medium text-brand">crea una cuenta</Link> y podrás ver el estado y compartir documentos de forma segura desde tu portal.
+        </p>
+      </div>
+      <Link href="/servicios" className="mt-8 inline-block text-sm font-medium text-brand">← Volver a servicios</Link>
     </div>
   );
 }
