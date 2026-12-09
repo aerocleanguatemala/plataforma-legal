@@ -12,6 +12,7 @@ import { ROLE_LABELS, requireStaff } from "@/lib/staff";
 import { applyCredit, releaseCredit } from "@/app/admin/suscripciones/actions";
 import { coveringAllowances, hasBalance } from "@/lib/subscriptions/period";
 import { getCreditForRequest, getOpenSubscriptionForClient, SUBSCRIPTION_STATUS_LABELS } from "@/lib/subscriptions/data";
+import { CaseSection } from "./case-section";
 import { addNote, assignRequest, changeStatus, saveConflictCheck, setDocumentVisibility } from "./actions";
 
 export const metadata: Metadata = { title: "Panel · Solicitud", robots: { index: false } };
@@ -199,6 +200,15 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
             </section>
           )}
 
+          <CaseSection
+            requestId={r.id}
+            isLitigation={isLitigation}
+            caseFile={data.caseFile}
+            deadlines={data.deadlines}
+            staff={staffList}
+            defaultResponsible={r.assignedTo}
+          />
+
           <section className={box}>
             <h2 className="font-semibold">Comunicación</h2>
             <ActionForm action={addNote} submitLabel="Guardar" className="mt-3 text-sm">
@@ -354,6 +364,11 @@ function describe(type: string, d: Record<string, unknown>) {
     case "estado_cambiado": return `Estado: ${st(d.de)} → ${st(d.a)}`;
     case "documento": return `Documento en el portal: ${d.fileName}`;
     case "documento_generado": return `Documento generado: ${d.fileName}${d.borrador ? " (borrador)" : ""}`;
+    case "etapa": return `Etapa: ${d.etapa}`;
+    case "etapa_interna": return `Etapa (interna): ${d.etapa}`;
+    case "plazo_agregado": return `Agenda: ${d.titulo}`;
+    case "plazo_cumplido": return `Cumplido: ${d.titulo}`;
+    case "plazo_cancelado": return `Cancelado: ${d.titulo}`;
     case "credito_usado": return `Cubierta por el plan: ${d.credito}`;
     case "credito_devuelto": return "Crédito del plan devuelto";
     case "documento_ocultado": return `Documento ocultado al cliente: ${d.fileName}`;

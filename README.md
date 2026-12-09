@@ -57,6 +57,13 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - El cobro de la mensualidad se registra fuera de la plataforma hasta integrar una pasarela de pago.
 - Planes de ejemplo (borrador, sin precio): `npm run planes-ejemplo`.
 
+## Entrega 8: expedientes y agenda
+- En cada solicitud: número de expediente, juzgado u órgano (o registro), etapa y abogado de la contraparte (solo litigio). La etapa puede mostrarse al cliente.
+- Audiencias, plazos y diligencias con fecha (y hora opcional, hora de Guatemala), lugar, responsable, notas internas; se marcan cumplidos, cancelados o se reabren. Las fechas las ingresa el abogado: **la plataforma no calcula plazos legales**.
+- Agenda de la firma (`/admin/agenda`): vencidos sin cumplir, hoy, mañana, próximos 7 días y más adelante; filtro "a mi cargo".
+- El cliente ve en su portal la etapa y las próximas fechas que la firma marcó visibles (sin notas internas).
+- Métricas: plazos vencidos sin cumplir y fechas de los próximos 7 días.
+
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.
 

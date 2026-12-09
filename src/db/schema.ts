@@ -381,6 +381,50 @@ export const creditUses = pgTable("credit_uses", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Datos del expediente de un asunto (litigio, trámite registral, etc.). Uno por solicitud. */
+export const caseFiles = pgTable("case_files", {
+  requestId: uuid("request_id")
+    .primaryKey()
+    .references(() => serviceRequests.id, { onDelete: "cascade" }),
+  caseNumber: text("case_number").notNull().default(""),
+  court: text("court").notNull().default(""),
+  stage: text("stage").notNull().default(""),
+  opposingCounsel: text("opposing_counsel").notNull().default(""),
+  /** Etapa visible en el portal del cliente. */
+  stageVisibleToClient: boolean("stage_visible_to_client").notNull().default(true),
+  updatedBy: text("updated_by"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Audiencias, plazos y diligencias. Las fechas las ingresa el abogado: la plataforma no calcula plazos legales.
+ * allDay: solo fecha (vence al final del día en Guatemala).
+ */
+export const deadlineKindEnum = pgEnum("deadline_kind", ["audiencia", "plazo", "diligencia", "otro"]);
+export const deadlineStatusEnum = pgEnum("deadline_status", ["pendiente", "cumplido", "cancelado"]);
+export const caseDeadlines = pgTable(
+  "case_deadlines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => serviceRequests.id, { onDelete: "cascade" }),
+    kind: deadlineKindEnum("kind").notNull(),
+    title: text("title").notNull(),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+    allDay: boolean("all_day").notNull().default(true),
+    location: text("location").notNull().default(""),
+    responsibleId: text("responsible_id").references(() => user.id, { onDelete: "set null" }),
+    status: deadlineStatusEnum("status").notNull().default("pendiente"),
+    visibleToClient: boolean("visible_to_client").notNull().default(false),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by").notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("case_deadlines_due_idx").on(t.status, t.dueAt)],
+);
+
 export type Service = typeof services.$inferSelect;
 export type ServiceCategory = typeof serviceCategories.$inferSelect;
 export type ServiceRequest = typeof serviceRequests.$inferSelect;
@@ -389,3 +433,4 @@ export type DocumentTemplate = typeof documentTemplates.$inferSelect;
 export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
 export type PlanAllowance = typeof planAllowances.$inferSelect;
 export type Subscription = typeof subscriptions.$inferSelect;
+export type CaseDeadline = typeof caseDeadlines.$inferSelect;

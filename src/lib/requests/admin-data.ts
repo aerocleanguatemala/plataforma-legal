@@ -1,6 +1,8 @@
 import "server-only";
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import {
+  caseDeadlines,
+  caseFiles,
   clients,
   conflictChecks,
   db,
@@ -43,13 +45,15 @@ export async function getRequestForStaff(reference: string) {
     .limit(1);
   if (!row) return null;
   const id = row.r.id;
-  const [events, notes, docs, checks] = await Promise.all([
+  const [events, notes, docs, checks, caseFile, deadlines] = await Promise.all([
     db.select().from(requestEvents).where(eq(requestEvents.requestId, id)).orderBy(desc(requestEvents.createdAt)),
     db.select().from(requestNotes).where(eq(requestNotes.requestId, id)).orderBy(desc(requestNotes.createdAt)),
     db.select().from(documents).where(eq(documents.requestId, id)).orderBy(desc(documents.createdAt)),
     db.select().from(conflictChecks).where(eq(conflictChecks.requestId, id)).orderBy(desc(conflictChecks.createdAt)),
+    db.select().from(caseFiles).where(eq(caseFiles.requestId, id)).limit(1).then((x) => x[0] ?? null),
+    db.select().from(caseDeadlines).where(eq(caseDeadlines.requestId, id)).orderBy(asc(caseDeadlines.dueAt)),
   ]);
-  return { ...row, isLitigation: row.categorySlug === LITIGATION_CATEGORY, events, notes, docs, checks };
+  return { ...row, isLitigation: row.categorySlug === LITIGATION_CATEGORY, events, notes, docs, checks, caseFile, deadlines };
 }
 
 /** Nombres a revisar en una solicitud: el cliente (persona y empresa) y las contrapartes declaradas. */

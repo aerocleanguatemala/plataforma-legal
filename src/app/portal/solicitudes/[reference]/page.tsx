@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
-import { db, documents, requestEvents, requestNotes, serviceRequests, services } from "@/db";
+import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
+import { caseDeadlines, caseFiles, db, documents, requestEvents, requestNotes, serviceRequests, services } from "@/db";
+import { formatDue, KIND_LABELS } from "@/lib/cases/format";
 import { requireUser } from "@/lib/session";
 import { COMPONENT_KIND_LABELS, COMPONENT_KINDS } from "@/lib/quote/types";
 import { formatMoney } from "@/lib/quote/engine";
@@ -20,7 +21,7 @@ export default function Page(props: PageProps<"/portal/solicitudes/[reference]">
   );
 }
 
-const CLIENT_EVENTS = ["creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto"];
+const CLIENT_EVENTS = ["creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa"];
 
 const fmtDate = (d: Date) =>
   d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
@@ -40,7 +41,7 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
   const { r } = row;
 
   // El cliente solo ve eventos pensados para él; asignaciones y revisiones de conflictos son internas.
-  const [events, docs, messages] = await Promise.all([
+  const [events, docs, messages, caseFile, upcoming] = await Promise.all([
     db
       .select()
       .from(requestEvents)
@@ -56,6 +57,13 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
       .from(requestNotes)
       .where(and(eq(requestNotes.requestId, r.id), eq(requestNotes.visibility, "cliente")))
       .orderBy(desc(requestNotes.createdAt)),
+    db.select().from(caseFiles).where(eq(caseFiles.requestId, r.id)).limit(1).then((x) => x[0] ?? null),
+    // Solo lo que la firma marcó visible, pendiente, sin notas internas.
+    db
+      .select({ id: caseDeadlines.id, kind: caseDeadlines.kind, title: caseDeadlines.title, dueAt: caseDeadlines.dueAt, allDay: caseDeadlines.allDay, location: caseDeadlines.location })
+      .from(caseDeadlines)
+      .where(and(eq(caseDeadlines.requestId, r.id), eq(caseDeadlines.visibleToClient, true), eq(caseDeadlines.status, "pendiente"), gte(caseDeadlines.dueAt, new Date())))
+      .orderBy(asc(caseDeadlines.dueAt)),
   ]);
   const timeline = [
     ...events.map((e) => ({ id: e.id, at: e.createdAt, title: describe(e.type, e.data), body: null as string | null })),
@@ -75,6 +83,23 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
         <StatusPill status={r.status} />
       </div>
       <p className="mt-1 font-mono text-sm text-ink-soft">{r.reference}</p>
+      {(caseFile?.stageVisibleToClient && caseFile.stage) || upcoming.length > 0 ? (
+        <section className="mt-6 rounded-2xl border border-line p-5 text-sm" id="avance">
+          {caseFile?.stageVisibleToClient && caseFile.stage && (
+            <p><span className="text-ink-soft">Etapa actual:</span> <span className="font-medium">{caseFile.stage}</span>{caseFile.caseNumber && <span className="text-ink-soft"> · expediente {caseFile.caseNumber}</span>}</p>
+          )}
+          {upcoming.length > 0 && (
+            <>
+              <p className="mt-3 font-medium">Próximas fechas</p>
+              <ul className="mt-1 space-y-1">
+                {upcoming.map((d) => (
+                  <li key={d.id}>{formatDue(d)} · {KIND_LABELS[d.kind]}: {d.title}{d.location && ` · ${d.location}`}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      ) : null}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
@@ -149,6 +174,7 @@ function describe(type: string, data: Record<string, unknown>) {
   if (type === "creada") return "Solicitud recibida";
   if (type === "estado_cambiado") return `Estado: ${STATUS_LABELS[data.a as keyof typeof STATUS_LABELS] ?? data.a}`;
   if (type === "documento") return `Documento agregado: ${data.fileName}`;
+  if (type === "etapa") return `Avance: ${data.etapa}`;
   if (type === "credito_usado") return `Incluida en tu plan (${data.credito})`;
   if (type === "credito_devuelto") return "Ya no se cobra a tu plan; el crédito volvió a tu saldo";
   return "Actualización";
