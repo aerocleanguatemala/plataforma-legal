@@ -50,7 +50,7 @@ async function Portal() {
             <li key={r.id}>
               <Link href={`/portal/solicitudes/${r.reference}`} className="flex flex-wrap items-center gap-x-6 gap-y-1 px-5 py-4 text-sm hover:bg-paper">
                 <span className="font-medium">{serviceName}</span>
-                <span className="font-mono text-xs text-ink-soft">{r.reference}</span>
+                <span className="whitespace-nowrap font-mono text-xs text-ink-soft">{r.reference}</span>
                 <span className="ml-auto tabular-nums text-ink-soft">
                   {r.priceShownToClient && r.quoteSnapshot.status === "priced"
                     ? formatMoney(r.quoteSnapshot.total, r.quoteSnapshot.currency)

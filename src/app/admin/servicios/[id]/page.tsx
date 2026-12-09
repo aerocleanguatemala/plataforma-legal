@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Panel · Editar servicio", robots: {
 
 export default function Page({ params }: PageProps<"/admin/servicios/[id]">) {
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <Link href="/admin/servicios" className="text-sm text-ink-soft hover:text-ink">← Servicios y precios</Link>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
         <Editor params={params} />

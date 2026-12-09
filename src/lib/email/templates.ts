@@ -1,10 +1,11 @@
+import { BRAND as DEFAULT_BRAND } from "@/lib/brand";
 /**
  * Textos de los avisos. Principio: el correo no lleva detalles del caso (puede reenviarse o leerse en un
  * dispositivo compartido). Solo dice que hay novedades, la referencia y el enlace para verlas con sesión iniciada.
  */
 export type Email = { subject: string; text: string; html: string };
 
-const BRAND = () => process.env.BRAND_NAME ?? "Nueva Firma";
+const BRAND = () => process.env.BRAND_NAME ?? DEFAULT_BRAND;
 export const appUrl = () => (process.env.APP_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -77,5 +78,16 @@ export const templates = {
         ...p.upcoming.map((u) => `${u.when} · ${u.title} (${u.reference})`),
       ],
       { label: "Abrir la agenda", path: "/admin/agenda?ver=mias" },
+    ),
+  /** El enlace lleva un token secreto: se guarda una copia sin él en la bandeja (ver sendPrivate). */
+  recuperar: (p: { name: string; token: string }) =>
+    compose(
+      "Restablece tu contraseña",
+      hola(p.name),
+      [
+        "Pediste restablecer tu contraseña. El enlace vence en 1 hora y solo funciona una vez.",
+        "Si no fuiste tú, ignora este correo: tu contraseña sigue igual.",
+      ],
+      { label: "Elegir una contraseña nueva", path: `/restablecer?token=${encodeURIComponent(p.token)}` },
     ),
 };

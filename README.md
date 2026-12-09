@@ -1,4 +1,4 @@
-# Nueva Firma — Plataforma de servicios legales
+# ARCO — Plataforma de servicios legales
 
 Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatemala primero, preparada para LatAm).
 

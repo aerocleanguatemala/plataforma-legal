@@ -19,7 +19,7 @@ const field = "mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outli
 
 export default function Page(props: PageProps<"/admin/clientes/[id]">) {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <Link href="/admin/clientes" className="text-sm text-ink-soft hover:text-ink">← Clientes</Link>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
         <Detail {...props} />
@@ -70,7 +70,7 @@ async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
       </dl>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <section className={box}>
             <h2 className="font-semibold">Asuntos</h2>
             {requests.length === 0 ? (
@@ -79,7 +79,7 @@ async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
               <ul className="mt-3 divide-y divide-line text-sm">
                 {requests.map(({ r, serviceName, assignee }) => (
                   <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
-                    <Link href={`/admin/solicitudes/${r.reference}`} className="font-mono font-semibold text-brand hover:underline">{r.reference}</Link>
+                    <Link href={`/admin/solicitudes/${r.reference}`} className="whitespace-nowrap font-mono font-semibold text-brand hover:underline">{r.reference}</Link>
                     <span>{serviceName}</span>
                     <StatusPill status={r.status} />
                     <span className="ml-auto text-xs text-ink-soft">
@@ -117,7 +117,7 @@ async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
           </section>
         </div>
 
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           <section className={box} id="suscripcion">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-semibold">Suscripción</h2>
@@ -137,7 +137,7 @@ async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
                   <ul className="mt-3 space-y-1 border-t border-line pt-3 text-xs">
                     {history.slice(0, 8).map((h) => (
                       <li key={h.reference}>
-                        <Link className="font-mono text-brand" href={`/admin/solicitudes/${h.reference}`}>{h.reference}</Link> · {h.allowanceName}
+                        <Link className="whitespace-nowrap font-mono text-brand" href={`/admin/solicitudes/${h.reference}`}>{h.reference}</Link> · {h.allowanceName}
                       </li>
                     ))}
                   </ul>

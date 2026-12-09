@@ -138,7 +138,7 @@ export function ServiceEditor({ service, areas }: Props) {
                   const kind = e.target.value as PriceLine["kind"];
                   update(i, { kind, taxable: DEFAULT_TAXABLE[kind] });
                 }}
-                className={`${input} col-span-12 mt-0 sm:col-span-3`}
+                className={`${input} col-span-12 mt-0 min-w-0 sm:col-span-3`}
               >
                 {COMPONENT_KINDS.map((k) => (
                   <option key={k} value={k}>{COMPONENT_KIND_LABELS[k]}</option>
@@ -149,7 +149,7 @@ export function ServiceEditor({ service, areas }: Props) {
                 value={l.label}
                 onChange={(e) => update(i, { label: e.target.value })}
                 placeholder="Concepto"
-                className={`${input} col-span-7 mt-0 sm:col-span-4`}
+                className={`${input} col-span-7 mt-0 min-w-0 sm:col-span-4`}
               />
               <input
                 aria-label="Monto en quetzales"
@@ -157,7 +157,7 @@ export function ServiceEditor({ service, areas }: Props) {
                 onChange={(e) => update(i, { quetzales: e.target.value })}
                 inputMode="decimal"
                 placeholder="Q"
-                className={`${input} col-span-5 mt-0 tabular-nums sm:col-span-2`}
+                className={`${input} col-span-5 mt-0 min-w-0 tabular-nums sm:col-span-2`}
               />
               <label className="col-span-8 flex items-center gap-2 text-sm sm:col-span-2">
                 <input type="checkbox" checked={l.taxable} onChange={(e) => update(i, { taxable: e.target.checked })} />
@@ -209,7 +209,7 @@ export function ServiceEditor({ service, areas }: Props) {
         </div>
       </Card>
 
-      <div className="sticky bottom-0 -mx-5 flex items-center gap-4 border-t border-line bg-white/95 px-5 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-4 flex items-center gap-4 border-t border-line bg-white/95 px-4 py-3 sm:-mx-5 sm:px-5 backdrop-blur">
         <button disabled={pending} className="rounded-xl bg-ink px-5 py-2.5 font-medium text-white hover:bg-black disabled:opacity-50">
           {pending ? "Guardando…" : "Guardar cambios"}
         </button>

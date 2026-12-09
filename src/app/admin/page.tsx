@@ -14,7 +14,7 @@ const FILTERS = { todas: "Todas", mias: "Asignadas a mí", sin_asignar: "Sin asi
 
 export default function AdminPage(props: PageProps<"/admin">) {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Solicitudes</h1>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
         <RequestList {...props} />
@@ -52,15 +52,15 @@ async function RequestList({ searchParams }: PageProps<"/admin">) {
     return s ? `/admin?${s}` : "/admin";
   };
   const chip = (active: boolean) =>
-    `rounded-full px-3 py-1 text-sm ring-1 ${active ? "bg-ink text-white ring-ink" : "ring-line hover:bg-paper"}`;
+    `shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm ring-1 ${active ? "bg-ink text-white ring-ink" : "ring-line hover:bg-paper"}`;
 
   return (
     <>
-      <nav className="mt-5 flex flex-wrap gap-2" aria-label="Filtrar">
+      <nav className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0" aria-label="Filtrar">
         {(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((f) => (
           <Link key={f} href={href(f, status)} className={chip(f === filter)}>{FILTERS[f]}</Link>
         ))}
-        <span className="mx-1 w-px bg-line" />
+        <span className="mx-1 w-px shrink-0 bg-line" />
         <Link href={href(filter, null)} className={chip(!status)}>Cualquier estado</Link>
         {STATUSES.map((s) => (
           <Link key={s} href={href(filter, s)} className={chip(status === s)}>{STATUS_LABELS[s]}</Link>
@@ -70,7 +70,26 @@ async function RequestList({ searchParams }: PageProps<"/admin">) {
       {rows.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-dashed border-line p-10 text-center text-ink-soft">No hay solicitudes con ese filtro.</p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-line">
+        <>
+        <ul className="mt-6 divide-y divide-line rounded-2xl border border-line md:hidden">
+          {rows.map(({ r, serviceName, assignee }) => (
+            <li key={r.id}>
+              <Link href={`/admin/solicitudes/${r.reference}`} className="block px-4 py-3 text-sm active:bg-paper">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="whitespace-nowrap font-mono text-xs font-semibold text-brand">{r.reference}</span>
+                  <StatusPill status={r.status} />
+                </span>
+                <span className="mt-1 block font-medium">{serviceName}</span>
+                <span className="block text-ink-soft">{r.companyName ?? r.contactName}</span>
+                <span className="mt-1 flex justify-between text-xs text-ink-soft">
+                  <span>{assignee ?? "Sin asignar"}</span>
+                  <span>{r.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "short", timeStyle: "short" })}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 hidden overflow-x-auto rounded-2xl border border-line md:block">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-paper text-xs text-ink-soft">
               <tr>
@@ -87,7 +106,7 @@ async function RequestList({ searchParams }: PageProps<"/admin">) {
               {rows.map(({ r, serviceName, category, assignee }) => (
                 <tr key={r.id} className="hover:bg-paper/60">
                   <td className="px-4 py-3">
-                    <Link href={`/admin/solicitudes/${r.reference}`} className="font-mono font-semibold text-brand hover:underline">{r.reference}</Link>
+                    <Link href={`/admin/solicitudes/${r.reference}`} className="whitespace-nowrap font-mono font-semibold text-brand hover:underline">{r.reference}</Link>
                   </td>
                   <td className="px-4">{serviceName}<span className="block text-xs text-ink-soft">{category}</span></td>
                   <td className="px-4">{r.companyName ?? r.contactName}</td>
@@ -104,6 +123,7 @@ async function RequestList({ searchParams }: PageProps<"/admin">) {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </>
   );

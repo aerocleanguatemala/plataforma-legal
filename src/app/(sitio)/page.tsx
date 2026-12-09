@@ -1,6 +1,16 @@
 import Link from "next/link";
 import { getCatalog, getNeeds } from "@/lib/catalog";
 import { NeedGrid } from "@/components/need-grid";
+import { cacheLife, cacheTag } from "next/cache";
+import { formatMoney } from "@/lib/quote/engine";
+import { getPublicPlans } from "@/lib/subscriptions/data";
+
+async function plans() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("planes");
+  return getPublicPlans();
+}
 
 const steps = [
   { n: "1", t: "Cuéntanos qué necesitas", d: "Elige tu situación o busca el servicio. Cada uno explica qué incluye y cuánto tarda." },
@@ -9,7 +19,7 @@ const steps = [
 ];
 
 export default async function Home() {
-  const [catalog, needs] = await Promise.all([getCatalog(), getNeeds()]);
+  const [catalog, needs, planList] = await Promise.all([getCatalog(), getNeeds(), plans()]);
   return (
     <>
       <section className="border-b border-line bg-gradient-to-b from-brand-soft/60 to-white">
@@ -64,6 +74,37 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {planList.length > 0 && (
+        <section className="bg-ink text-white">
+          <div className="mx-auto max-w-6xl px-5 py-16">
+            <p className="text-xs font-semibold uppercase tracking-widest text-gold">Planes mensuales</p>
+            <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight">Tu departamento legal, por una cuota fija al mes.</h2>
+            <p className="mt-3 max-w-2xl text-white/70">Cada plan trae créditos por tipo de servicio. Pides desde tu portal y un abogado lo lleva.</p>
+            <ul className="mt-8 grid gap-4 md:grid-cols-3">
+              {planList.slice(0, 3).map((p) => (
+                <li key={p.id} className="flex flex-col rounded-2xl border border-white/15 p-6">
+                  <h3 className="text-lg font-semibold">{p.name}</h3>
+                  <p className="mt-1 text-sm text-white/70">{p.description}</p>
+                  <p className="mt-4 text-xl font-semibold tabular-nums">
+                    {p.priceMonthly == null ? "Precio por confirmar" : <>{formatMoney(p.priceMonthly, p.currency)}<span className="text-sm font-normal text-white/70"> al mes + IVA</span></>}
+                  </p>
+                  <ul className="mt-4 space-y-1.5 text-sm text-white/85">
+                    {p.allowances.slice(0, 3).map((a) => (
+                      <li key={a.id}>{a.quantity == null ? "Sin límite" : a.quantity} · {a.name}</li>
+                    ))}
+                  </ul>
+                  <div className="mt-auto pt-6">
+                    <Link href={`/planes/${p.slug}`} className="block rounded-xl bg-white px-5 py-3 text-center font-medium text-ink hover:bg-white/90">
+                      Ver el plan
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="mx-auto max-w-6xl px-5 py-14">
         <h2 className="text-2xl font-semibold tracking-tight">Cómo funciona</h2>

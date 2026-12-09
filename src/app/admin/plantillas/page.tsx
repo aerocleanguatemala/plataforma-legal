@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Panel · Plantillas", robots: { inde
 
 export default function Page() {
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Plantillas de documentos</h1>

@@ -14,7 +14,7 @@ const fmt = (d: Date) => d.toLocaleDateString("es-GT", { timeZone: "America/Guat
 
 export default function Page(props: PageProps<"/admin/suscripciones">) {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Suscripciones</h1>
       <p className="mt-1 text-sm text-ink-soft">Las solicitudes de plan llegan aquí. Se activan desde la ficha del cliente, después de acordar el cobro.</p>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
@@ -56,7 +56,7 @@ async function List({ searchParams }: PageProps<"/admin/suscripciones">) {
       {rows.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-line p-10 text-center text-ink-soft">No hay suscripciones{estado ? " en ese estado" : ""}.</p>
       ) : (
-        <table className="mt-6 w-full text-left text-sm">
+        <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm">
           <thead className="text-xs text-ink-soft">
             <tr><th className="py-2 pr-3">Cliente</th><th className="pr-3">Plan</th><th className="pr-3">Estado</th><th className="pr-3">Desde</th><th>Contacto</th></tr>
           </thead>
@@ -71,7 +71,7 @@ async function List({ searchParams }: PageProps<"/admin/suscripciones">) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </>
   );
