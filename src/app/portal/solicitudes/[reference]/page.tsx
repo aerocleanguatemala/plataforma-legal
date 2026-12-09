@@ -46,7 +46,11 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
       .from(requestEvents)
       .where(and(eq(requestEvents.requestId, r.id), inArray(requestEvents.type, CLIENT_EVENTS)))
       .orderBy(desc(requestEvents.createdAt)),
-    db.select().from(documents).where(eq(documents.requestId, r.id)).orderBy(asc(documents.createdAt)),
+    db
+      .select()
+      .from(documents)
+      .where(and(eq(documents.requestId, r.id), eq(documents.visibleToClient, true)))
+      .orderBy(asc(documents.createdAt)),
     db
       .select({ id: requestNotes.id, body: requestNotes.body, authorName: requestNotes.authorName, createdAt: requestNotes.createdAt })
       .from(requestNotes)

@@ -15,7 +15,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/portal/documentos/[
     .select({ d: documents })
     .from(documents)
     .innerJoin(serviceRequests, eq(documents.requestId, serviceRequests.id))
-    .where(and(eq(documents.id, id), eq(serviceRequests.userId, session.user.id)))
+    .where(and(eq(documents.id, id), eq(serviceRequests.userId, session.user.id), eq(documents.visibleToClient, true)))
     .limit(1);
   if (!doc) return new Response("No encontrado", { status: 404 });
 

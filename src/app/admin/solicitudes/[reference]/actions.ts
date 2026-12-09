@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { conflictChecks, db, requestEvents, requestNotes, serviceCategories, serviceRequests, services, user } from "@/db";
+import { conflictChecks, db, documents, requestEvents, requestNotes, serviceCategories, serviceRequests, services, user } from "@/db";
 import type { FormState } from "@/components/action-form";
 import { findConflicts } from "@/lib/conflicts";
 import { conflictGate } from "@/lib/requests/conflict-gate";
@@ -166,4 +166,31 @@ export async function saveConflictCheck(_prev: FormState, fd: FormData): Promise
   });
   refresh();
   return done("Revisión de conflictos guardada.");
+}
+
+const shareSchema = z.object({ docId: z.uuid(), visible: z.enum(["1", "0"]) });
+
+/** Comparte u oculta en el portal un documento que generó o subió la firma. Los del cliente siempre los ve él. */
+export async function setDocumentVisibility(_prev: FormState, fd: FormData): Promise<FormState> {
+  const staff = await requireStaffAction();
+  const parsed = shareSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: "Datos inválidos." };
+  const visible = parsed.data.visible === "1";
+  const [doc] = await db.select().from(documents).where(eq(documents.id, parsed.data.docId)).limit(1);
+  if (!doc) return { error: "El documento no existe." };
+  if (!doc.uploadedBy.startsWith("firma:")) return { error: "Los documentos que subió el cliente siempre están en su portal." };
+  if (doc.visibleToClient === visible) return { error: visible ? "Ya está compartido." : "Ya está oculto." };
+
+  await db.transaction(async (tx) => {
+    await tx.update(documents).set({ visibleToClient: visible }).where(eq(documents.id, doc.id));
+    await tx.insert(requestEvents).values({
+      requestId: doc.requestId,
+      // "documento" se muestra en el historial del portal; "documento_ocultado" es interno.
+      type: visible ? "documento" : "documento_ocultado",
+      actor: actorOf(staff),
+      data: { fileName: doc.fileName, documentId: doc.id },
+    });
+  });
+  refresh();
+  return done(visible ? "Compartido: el cliente ya lo ve en su portal." : "Oculto para el cliente.");
 }
