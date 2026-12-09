@@ -1,16 +1,8 @@
 import Link from "next/link";
+import type { ServiceCardData } from "@/lib/catalog";
 import { PriceTag, DraftBadge } from "./price-tag";
 
-export function ServiceCard(s: {
-  slug: string;
-  name: string;
-  summary: string;
-  estimatedTime: string;
-  pricingType: "fixed" | "variable" | "custom";
-  from: number | null;
-  currency: string;
-  isDraft: boolean;
-}) {
+export function ServiceCard(s: ServiceCardData) {
   return (
     <Link
       href={`/servicios/${s.slug}`}
@@ -18,17 +10,17 @@ export function ServiceCard(s: {
     >
       <div>
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-semibold tracking-tight">{s.name}</h3>
+          <h3 className="font-semibold leading-snug tracking-tight">{s.name}</h3>
           {s.isDraft && <DraftBadge />}
         </div>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.summary}</p>
       </div>
       <div className="mt-5 flex items-end justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <PriceTag pricingType={s.pricingType} from={s.from} currency={s.currency} />
+          <PriceTag pricingType={s.pricingType} from={s.from} currency={s.currency} priceConfirmed={s.priceConfirmed} />
           <span className="text-xs text-ink-soft">{s.estimatedTime}</span>
         </div>
-        <span className="text-sm font-medium text-brand group-hover:translate-x-0.5 transition">Ver →</span>
+        <span className="text-sm font-medium text-brand transition group-hover:translate-x-0.5">Ver →</span>
       </div>
     </Link>
   );

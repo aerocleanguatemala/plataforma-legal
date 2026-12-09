@@ -1,0 +1,1 @@
+ALTER TABLE "service_requests" ADD COLUMN "price_shown_to_client" boolean DEFAULT false NOT NULL;

@@ -8,6 +8,20 @@
       "when": 1796781443975,
       "tag": "0000_inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796784220651,
+      "tag": "0001_rubros_areas_necesidades",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796784309385,
+      "tag": "0002_precio_mostrado",
+      "breakpoints": true
     }
   ]
 }

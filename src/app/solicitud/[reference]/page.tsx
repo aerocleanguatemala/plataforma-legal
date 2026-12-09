@@ -27,6 +27,7 @@ async function Confirmation({ params }: { params: PageProps<"/solicitud/[referen
       reference: serviceRequests.reference,
       status: serviceRequests.status,
       quote: serviceRequests.quoteSnapshot,
+      priceShown: serviceRequests.priceShownToClient,
       serviceName: services.name,
     })
     .from(serviceRequests)
@@ -49,7 +50,13 @@ async function Confirmation({ params }: { params: PageProps<"/solicitud/[referen
         <Row k="Estado" v={STATUS_LABELS[row.status]} />
         <Row
           k="Precio indicativo"
-          v={row.quote.status === "priced" ? formatMoney(row.quote.total, row.quote.currency) : "Cotización personalizada"}
+          v={
+            !row.priceShown
+              ? "Por confirmar"
+              : row.quote.status === "priced"
+                ? formatMoney(row.quote.total, row.quote.currency)
+                : "Cotización personalizada"
+          }
         />
       </dl>
 

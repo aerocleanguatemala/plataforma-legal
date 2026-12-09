@@ -15,10 +15,12 @@ export function QuoteForm({
   slug,
   pricing,
   isDraft,
+  priceConfirmed,
 }: {
   slug: string;
   pricing: PricingConfig;
   isDraft: boolean;
+  priceConfirmed: boolean;
 }) {
   const [answers, setAnswers] = useState<Answers>({});
   const quote = useMemo(() => computeQuote(pricing, answers), [pricing, answers]);
@@ -82,7 +84,7 @@ export function QuoteForm({
         </fieldset>
       </div>
 
-      {quote.status !== "incomplete" && (
+      {priceConfirmed && quote.status !== "incomplete" && (
         <a
           href="#cotizacion"
           className="fixed inset-x-3 bottom-3 z-10 flex items-center justify-between rounded-2xl bg-ink px-5 py-3.5 text-white shadow-xl lg:hidden"
@@ -97,14 +99,21 @@ export function QuoteForm({
         <div className="rounded-2xl border border-line bg-paper p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Tu cotización</h2>
-            {isDraft && (
+            {isDraft && priceConfirmed && (
               <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
                 Precio de ejemplo
               </span>
             )}
           </div>
 
-          {quote.status === "custom" ? (
+          {!priceConfirmed ? (
+            <div className="mt-4 rounded-xl bg-white p-4 text-sm">
+              <p className="font-medium">Precio por confirmar</p>
+              <p className="mt-1 text-ink-soft">
+                Envíanos tu solicitud y un abogado te enviará la cotización exacta, con honorarios, tasas e impuestos por separado.
+              </p>
+            </div>
+          ) : quote.status === "custom" ? (
             <div className="mt-4 rounded-xl bg-white p-4 text-sm">
               <p className="font-medium">Cotización personalizada</p>
               <p className="mt-1 text-ink-soft">
@@ -163,9 +172,11 @@ export function QuoteForm({
           >
             {pending
               ? "Enviando…"
-              : quote.status === "custom"
-                ? "Solicitar propuesta"
-                : "Enviar solicitud"}
+              : !priceConfirmed
+                ? "Solicitar cotización"
+                : quote.status === "custom"
+                  ? "Solicitar propuesta"
+                  : "Enviar solicitud"}
           </button>
           <p className="mt-2 text-center text-xs text-ink-soft">No se te cobra nada todavía.</p>
         </div>

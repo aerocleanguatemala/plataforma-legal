@@ -54,6 +54,7 @@ async function RequestList() {
                   {r.quoteSnapshot.status === "priced"
                     ? formatMoney(r.quoteSnapshot.total, r.quoteSnapshot.currency)
                     : "Personalizada"}
+                  {!r.priceShownToClient && <span className="ml-1 text-xs text-amber-700">(por confirmar)</span>}
                 </span>
                 <span className="rounded-full bg-paper px-2.5 py-0.5 text-xs ring-1 ring-line">{STATUS_LABELS[r.status]}</span>
                 <span className="text-xs text-ink-soft">

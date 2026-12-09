@@ -5,6 +5,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -33,6 +34,17 @@ export const serviceCategories = pgTable("service_categories", {
   sortOrder: integer("sort_order").notNull().default(0),
 });
 
+/** Segundo nivel del catálogo: el área dentro de un rubro (p. ej. Litigio > Laboral). */
+export const serviceAreas = pgTable("service_areas", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  categoryId: uuid("category_id")
+    .notNull()
+    .references(() => serviceCategories.id),
+  slug: varchar("slug", { length: 80 }).notNull().unique(),
+  name: text("name").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
 export const pricingTypeEnum = pgEnum("pricing_type", ["fixed", "variable", "custom"]);
 
 export const services = pgTable("services", {
@@ -44,6 +56,7 @@ export const services = pgTable("services", {
   categoryId: uuid("category_id")
     .notNull()
     .references(() => serviceCategories.id),
+  areaId: uuid("area_id").references(() => serviceAreas.id),
   name: text("name").notNull(),
   summary: text("summary").notNull(),
   description: text("description").notNull(),
@@ -61,6 +74,12 @@ export const services = pgTable("services", {
   terms: text("terms").notNull().default(""),
   /** true mientras el contenido y los precios no hayan sido validados por el fundador. */
   isDraft: boolean("is_draft").notNull().default(true),
+  /** false: el cliente ve "Precio por confirmar" y recibe una cotización manual. */
+  priceConfirmed: boolean("price_confirmed").notNull().default(false),
+  /** Uso interno: MVP, Fase 2, Evaluar. */
+  recommendation: text("recommendation"),
+  /** Uso interno: costos de terceros esperados, notas del fundador. */
+  internalNotes: text("internal_notes"),
   active: boolean("active").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -95,6 +114,8 @@ export const serviceRequests = pgTable("service_requests", {
   /** Copia de la cotización indicativa al momento de la solicitud (no cambia si luego cambian los precios). */
   quoteSnapshot: jsonb("quote_snapshot").$type<Quote>().notNull(),
   pricingSnapshot: jsonb("pricing_snapshot").$type<PricingConfig>().notNull(),
+  /** Si el cliente vio un precio al solicitar (false = "precio por confirmar"). */
+  priceShownToClient: boolean("price_shown_to_client").notNull().default(false),
   acceptedTermsAt: timestamp("accepted_terms_at", { withTimezone: true }).notNull(),
   acceptedPrivacyAt: timestamp("accepted_privacy_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -109,6 +130,40 @@ export const requestEvents = pgTable("request_events", {
     .references(() => serviceRequests.id),
   type: text("type").notNull(), // "creada", "estado_cambiado", "nota"
   actor: text("actor").notNull(), // "cliente", "admin:<usuario>"
+  data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Entrada por problema: "Me deben dinero", "Quiero abrir una empresa"... */
+export const clientNeeds = pgTable("client_needs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: varchar("slug", { length: 80 }).notNull().unique(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const needServices = pgTable(
+  "need_services",
+  {
+    needId: uuid("need_id")
+      .notNull()
+      .references(() => clientNeeds.id, { onDelete: "cascade" }),
+    serviceId: uuid("service_id")
+      .notNull()
+      .references(() => services.id, { onDelete: "cascade" }),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.needId, t.serviceId] })],
+);
+
+/** Bitácora general de cambios hechos desde el panel (precios, servicios...). */
+export const auditLog = pgTable("audit_log", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  entity: text("entity").notNull(),
+  entityId: text("entity_id").notNull(),
+  action: text("action").notNull(),
+  actor: text("actor").notNull(),
   data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

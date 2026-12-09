@@ -12,6 +12,13 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 
 **Todos los servicios y precios cargados son de ejemplo** (`is_draft = true`) hasta que el fundador los valide.
 
+## Entrega 2
+- Catálogo en dos niveles: rubro y área (p. ej. Litigio > Laboral), cargado desde `src/db/data/catalogo-propuesto.tsv` (75 servicios).
+- Entrada por problema en lenguaje del cliente (`/necesito/...`): 8 situaciones como "Me deben dinero".
+- "Precio por confirmar": mientras un servicio no tenga precio aprobado, el cliente puede solicitarlo pero no ve montos.
+- Editor de servicios y precios en `/admin/servicios`: contenido, rubro/área, líneas de precio (con IVA solo en las gravadas), vista previa del precio, visibilidad y borrador. Cada cambio queda en una bitácora con el precio antes y después.
+- Todo asunto de litigio pide la contraparte para verificar conflicto de interés.
+
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Zod · Vitest.
 
@@ -20,7 +27,7 @@ Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle O
 cp .env.example .env.local        # ajustar DATABASE_URL y ADMIN_PASSWORD (mín. 12 caracteres)
 npm install
 npx drizzle-kit migrate           # crea tablas
-npx tsx src/db/seed.ts            # carga servicios de ejemplo (borra datos existentes)
+npx tsx src/db/seed.ts            # carga el catálogo propuesto (borra servicios y solicitudes existentes)
 npm run dev                       # http://localhost:3000
 npx vitest run                    # pruebas del motor de cotización
 ```

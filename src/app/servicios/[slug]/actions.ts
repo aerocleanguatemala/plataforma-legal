@@ -100,6 +100,7 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
             answers,
             quoteSnapshot: quote,
             pricingSnapshot: pricing,
+            priceShownToClient: service.priceConfirmed,
             acceptedTermsAt: now,
             acceptedPrivacyAt: now,
           })

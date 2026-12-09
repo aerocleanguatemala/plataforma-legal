@@ -41,6 +41,12 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
         <Link href="/servicios" className="hover:text-ink">Servicios</Link>
         <span className="mx-2">/</span>
         <Link href={`/servicios#${s.category.slug}`} className="hover:text-ink">{s.category.name}</Link>
+        {s.area && (
+          <>
+            <span className="mx-2">/</span>
+            <Link href={`/servicios#${s.area.slug}`} className="hover:text-ink">{s.area.name}</Link>
+          </>
+        )}
       </nav>
 
       <header className="mt-4 max-w-3xl">
@@ -54,7 +60,7 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
         </div>
         {s.isDraft && (
           <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
-            Contenido y precios de ejemplo, pendientes de validación. No representan una oferta.
+            Ficha en borrador: contenido y precios pendientes de validación. No representa una oferta.
           </p>
         )}
       </header>
@@ -67,7 +73,7 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
       </div>
 
       <div className="mt-10">
-        <QuoteForm slug={s.slug} pricing={s.pricing} isDraft={s.isDraft} />
+        <QuoteForm slug={s.slug} pricing={s.pricing} isDraft={s.isDraft} priceConfirmed={s.priceConfirmed} />
       </div>
 
       {s.terms && <p className="mt-8 max-w-3xl text-xs leading-relaxed text-ink-soft">{s.terms}</p>}
