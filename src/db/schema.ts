@@ -425,6 +425,31 @@ export const caseDeadlines = pgTable(
   (t) => [index("case_deadlines_due_idx").on(t.status, t.dueAt)],
 );
 
+/**
+ * Bandeja de correos salientes. Todo aviso queda aquí; si no hay proveedor configurado se marca "sin_proveedor"
+ * y no se envía. Los correos no incluyen detalles del caso: solo la referencia y un enlace al portal.
+ */
+export const emailStatusEnum = pgEnum("email_status", ["pendiente", "enviado", "sin_proveedor", "error"]);
+export const emailOutbox = pgTable(
+  "email_outbox",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").notNull(),
+    to: text("to").notNull(),
+    subject: text("subject").notNull(),
+    text: text("text").notNull(),
+    html: text("html").notNull(),
+    requestId: uuid("request_id").references(() => serviceRequests.id, { onDelete: "set null" }),
+    status: emailStatusEnum("status").notNull().default("pendiente"),
+    provider: text("provider"),
+    providerId: text("provider_id"),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+  },
+  (t) => [index("email_outbox_created_idx").on(t.createdAt)],
+);
+
 export type Service = typeof services.$inferSelect;
 export type ServiceCategory = typeof serviceCategories.$inferSelect;
 export type ServiceRequest = typeof serviceRequests.$inferSelect;

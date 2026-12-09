@@ -7,6 +7,9 @@ import { auditLog, creditUses, db, planAllowances, requestEvents, serviceRequest
 import type { FormState } from "@/components/action-form";
 import { actorOf, requireStaffAction } from "@/lib/staff";
 import { currentPeriod } from "@/lib/subscriptions/period";
+import { queueEmails } from "@/lib/email/send";
+import { templates } from "@/lib/email/templates";
+import { subscriptionPlans } from "@/db";
 
 const done = (ok: string): FormState => ({ ok, nonce: Date.now() });
 
@@ -44,6 +47,12 @@ export async function changeSubscription(_prev: FormState, fd: FormData): Promis
       .where(eq(subscriptions.id, id));
     await tx.insert(auditLog).values({ entity: "subscription", entityId: id, action: op, actor: actorOf(staff), data: { de: sub.status, a: t.to, notas: notes } });
   });
+  if (op === "activar") {
+    const [plan] = await db.select({ name: subscriptionPlans.name }).from(subscriptionPlans).where(eq(subscriptionPlans.id, sub.planId)).limit(1);
+    await queueEmails([{ kind: "plan_activado", to: sub.contactEmail, ...templates.planActivado({ name: sub.contactName, planName: plan?.name ?? "" }) }]).catch((e) =>
+      console.error("aviso de plan activado", e),
+    );
+  }
   refresh();
   return done(t.ok);
 }

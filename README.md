@@ -64,6 +64,13 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - El cliente ve en su portal la etapa y las próximas fechas que la firma marcó visibles (sin notas internas).
 - Métricas: plazos vencidos sin cumplir y fechas de los próximos 7 días.
 
+## Entrega 9: avisos por correo
+- Avisos al cliente (solo si tiene cuenta): solicitud recibida, cambio de estado, mensaje nuevo, documento compartido, plan activado. Sin cuenta recibe solo la confirmación con su referencia.
+- Avisos a la firma: nueva solicitud (a los administradores; en litigio recuerda la revisión de conflictos), asignación (al abogado), plan pedido.
+- Resumen diario de agenda por responsable (vencidos y próximas 48 h), una vez al día: `GET /api/cron/agenda` con `Authorization: Bearer $CRON_SECRET`.
+- Los correos **no llevan detalles del caso**: solo referencia y enlace para verlo con sesión iniciada.
+- Bandeja `/admin/correos` (administradores). Sin `EMAIL_PROVIDER` configurado, los avisos quedan ahí como "no enviado". El adaptador del proveedor se agrega en `src/lib/email/send.ts`.
+
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.
 

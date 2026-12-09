@@ -6,6 +6,8 @@ import { z } from "zod";
 import { auditLog, db, subscriptionPlans, subscriptions } from "@/db";
 import { resolveClient } from "@/lib/clients";
 import { getSession } from "@/lib/session";
+import { adminEmails, queueEmails } from "@/lib/email/send";
+import { templates } from "@/lib/email/templates";
 
 export type SubscribeState = { error?: string };
 
@@ -30,7 +32,7 @@ export async function requestSubscription(_prev: SubscribeState, fd: FormData): 
   const [mine] = await db.select({ id: subscriptions.id }).from(subscriptions).where(and(eq(subscriptions.userId, u.id), ne(subscriptions.status, "cancelada"))).limit(1);
   if (mine) redirect("/portal/plan");
 
-  const error = await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const clientId = await resolveClient(tx, { contactName: u.name, contactEmail: u.email, contactPhone, companyName });
     const [open] = await tx.select({ id: subscriptions.id }).from(subscriptions).where(and(eq(subscriptions.clientId, clientId), ne(subscriptions.status, "cancelada"))).limit(1);
     if (open) return "Tu empresa ya tiene un plan vigente o en trámite. Escríbenos si quieres cambiarlo.";
@@ -39,8 +41,11 @@ export async function requestSubscription(_prev: SubscribeState, fd: FormData): 
       .values({ clientId, planId, userId: u.id, contactName: u.name, contactEmail: u.email })
       .returning({ id: subscriptions.id });
     await tx.insert(auditLog).values({ entity: "subscription", entityId: s.id, action: "solicitada", actor: `cliente:${u.id}`, data: { plan: plan.name } });
-    return null;
+    return { clientId };
   });
-  if (error) return { error };
+  if (typeof result === "string") return { error: result };
+  await queueEmails(
+    (await adminEmails()).map((to) => ({ kind: "plan_pedido", to, ...templates.planPedido({ planName: plan.name, clientName: companyName ?? u.name, clientId: result.clientId }) })),
+  ).catch((e) => console.error("aviso de plan pedido", e));
   redirect("/portal/plan?nuevo=1");
 }

@@ -10,6 +10,20 @@ import { conflictGate } from "@/lib/requests/conflict-gate";
 import { knownPartiesExcept, LITIGATION_CATEGORY, termsFor } from "@/lib/requests/admin-data";
 import { STATUSES } from "@/lib/requests/status";
 import { actorOf, isStaffRole, requireStaffAction } from "@/lib/staff";
+import { queueEmails } from "@/lib/email/send";
+import { templates } from "@/lib/email/templates";
+import { STATUS_LABELS } from "@/lib/requests/status";
+import type { ServiceRequest } from "@/db/schema";
+
+/** Aviso al cliente, solo si tiene cuenta (sin cuenta no puede ver el portal). */
+async function notifyClient(r: ServiceRequest, kind: string, what: string) {
+  if (!r.userId) return;
+  try {
+    await queueEmails([{ kind, to: r.contactEmail, requestId: r.id, ...templates.novedad({ name: r.contactName, reference: r.reference, what }) }]);
+  } catch (e) {
+    console.error("aviso al cliente", e);
+  }
+}
 
 const done = (ok: string): FormState => ({ ok, nonce: Date.now() });
 
@@ -74,6 +88,13 @@ export async function changeStatus(_prev: FormState, fd: FormData): Promise<Form
       });
     }
   });
+  if (row.r.status !== status || message) {
+    const parts = [
+      ...(row.r.status !== status ? [`Tu solicitud pasó a "${STATUS_LABELS[status]}".`] : []),
+      ...(message ? ["Tienes un mensaje nuevo de tu abogado."] : []),
+    ];
+    await notifyClient(row.r, "estado", parts.join(" "));
+  }
   refresh();
   return done(message ? "Estado guardado y mensaje enviado al portal del cliente." : "Estado guardado.");
 }
@@ -87,10 +108,12 @@ export async function assignRequest(_prev: FormState, fd: FormData): Promise<For
   const { id, assignee } = parsed.data;
 
   let assigneeName: string | null = null;
+  let assigneeEmail: string | null = null;
   if (assignee) {
-    const [u] = await db.select({ name: user.name, role: user.role }).from(user).where(eq(user.id, assignee)).limit(1);
+    const [u] = await db.select({ name: user.name, role: user.role, email: user.email }).from(user).where(eq(user.id, assignee)).limit(1);
     if (!u || !isStaffRole(u.role)) return { error: "Esa persona no es parte de la firma." };
     assigneeName = u.name;
+    assigneeEmail = u.email;
   }
   const row = await loadRequest(id);
   if (!row) return { error: "La solicitud no existe." };
@@ -105,6 +128,12 @@ export async function assignRequest(_prev: FormState, fd: FormData): Promise<For
       data: { a: assigneeName ?? "Sin asignar" },
     });
   });
+  if (assigneeEmail && assignee !== staff.id) {
+    const [svc] = await db.select({ name: services.name }).from(services).where(eq(services.id, row.r.serviceId)).limit(1);
+    await queueEmails([
+      { kind: "asignada", to: assigneeEmail, requestId: id, ...templates.asignada({ name: assigneeName!, reference: row.r.reference, serviceName: svc?.name ?? "" }) },
+    ]).catch((e) => console.error("aviso de asignación", e));
+  }
   refresh();
   return done(assigneeName ? `Asignada a ${assigneeName}.` : "Quedó sin asignar.");
 }
@@ -120,8 +149,10 @@ export async function addNote(_prev: FormState, fd: FormData): Promise<FormState
   const parsed = noteSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { id, visibility, body } = parsed.data;
-  if (!(await loadRequest(id))) return { error: "La solicitud no existe." };
+  const row = await loadRequest(id);
+  if (!row) return { error: "La solicitud no existe." };
   await db.insert(requestNotes).values({ requestId: id, authorId: staff.id, authorName: staff.name, visibility, body });
+  if (visibility === "cliente") await notifyClient(row.r, "mensaje", "Tienes un mensaje nuevo de tu abogado.");
   refresh();
   return done(visibility === "cliente" ? "Mensaje enviado al portal del cliente." : "Nota interna guardada.");
 }
@@ -191,6 +222,10 @@ export async function setDocumentVisibility(_prev: FormState, fd: FormData): Pro
       data: { fileName: doc.fileName, documentId: doc.id },
     });
   });
+  if (visible) {
+    const [r] = await db.select().from(serviceRequests).where(eq(serviceRequests.id, doc.requestId)).limit(1);
+    if (r) await notifyClient(r, "documento", "Compartimos un documento contigo.");
+  }
   refresh();
   return done(visible ? "Compartido: el cliente ya lo ve en su portal." : "Oculto para el cliente.");
 }

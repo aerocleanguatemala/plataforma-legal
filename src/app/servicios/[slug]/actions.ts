@@ -2,7 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db, serviceRequests, requestEvents, services } from "@/db";
+import { db, serviceCategories, serviceRequests, requestEvents, services } from "@/db";
+import { adminEmails, queueEmails } from "@/lib/email/send";
+import { templates } from "@/lib/email/templates";
 import { and, eq } from "drizzle-orm";
 import { computeQuote } from "@/lib/quote/engine";
 import { pricingConfigSchema, type Answers } from "@/lib/quote/types";
@@ -130,6 +132,27 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
       console.error("submitRequest", e);
       return { error: "No pudimos guardar tu solicitud. Intenta de nuevo en un momento.", values };
     }
+  }
+
+  const [cat] = await db.select({ slug: serviceCategories.slug }).from(serviceCategories).where(eq(serviceCategories.id, service.categoryId)).limit(1);
+  const [created] = await db.select({ id: serviceRequests.id }).from(serviceRequests).where(eq(serviceRequests.reference, reference)).limit(1);
+  try {
+    await queueEmails([
+      {
+        kind: "solicitud_recibida",
+        to: input.contactEmail,
+        requestId: created?.id,
+        ...templates.solicitudRecibida({ name: input.contactName, reference, serviceName: service.name, hasAccount: !!session }),
+      },
+      ...(await adminEmails()).map((to) => ({
+        kind: "nueva_solicitud",
+        to,
+        requestId: created?.id,
+        ...templates.nuevaSolicitudFirma({ reference, serviceName: service.name, litigation: cat?.slug === "litigio" }),
+      })),
+    ]);
+  } catch (e) {
+    console.error("avisos de nueva solicitud", e); // un fallo de aviso no debe perder la solicitud
   }
 
   redirect(session ? `/portal/solicitudes/${reference}?nueva=1` : `/solicitud/${reference}`);
