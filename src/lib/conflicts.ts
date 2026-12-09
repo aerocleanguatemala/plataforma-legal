@@ -53,6 +53,11 @@ export function nameTokens(raw: string): string[] {
   return [...new Set(normalizeName(raw).split(" ").filter((t) => t.length >= 2 && !STOPWORDS.has(t)))];
 }
 
+/** Clave para encontrar el mismo cliente escrito de otra forma ("Atlas, S.A." = "ATLAS SOCIEDAD ANONIMA"). */
+export function nameKey(raw: string): string {
+  return [...nameTokens(raw)].sort().join(" ");
+}
+
 /** Compara dos nombres. Devuelve el tipo de coincidencia o null. */
 export function compareNames(a: string, b: string): "exacta" | "parcial" | null {
   const ta = nameTokens(a);

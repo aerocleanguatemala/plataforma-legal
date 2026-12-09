@@ -10,6 +10,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
         <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-5 py-2 text-sm">
           <span className="mr-3 font-semibold">Panel de la firma</span>
           <Link href="/admin" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Solicitudes</Link>
+          <Link href="/admin/clientes" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Clientes</Link>
           <Suspense>
             <StaffNav />
           </Suspense>
@@ -27,6 +28,7 @@ async function StaffNav() {
     <>
       {staff.role === "admin" && (
         <>
+          <Link href="/admin/metricas" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Métricas</Link>
           <Link href="/admin/servicios" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Servicios y precios</Link>
           <Link href="/admin/equipo" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Equipo</Link>
         </>

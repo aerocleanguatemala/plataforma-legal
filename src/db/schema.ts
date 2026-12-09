@@ -9,6 +9,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -91,6 +92,45 @@ export const services = pgTable("services", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Clientes de la firma (CRM). Se crean o se asocian solos cuando llega una solicitud:
+ * por empresa (nombre normalizado) o, si no hay empresa, por el correo de la persona.
+ */
+export const clientKindEnum = pgEnum("client_kind", ["persona", "empresa"]);
+export const clients = pgTable(
+  "clients",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: clientKindEnum("kind").notNull(),
+    name: text("name").notNull(),
+    /** Nombre normalizado (sin tildes ni forma societaria, palabras ordenadas) para encontrar duplicados. */
+    nameKey: text("name_key").notNull(),
+    taxId: varchar("tax_id", { length: 30 }),
+    email: text("email"),
+    phone: text("phone"),
+    notes: text("notes").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("clients_name_key_idx").on(t.nameKey)],
+);
+
+export const clientContacts = pgTable(
+  "client_contacts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone"),
+    position: text("position"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("client_contacts_email_idx").on(t.email), uniqueIndex("client_contacts_client_email_uq").on(t.clientId, t.email)],
+);
+
 export const requestStatusEnum = pgEnum("request_status", [
   "nueva",
   "en_revision",
@@ -111,6 +151,8 @@ export const serviceRequests = pgTable("service_requests", {
     .references(() => services.id),
   /** Cuenta del cliente, si solicitó con sesión iniciada. */
   userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+  /** Cliente (persona o empresa) al que pertenece el asunto. */
+  clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
   /** Abogado de la firma responsable de la solicitud. */
   assignedTo: text("assigned_to").references(() => user.id, { onDelete: "set null" }),
   status: requestStatusEnum("status").notNull().default("nueva"),
@@ -239,3 +281,4 @@ export const auditLog = pgTable("audit_log", {
 export type Service = typeof services.$inferSelect;
 export type ServiceCategory = typeof serviceCategories.$inferSelect;
 export type ServiceRequest = typeof serviceRequests.$inferSelect;
+export type Client = typeof clients.$inferSelect;

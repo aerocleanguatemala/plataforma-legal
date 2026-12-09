@@ -32,7 +32,13 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - Primer administrador: crear la cuenta en `/registro` y luego `npm run crear-admin -- correo@ejemplo.com`. Después se gestiona el equipo en `/admin/equipo`.
 - Ficha de cada solicitud (`/admin/solicitudes/REF`): estado con mensaje opcional al cliente, abogado a cargo, notas internas o mensajes al portal, historial y documentos.
 - Revisión de conflictos de interés en litigio: busca cliente y contrapartes en todos los asuntos (ignora tildes y forma societaria), marca coincidencias del lado contrario y guarda la conclusión del abogado.
-- Regla provisional (a validar): un asunto de litigio no avanza a propuesta, aceptado, en proceso ni completado sin revisión "sin conflicto".
+- Regla validada por la firma: un asunto de litigio no avanza a propuesta, aceptado, en proceso ni completado sin revisión "sin conflicto".
+
+## Entrega 5: clientes y métricas
+- CRM (`/admin/clientes`): cada solicitud se asocia sola a un cliente. Con empresa, por nombre normalizado ("Atlas, S.A." = "ATLAS SOCIEDAD ANÓNIMA") y la persona queda como contacto; sin empresa, por el correo de la persona.
+- Ficha de cliente: asuntos, contactos, NIT, notas internas, valor aceptado. Los administradores pueden unir clientes duplicados (queda en bitácora).
+- Para datos anteriores: `npm run vincular-clientes` (una vez, después de migrar).
+- Métricas (`/admin/metricas`, solo administradores): solicitudes y variación, tasa de aceptación, mediana de primera respuesta, valor aceptado y en cartera, pendientes (sin asignar, +48 h sin respuesta, litigios sin revisión de conflictos), por semana, estado, rubro y servicio.
 
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.

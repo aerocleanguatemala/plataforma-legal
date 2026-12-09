@@ -73,6 +73,11 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
           <section className={`${box} grid gap-6 sm:grid-cols-2`}>
             <div className="text-sm">
               <h2 className="font-semibold">Cliente</h2>
+              {r.clientId && (
+                <Link href={`/admin/clientes/${r.clientId}`} className="mt-1 inline-block text-brand hover:underline">
+                  Ficha de {data.clientName} →
+                </Link>
+              )}
               <p className="mt-2">{r.contactName}</p>
               {r.companyName && <p>{r.companyName}</p>}
               <p><a className="text-brand" href={`mailto:${r.contactEmail}`}>{r.contactEmail}</a></p>
