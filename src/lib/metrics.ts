@@ -73,7 +73,14 @@ export async function getMetrics(days: number) {
       count(*) filter (where s.status = 'activa' and p.price_monthly is null)::int as unpriced
     from subscriptions s join subscription_plans p on p.id = s.plan_id`);
 
+  const [agenda] = await rows<{ overdue: number; week: number }>(sql`
+    select
+      count(*) filter (where due_at < now())::int as overdue,
+      count(*) filter (where due_at >= now() and due_at < now() + interval '7 days')::int as week
+    from case_deadlines where status = 'pendiente'`);
+
   return {
+    agenda,
     subs: { ...subs, mrr: Number(subs.mrr) },
     summary: { ...summary, won_value: Number(summary.won_value), pipeline: Number(summary.pipeline) },
     response,

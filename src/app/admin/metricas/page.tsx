@@ -101,6 +101,8 @@ async function Dashboard({ searchParams }: PageProps<"/admin/metricas">) {
           { n: m.pending.unassigned, t: "abiertas sin abogado asignado", href: "/admin?ver=sin_asignar" },
           { n: m.pending.stale, t: "recibidas hace más de 48 h sin respuesta", href: "/admin?estado=nueva" },
           { n: m.pending.conflicts, t: "litigios sin revisión de conflictos", href: "/admin" },
+          { n: m.agenda.overdue, t: "plazos o audiencias vencidos sin marcar cumplidos", href: "/admin/agenda" },
+          { n: m.agenda.week, t: "fechas en los próximos 7 días", href: "/admin/agenda" },
         ].map((p) => (
           <Link key={p.t} href={p.href} className={`rounded-2xl p-4 ring-1 ${p.n ? "bg-amber-50 ring-amber-200" : "bg-paper ring-line"}`}>
             <span className="text-2xl font-semibold tabular-nums">{p.n}</span> <span className="text-sm">{p.t}</span>

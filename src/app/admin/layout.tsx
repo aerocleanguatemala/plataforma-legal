@@ -11,6 +11,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <span className="mr-3 font-semibold">Panel de la firma</span>
           <Link href="/admin" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Solicitudes</Link>
           <Link href="/admin/clientes" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Clientes</Link>
+          <Link href="/admin/agenda" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Agenda</Link>
           <Link href="/admin/suscripciones" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Suscripciones</Link>
           <Suspense>
             <StaffNav />
