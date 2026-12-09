@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 import type { PricingConfig, Quote, Answers } from "@/lib/quote/types";
 import type { ConflictMatch } from "@/lib/conflicts";
+import { sql } from "drizzle-orm";
 import { user } from "./auth-schema";
 
 export * from "./auth-schema";
@@ -301,8 +302,90 @@ export const auditLog = pgTable("audit_log", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Suscripciones. Un plan da "créditos" por tipo de servicio y por periodo mensual
+ * (p. ej. 2 contratos sencillos al mes). quantity null = sin límite.
+ * El cobro de la mensualidad se registra fuera de la plataforma hasta integrar pagos.
+ */
+export const subscriptionPlans = pgTable("subscription_plans", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: varchar("slug", { length: 80 }).notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  /** Mensualidad en centavos, sin IVA. null = precio por confirmar. */
+  priceMonthly: integer("price_monthly"),
+  currency: varchar("currency", { length: 3 }).notNull().default("GTQ"),
+  /** Beneficios que no son créditos (p. ej. "Respuesta en 24 h hábiles"). */
+  features: text("features").array().notNull().default([]),
+  isDraft: boolean("is_draft").notNull().default(true),
+  /** Visible en /planes. */
+  active: boolean("active").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const planAllowances = pgTable("plan_allowances", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  planId: uuid("plan_id")
+    .notNull()
+    .references(() => subscriptionPlans.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  quantity: integer("quantity"),
+  serviceIds: jsonb("service_ids").$type<string[]>().notNull().default([]),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const subscriptionStatusEnum = pgEnum("subscription_status", ["solicitada", "activa", "pausada", "cancelada"]);
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clientId: uuid("client_id")
+      .notNull()
+      .references(() => clients.id),
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => subscriptionPlans.id),
+    status: subscriptionStatusEnum("status").notNull().default("solicitada"),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    contactName: text("contact_name").notNull(),
+    contactEmail: text("contact_email").notNull(),
+    /** Inicio del primer periodo. Los periodos se cuentan por mes desde aquí. */
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    notes: text("notes").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Un cliente tiene a lo sumo una suscripción vigente (solicitada, activa o pausada).
+    uniqueIndex("subscriptions_one_open_per_client").on(t.clientId).where(sql`status <> 'cancelada'`),
+  ],
+);
+
+/** Cada solicitud cubierta por el plan consume un crédito del periodo en que se aplicó. */
+export const creditUses = pgTable("credit_uses", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  subscriptionId: uuid("subscription_id")
+    .notNull()
+    .references(() => subscriptions.id),
+  allowanceId: uuid("allowance_id")
+    .notNull()
+    .references(() => planAllowances.id),
+  requestId: uuid("request_id")
+    .notNull()
+    .unique()
+    .references(() => serviceRequests.id),
+  periodStart: timestamp("period_start", { withTimezone: true }).notNull(),
+  actor: text("actor").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type Service = typeof services.$inferSelect;
 export type ServiceCategory = typeof serviceCategories.$inferSelect;
 export type ServiceRequest = typeof serviceRequests.$inferSelect;
 export type Client = typeof clients.$inferSelect;
 export type DocumentTemplate = typeof documentTemplates.$inferSelect;
+export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
+export type PlanAllowance = typeof planAllowances.$inferSelect;
+export type Subscription = typeof subscriptions.$inferSelect;

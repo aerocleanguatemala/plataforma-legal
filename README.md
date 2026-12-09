@@ -48,6 +48,15 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - Plantilla de ejemplo (texto ilustrativo, no validado): `npm run plantillas-ejemplo`.
 - Pendiente de validar por la firma: formato de montos y fechas en letras, y el texto de toda plantilla antes de marcarla como validada.
 
+## Entrega 7: suscripciones
+- Planes (`/admin/planes`, solo administradores): mensualidad sin IVA (vacía = precio por confirmar), beneficios y **créditos por tipo de servicio** (p. ej. 2 contratos sencillos al mes; vacío = sin límite), cada crédito con la lista de servicios que cubre.
+- Página pública `/planes`. El cliente pide un plan desde su cuenta (`/planes/<plan>`); queda **solicitada** hasta que la firma acuerda el cobro y lo **activa** desde la ficha del cliente. También se puede pausar, reanudar o cancelar (bitácora).
+- Periodos mensuales desde la fecha de activación (hora de Guatemala); los créditos no se acumulan.
+- En cada solicitud de un cliente con plan activo, el abogado la **cubre con el plan** si el servicio está incluido y hay saldo (el servidor bloquea pasarse del saldo), o devuelve el crédito si fue un error. El cliente ve su saldo en `/portal/plan`.
+- Métricas: suscripciones activas, ingreso mensual de planes con precio y planes pedidos por activar.
+- El cobro de la mensualidad se registra fuera de la plataforma hasta integrar una pasarela de pago.
+- Planes de ejemplo (borrador, sin precio): `npm run planes-ejemplo`.
+
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.
 

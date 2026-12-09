@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { SubscribeForm } from "@/components/subscribe-form";
+import { formatMoney } from "@/lib/quote/engine";
+import { requireUser } from "@/lib/session";
+import { getPlan } from "@/lib/subscriptions/data";
+
+export const metadata: Metadata = { title: "Pedir un plan", robots: { index: false } };
+
+export default function Page(props: PageProps<"/planes/[slug]">) {
+  return (
+    <div className="mx-auto max-w-2xl px-5 py-12">
+      <Link href="/planes" className="text-sm text-ink-soft hover:text-ink">← Planes</Link>
+      <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
+        <Subscribe {...props} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Subscribe({ params }: PageProps<"/planes/[slug]">) {
+  const { slug } = await params;
+  const user = await requireUser(`/planes/${slug}`);
+  const plan = await getPlan({ slug });
+  if (!plan || !plan.active) notFound();
+  return (
+    <>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight">Plan {plan.name}</h1>
+      <p className="mt-2 text-ink-soft">
+        {plan.priceMonthly == null ? "Precio por confirmar" : `${formatMoney(plan.priceMonthly, plan.currency)} al mes + IVA`}.{" "}
+        Un abogado te contactará para acordar la forma de pago. El plan empieza a contar cuando lo activemos.
+      </p>
+      <ul className="mt-5 space-y-1 text-sm">
+        {plan.allowances.map((a) => <li key={a.id}>• {a.quantity ?? "Sin límite"} al mes: {a.name}</li>)}
+      </ul>
+      <SubscribeForm planId={plan.id} name={user.name} email={user.email} />
+    </>
+  );
+}

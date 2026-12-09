@@ -84,6 +84,19 @@ async function Dashboard({ searchParams }: PageProps<"/admin/metricas">) {
       </dl>
 
       <section className="mt-6 grid gap-3 sm:grid-cols-3">
+        <Link href="/admin/suscripciones?estado=activa" className="rounded-2xl border border-line p-4">
+          <span className="text-sm text-ink-soft">Suscripciones activas</span>
+          <span className="mt-1 block text-2xl font-semibold tabular-nums">{m.subs.active}</span>
+          <span className="text-xs text-ink-soft">
+            {formatMoney(m.subs.mrr, "GTQ")} al mes sin IVA{m.subs.unpriced ? ` · ${m.subs.unpriced} con precio por confirmar` : ""}
+          </span>
+        </Link>
+        <Link href="/admin/suscripciones?estado=solicitada" className={`rounded-2xl p-4 ring-1 ${m.subs.requested ? "bg-amber-50 ring-amber-200" : "bg-paper ring-line"}`}>
+          <span className="text-2xl font-semibold tabular-nums">{m.subs.requested}</span> <span className="text-sm">planes pedidos por activar</span>
+        </Link>
+      </section>
+
+      <section className="mt-3 grid gap-3 sm:grid-cols-3">
         {[
           { n: m.pending.unassigned, t: "abiertas sin abogado asignado", href: "/admin?ver=sin_asignar" },
           { n: m.pending.stale, t: "recibidas hace más de 48 h sin respuesta", href: "/admin?estado=nueva" },

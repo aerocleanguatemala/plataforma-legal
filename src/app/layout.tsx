@@ -24,6 +24,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/servicios" className="rounded-lg px-3 py-2 text-ink-soft hover:bg-paper hover:text-ink">
                 Servicios
               </Link>
+              <Link href="/planes" className="hidden rounded-lg px-3 py-2 text-ink-soft hover:bg-paper hover:text-ink sm:block">
+                Planes
+              </Link>
               <Link
                 href="/necesito/tengo-un-conflicto"
                 className="hidden rounded-lg px-3 py-2 text-ink-soft hover:bg-paper hover:text-ink sm:block"

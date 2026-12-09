@@ -20,7 +20,7 @@ export default function Page(props: PageProps<"/portal/solicitudes/[reference]">
   );
 }
 
-const CLIENT_EVENTS = ["creada", "estado_cambiado", "documento"];
+const CLIENT_EVENTS = ["creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto"];
 
 const fmtDate = (d: Date) =>
   d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
@@ -149,5 +149,7 @@ function describe(type: string, data: Record<string, unknown>) {
   if (type === "creada") return "Solicitud recibida";
   if (type === "estado_cambiado") return `Estado: ${STATUS_LABELS[data.a as keyof typeof STATUS_LABELS] ?? data.a}`;
   if (type === "documento") return `Documento agregado: ${data.fileName}`;
+  if (type === "credito_usado") return `Incluida en tu plan (${data.credito})`;
+  if (type === "credito_devuelto") return "Ya no se cobra a tu plan; el crédito volvió a tu saldo";
   return "Actualización";
 }

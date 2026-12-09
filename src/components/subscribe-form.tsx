@@ -1,0 +1,33 @@
+"use client";
+
+import { startTransition, useActionState } from "react";
+import { requestSubscription, type SubscribeState } from "@/app/planes/[slug]/actions";
+
+const field = "mt-1 w-full rounded-xl border border-line px-3 py-2.5 outline-none focus:border-brand";
+
+export function SubscribeForm({ planId, name, email }: { planId: string; name: string; email: string }) {
+  const [state, action, pending] = useActionState<SubscribeState, FormData>(requestSubscription, {});
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      className="mt-8 space-y-4 rounded-2xl border border-line p-6"
+    >
+      <input type="hidden" name="planId" value={planId} />
+      <p className="text-sm text-ink-soft">A nombre de <span className="font-medium text-ink">{name}</span> ({email})</p>
+      <label className="block text-sm">Empresa (si el plan es para una empresa)<input name="companyName" className={field} /></label>
+      <label className="block text-sm">Teléfono<input name="contactPhone" required inputMode="tel" className={field} /></label>
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" name="accept" className="mt-1" />
+        Entiendo que los créditos son mensuales, no se acumulan, y que lo no incluido se cotiza aparte.
+      </label>
+      {state.error && <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{state.error}</p>}
+      <button disabled={pending} className="w-full rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
+        {pending ? "Enviando…" : "Pedir este plan"}
+      </button>
+    </form>
+  );
+}
