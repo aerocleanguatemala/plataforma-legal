@@ -46,5 +46,5 @@ export async function getFile(key: string) {
 
 /** Nombre seguro para mostrar y descargar. */
 export function cleanFileName(name: string) {
-  return name.replace(/[^\p{L}\p{N}._ -]/gu, "_").slice(0, 120) || "documento";
+  return name.replace(/[^\p{L}\p{N}._ ()-]/gu, "_").slice(0, 120) || "documento";
 }

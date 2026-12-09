@@ -40,6 +40,14 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - Para datos anteriores: `npm run vincular-clientes` (una vez, después de migrar).
 - Métricas (`/admin/metricas`, solo administradores): solicitudes y variación, tasa de aceptación, mediana de primera respuesta, valor aceptado y en cartera, pendientes (sin asignar, +48 h sin respuesta, litigios sin revisión de conflictos), por semana, estado, rubro y servicio.
 
+## Entrega 6: documentos automáticos
+- Plantillas (`/admin/plantillas`, solo administradores): texto con `{{clave}}`, bloques `{{#si clave}}…{{/si}}`, títulos `#`/`##` y `**negrita**`. Vista previa en vivo y aviso de errores de sintaxis. Cada cambio de texto sube la versión y queda en bitácora.
+- Estado de la plantilla: **borrador** (el Word sale con "BORRADOR – plantilla no validada" en cada página) o **validada** por la firma.
+- Generar desde una solicitud (`/admin/solicitudes/REF/generar`, abogados y administradores): los datos del cliente, contraparte, monto (y en letras), fecha (y en letras), servicio y abogado se llenan solos y se pueden corregir; si falta un dato, pide llenarlo o confirmar que se genere con espacios.
+- El Word (.docx editable, carta, Times New Roman 12) se guarda en la solicitud **oculto para el cliente**. La firma decide cuándo compartirlo y puede volver a ocultarlo; todo queda en el historial.
+- Plantilla de ejemplo (texto ilustrativo, no validado): `npm run plantillas-ejemplo`.
+- Pendiente de validar por la firma: formato de montos y fechas en letras, y el texto de toda plantilla antes de marcarla como validada.
+
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.
 

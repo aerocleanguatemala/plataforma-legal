@@ -9,7 +9,7 @@ import { formatMoney } from "@/lib/quote/engine";
 import { getRequestForStaff, getStaffList, knownPartiesExcept, termsFor } from "@/lib/requests/admin-data";
 import { STATUS_LABELS, STATUSES } from "@/lib/requests/status";
 import { ROLE_LABELS, requireStaff } from "@/lib/staff";
-import { addNote, assignRequest, changeStatus, saveConflictCheck } from "./actions";
+import { addNote, assignRequest, changeStatus, saveConflictCheck, setDocumentVisibility } from "./actions";
 
 export const metadata: Metadata = { title: "Panel · Solicitud", robots: { index: false } };
 
@@ -42,6 +42,7 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
   const { r, isLitigation, pricing } = data;
   const sp = await searchParams;
   const extra = typeof sp.extra === "string" ? sp.extra.slice(0, 2000) : "";
+  const generated = sp.generado === "1";
 
   const [staffList, matches] = await Promise.all([
     getStaffList(),
@@ -214,18 +215,49 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
             </ul>
           </section>
 
-          <section className={box}>
-            <h2 className="font-semibold">Documentos</h2>
+          <section className={box} id="documentos">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold">Documentos</h2>
+              <Link href={`/admin/solicitudes/${r.reference}/generar`} className="rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-paper">
+                Generar documento
+              </Link>
+            </div>
+            {generated && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-2.5 text-sm text-emerald-800">Documento generado. Revísalo en Word y compártelo cuando esté listo.</p>}
             {data.docs.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-soft">El cliente aún no ha subido documentos.</p>
+              <p className="mt-2 text-sm text-ink-soft">Aún no hay documentos.</p>
             ) : (
-              <ul className="mt-2 space-y-1 text-sm">
-                {data.docs.map((d) => (
-                  <li key={d.id}>
-                    <a className="text-brand hover:underline" href={`/admin/documentos/${d.id}`}>{d.fileName}</a>{" "}
-                    <span className="text-xs text-ink-soft">· {fmt(d.createdAt)}</span>
-                  </li>
-                ))}
+              <ul className="mt-3 divide-y divide-line text-sm">
+                {data.docs.map((d) => {
+                  const fromFirm = d.uploadedBy.startsWith("firma:");
+                  return (
+                    <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                      <span className="min-w-0">
+                        <a className="text-brand hover:underline" href={`/admin/documentos/${d.id}`}>{d.fileName}</a>
+                        <span className="block text-xs text-ink-soft">
+                          {fromFirm ? `Firma (${d.uploadedBy.slice(6)})` : "Subido por el cliente"}
+                          {d.templateVersion != null && ` · plantilla v${d.templateVersion}`} · {fmt(d.createdAt)}
+                        </span>
+                      </span>
+                      {fromFirm ? (
+                        <ActionForm
+                          action={setDocumentVisibility}
+                          submitLabel={d.visibleToClient ? "Ocultar al cliente" : "Compartir con el cliente"}
+                          pendingLabel="…"
+                          className="flex items-center gap-2"
+                          buttonClassName={d.visibleToClient ? "rounded-lg border border-line px-3 py-1 text-xs" : "rounded-lg bg-ink px-3 py-1 text-xs font-medium text-white"}
+                        >
+                          <input type="hidden" name="docId" value={d.id} />
+                          <input type="hidden" name="visible" value={d.visibleToClient ? "0" : "1"} />
+                          <span className={`mt-3 text-xs ${d.visibleToClient ? "text-emerald-700" : "text-ink-soft"}`}>
+                            {d.visibleToClient ? "Visible en el portal" : "Solo la firma"}
+                          </span>
+                        </ActionForm>
+                      ) : (
+                        <span className="text-xs text-ink-soft">Visible en el portal</span>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -281,7 +313,9 @@ function describe(type: string, d: Record<string, unknown>) {
   switch (type) {
     case "creada": return "Solicitud recibida";
     case "estado_cambiado": return `Estado: ${st(d.de)} → ${st(d.a)}`;
-    case "documento": return `Documento: ${d.fileName}`;
+    case "documento": return `Documento en el portal: ${d.fileName}`;
+    case "documento_generado": return `Documento generado: ${d.fileName}${d.borrador ? " (borrador)" : ""}`;
+    case "documento_ocultado": return `Documento ocultado al cliente: ${d.fileName}`;
     case "asignada": return `Asignada: ${d.a}`;
     case "conflictos_revisados": return `Revisión de conflictos: ${RESULT_LABELS[d.resultado as keyof typeof RESULT_LABELS] ?? d.resultado}`;
     default: return type;

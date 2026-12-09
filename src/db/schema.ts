@@ -173,6 +173,24 @@ export const serviceRequests = pgTable("service_requests", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Plantillas de documentos (cartas, contratos, escritos). El contenido legal lo redacta y valida la firma:
+ * mientras una plantilla esté en "borrador", lo que genere lleva la marca "BORRADOR – plantilla no validada".
+ */
+export const templateStatusEnum = pgEnum("template_status", ["borrador", "validada"]);
+export const documentTemplates = pgTable("document_templates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: varchar("slug", { length: 80 }).notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  body: text("body").notNull(),
+  status: templateStatusEnum("status").notNull().default("borrador"),
+  version: integer("version").notNull().default(1),
+  updatedBy: text("updated_by"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Documentos que el cliente o la firma suben a una solicitud. El archivo vive fuera de /public. */
 export const documents = pgTable("documents", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -185,6 +203,11 @@ export const documents = pgTable("documents", {
   sizeBytes: integer("size_bytes").notNull(),
   sha256: varchar("sha256", { length: 64 }).notNull(),
   storageKey: text("storage_key").notNull().unique(),
+  /** Si el cliente lo ve en su portal. Los documentos que genera la firma empiezan ocultos hasta revisarlos. */
+  visibleToClient: boolean("visible_to_client").notNull().default(true),
+  /** Plantilla y versión con que se generó (si se generó). */
+  templateId: uuid("template_id").references(() => documentTemplates.id, { onDelete: "set null" }),
+  templateVersion: integer("template_version"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -282,3 +305,4 @@ export type Service = typeof services.$inferSelect;
 export type ServiceCategory = typeof serviceCategories.$inferSelect;
 export type ServiceRequest = typeof serviceRequests.$inferSelect;
 export type Client = typeof clients.$inferSelect;
+export type DocumentTemplate = typeof documentTemplates.$inferSelect;

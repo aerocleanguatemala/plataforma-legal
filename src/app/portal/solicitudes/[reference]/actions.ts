@@ -26,7 +26,10 @@ export async function uploadDocument(_prev: UploadState, fd: FormData): Promise<
   if (!(file instanceof File) || file.size === 0) return { error: "Elige un archivo." };
   if (file.size > MAX_FILE_BYTES) return { error: "El archivo pesa más de 10 MB." };
 
-  const [{ n }] = await db.select({ n: count() }).from(documents).where(eq(documents.requestId, req.id));
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(documents)
+    .where(and(eq(documents.requestId, req.id), eq(documents.visibleToClient, true)));
   if (n >= MAX_DOCS_PER_REQUEST) return { error: "Llegaste al límite de documentos para esta solicitud. Escríbenos." };
 
   const buf = Buffer.from(await file.arrayBuffer());
