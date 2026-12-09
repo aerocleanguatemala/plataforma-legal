@@ -1,0 +1,124 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { db, serviceRequests, requestEvents, services } from "@/db";
+import { and, eq } from "drizzle-orm";
+import { computeQuote } from "@/lib/quote/engine";
+import { pricingConfigSchema, type Answers } from "@/lib/quote/types";
+import { newReference } from "@/lib/requests/reference";
+
+export type SubmitState = {
+  error?: string;
+  fieldErrors?: Partial<Record<string, string>>;
+  /** Valores enviados, para no borrar lo que el cliente escribió si hay un error. */
+  values?: Partial<Record<"contactName" | "contactEmail" | "contactPhone" | "companyName" | "message", string>>;
+};
+
+const contactSchema = z.object({
+  slug: z.string().min(1).max(120),
+  answers: z.string().max(20_000),
+  contactName: z.string().trim().min(3, "Escribe tu nombre completo").max(200),
+  contactEmail: z.string().trim().toLowerCase().email("Correo inválido").max(200),
+  contactPhone: z
+    .string()
+    .trim()
+    .regex(/^[+\d][\d\s-]{7,19}$/, "Teléfono inválido"),
+  companyName: z.string().trim().max(200).optional(),
+  message: z.string().trim().max(4000).optional(),
+  acceptTerms: z.literal("on", { error: "Debes aceptar los términos" }),
+  acceptPrivacy: z.literal("on", { error: "Debes aceptar el aviso de privacidad" }),
+});
+
+const answersSchema = z.record(z.string().max(60), z.union([z.string().max(4000), z.number(), z.boolean()]));
+
+export async function submitRequest(_prev: SubmitState, formData: FormData): Promise<SubmitState> {
+  const raw = Object.fromEntries(
+    ["slug", "answers", "contactName", "contactEmail", "contactPhone", "companyName", "message", "acceptTerms", "acceptPrivacy"].map(
+      (k) => [k, formData.get(k) ?? undefined],
+    ),
+  );
+  const values = Object.fromEntries(
+    (["contactName", "contactEmail", "contactPhone", "companyName", "message"] as const).map((k) => [
+      k,
+      typeof raw[k] === "string" ? (raw[k] as string).slice(0, 4000) : "",
+    ]),
+  ) as SubmitState["values"];
+  const parsed = contactSchema.safeParse(raw);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0]);
+      fieldErrors[key] ??= issue.message;
+    }
+    return { error: "Revisa los campos marcados.", fieldErrors, values };
+  }
+  const input = parsed.data;
+
+  let answers: Answers;
+  try {
+    answers = answersSchema.parse(JSON.parse(input.answers));
+  } catch {
+    return { error: "No pudimos leer tus respuestas. Recarga la página e intenta de nuevo.", values };
+  }
+
+  // Se lee directo de la base (sin caché) para cotizar con el precio vigente.
+  const [service] = await db
+    .select()
+    .from(services)
+    .where(and(eq(services.slug, input.slug), eq(services.active, true)))
+    .limit(1);
+  if (!service) return { error: "Este servicio ya no está disponible.", values };
+
+  const pricing = pricingConfigSchema.parse(service.pricing);
+  // Solo se guardan respuestas a preguntas que existen en la configuración.
+  const allowed = new Set(pricing.questions.map((q) => q.key));
+  answers = Object.fromEntries(Object.entries(answers).filter(([k]) => allowed.has(k)));
+
+  // El servidor recalcula: nunca se confía en el precio calculado en el navegador.
+  const quote = computeQuote(pricing, answers);
+  if (quote.status === "incomplete") {
+    return { error: "Faltan respuestas obligatorias sobre el servicio.", values };
+  }
+
+  const now = new Date();
+  let reference = "";
+  for (let attempt = 0; attempt < 5; attempt++) {
+    reference = newReference();
+    try {
+      await db.transaction(async (tx) => {
+        const [created] = await tx
+          .insert(serviceRequests)
+          .values({
+            reference,
+            serviceId: service.id,
+            contactName: input.contactName,
+            contactEmail: input.contactEmail,
+            contactPhone: input.contactPhone,
+            companyName: input.companyName || null,
+            message: input.message || null,
+            answers,
+            quoteSnapshot: quote,
+            pricingSnapshot: pricing,
+            acceptedTermsAt: now,
+            acceptedPrivacyAt: now,
+          })
+          .returning({ id: serviceRequests.id });
+        await tx.insert(requestEvents).values({
+          requestId: created.id,
+          type: "creada",
+          actor: "cliente",
+          data: { quoteStatus: quote.status, total: quote.total },
+        });
+      });
+      break;
+    } catch (e) {
+      const code = (e as { code?: string; cause?: { code?: string } }).code ?? (e as { cause?: { code?: string } }).cause?.code;
+      if (code === "23505" && attempt < 4) continue; // referencia repetida: reintentar
+      console.error("submitRequest", e);
+      return { error: "No pudimos guardar tu solicitud. Intenta de nuevo en un momento.", values };
+    }
+  }
+
+  redirect(`/solicitud/${reference}`);
+}

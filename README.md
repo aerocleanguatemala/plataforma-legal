@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nueva Firma — Plataforma de servicios legales
 
-## Getting Started
+Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatemala primero, preparada para LatAm).
 
-First, run the development server:
+## Entrega 1 (actual)
+- Catálogo público de servicios por categoría.
+- Motor de cotización configurable por datos: precio fijo, variable por criterios o personalizado.
+  Separa honorarios, tasas, gastos notariales, impuestos del documento y costos de terceros, y calcula IVA solo sobre líneas gravadas.
+- Formulario de solicitud: el servidor recalcula el precio y guarda una copia de la cotización y de la configuración vigente.
+- Página de confirmación con código de seguimiento (sin datos personales).
+- Panel interno `/admin` (acceso provisional con usuario y contraseña) para ver solicitudes y cambiar su estado, con bitácora de auditoría.
 
+**Todos los servicios y precios cargados son de ejemplo** (`is_draft = true`) hasta que el fundador los valide.
+
+## Stack
+Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Zod · Vitest.
+
+## Correr en local
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local        # ajustar DATABASE_URL y ADMIN_PASSWORD (mín. 12 caracteres)
+npm install
+npx drizzle-kit migrate           # crea tablas
+npx tsx src/db/seed.ts            # carga servicios de ejemplo (borra datos existentes)
+npm run dev                       # http://localhost:3000
+npx vitest run                    # pruebas del motor de cotización
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Estructura
+- `src/lib/quote/` motor de cotización (función pura, compartida entre navegador y servidor) y sus pruebas.
+- `src/db/` esquema, conexión y datos de ejemplo. Migraciones en `drizzle/`.
+- `src/app/` páginas: `/`, `/servicios`, `/servicios/[slug]`, `/solicitud/[codigo]`, `/admin`.

@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { getActiveSlugs, getService } from "@/lib/catalog";
+import { QuoteForm } from "@/components/quote-form";
+
+export async function generateStaticParams() {
+  const slugs = await getActiveSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/servicios/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const s = await getService(slug);
+  return s ? { title: s.name, description: s.summary } : {};
+}
+
+export default function ServicePage({ params }: PageProps<"/servicios/[slug]">) {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-6xl px-5 py-12 text-ink-soft">Cargando…</div>}>
+      <ServiceDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]">["params"] }) {
+  const { slug } = await params;
+  const s = await getService(slug);
+  if (!s) notFound();
+
+  const flags = [
+    s.requiresLawyerReview && "Revisión de abogado incluida",
+    s.requiresNotary && "Requiere intervención notarial",
+    s.requiresRegistry && "Requiere inscripción registral",
+  ].filter(Boolean) as string[];
+
+  return (
+    <div className="mx-auto max-w-6xl px-5 py-10">
+      <nav className="text-sm text-ink-soft">
+        <Link href="/servicios" className="hover:text-ink">Servicios</Link>
+        <span className="mx-2">/</span>
+        <Link href={`/servicios#${s.category.slug}`} className="hover:text-ink">{s.category.name}</Link>
+      </nav>
+
+      <header className="mt-4 max-w-3xl">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{s.name}</h1>
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">{s.description}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <span className="rounded-full bg-paper px-3 py-1 text-xs font-medium ring-1 ring-line">⏱ {s.estimatedTime}</span>
+          {flags.map((f) => (
+            <span key={f} className="rounded-full bg-paper px-3 py-1 text-xs font-medium ring-1 ring-line">{f}</span>
+          ))}
+        </div>
+        {s.isDraft && (
+          <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+            Contenido y precios de ejemplo, pendientes de validación. No representan una oferta.
+          </p>
+        )}
+      </header>
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <InfoList title="Qué incluye" items={s.scope} />
+        <InfoList title="Qué recibes" items={s.deliverables} />
+        <InfoList title="Qué necesitas" items={s.requirements} />
+        <InfoList title="No incluye" items={s.excluded} muted />
+      </div>
+
+      <div className="mt-10">
+        <QuoteForm slug={s.slug} pricing={s.pricing} isDraft={s.isDraft} />
+      </div>
+
+      {s.terms && <p className="mt-8 max-w-3xl text-xs leading-relaxed text-ink-soft">{s.terms}</p>}
+    </div>
+  );
+}
+
+function InfoList({ title, items, muted }: { title: string; items: string[]; muted?: boolean }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="rounded-2xl border border-line p-5">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <ul className={`mt-3 space-y-2 text-sm ${muted ? "text-ink-soft" : ""}`}>
+        {items.map((i) => (
+          <li key={i} className="flex gap-2">
+            <span aria-hidden className={muted ? "text-ink-soft" : "text-brand"}>{muted ? "–" : "✓"}</span>
+            {i}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
