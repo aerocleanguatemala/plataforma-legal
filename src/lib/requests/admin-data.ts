@@ -1,6 +1,7 @@
 import "server-only";
 import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import {
+  clients,
   conflictChecks,
   db,
   documents,
@@ -32,10 +33,12 @@ export async function getRequestForStaff(reference: string) {
       pricing: services.pricing,
       categorySlug: serviceCategories.slug,
       categoryName: serviceCategories.name,
+      clientName: clients.name,
     })
     .from(serviceRequests)
     .innerJoin(services, eq(serviceRequests.serviceId, services.id))
     .innerJoin(serviceCategories, eq(services.categoryId, serviceCategories.id))
+    .leftJoin(clients, eq(serviceRequests.clientId, clients.id))
     .where(eq(serviceRequests.reference, reference))
     .limit(1);
   if (!row) return null;

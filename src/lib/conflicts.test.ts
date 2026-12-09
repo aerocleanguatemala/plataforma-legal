@@ -51,3 +51,10 @@ describe("findConflicts", () => {
     expect(m[0].severity).toBe("info");
   });
 });
+
+describe("nameKey", () => {
+  it("misma empresa escrita distinto da la misma clave", async () => {
+    const { nameKey } = await import("./conflicts");
+    expect(nameKey("Distribuidora Quetzal, S.A.")).toBe(nameKey("DISTRIBUIDORA QUETZAL SOCIEDAD ANÓNIMA"));
+  });
+});

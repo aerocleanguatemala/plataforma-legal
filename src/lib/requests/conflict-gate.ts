@@ -1,7 +1,7 @@
 import type { RequestStatus } from "./status";
 
 /**
- * Regla provisional (pendiente de validación de la firma): en asuntos de litigio no se puede
+ * Regla validada por la firma (8 dic 2026): en asuntos de litigio no se puede
  * enviar propuesta, aceptar ni iniciar el trabajo sin una revisión de conflictos concluida
  * como "sin conflicto". Rechazar o cancelar siempre se permite.
  */
