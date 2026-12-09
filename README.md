@@ -19,8 +19,15 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - Editor de servicios y precios en `/admin/servicios`: contenido, rubro/área, líneas de precio (con IVA solo en las gravadas), vista previa del precio, visibilidad y borrador. Cada cambio queda en una bitácora con el precio antes y después.
 - Todo asunto de litigio pide la contraparte para verificar conflicto de interés.
 
+## Entrega 3
+- Cuentas de cliente con correo y contraseña (Better Auth): registro, ingreso, cierre de sesión. Contraseña mínima de 10 caracteres y límite de intentos.
+- Portal del cliente (`/portal`): sus solicitudes, estado, cotización (solo si el precio está confirmado) e historial.
+- Documentos por solicitud: PDF, Word, JPG o PNG hasta 10 MB. El tipo se verifica por contenido, se guardan fuera de `/public` con su huella SHA-256 y solo los descargan el dueño y la firma.
+- Las solicitudes hechas con sesión iniciada quedan ligadas a la cuenta.
+- Pendiente: verificación de correo y recuperación de contraseña (requieren proveedor de correo), doble factor y cuentas individuales para abogados en lugar del acceso provisional del panel.
+
 ## Stack
-Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Zod · Vitest.
+Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.
 
 ## Correr en local
 ```bash

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { AccountLink } from "@/components/account-link";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,11 +25,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 Servicios
               </Link>
               <Link
-                href="/servicios/evaluacion-caso"
+                href="/necesito/tengo-un-conflicto"
                 className="hidden rounded-lg px-3 py-2 text-ink-soft hover:bg-paper hover:text-ink sm:block"
               >
                 Tengo una disputa
               </Link>
+              <Suspense fallback={<span className="w-[72px]" />}>
+                <AccountLink />
+              </Suspense>
               <Link href="/servicios" className="ml-2 rounded-lg bg-ink px-4 py-2 font-medium text-white hover:bg-black">
                 Cotizar
               </Link>

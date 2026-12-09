@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { headers } from "next/headers";
-import { desc, eq } from "drizzle-orm";
-import { db, serviceRequests, services } from "@/db";
+import { desc, eq, inArray } from "drizzle-orm";
+import { db, documents, serviceRequests, services } from "@/db";
 import { checkAdminAuth } from "@/lib/admin-auth";
 import { formatMoney } from "@/lib/quote/engine";
 import { STATUS_LABELS, STATUSES } from "@/lib/requests/status";
@@ -34,6 +34,10 @@ async function RequestList() {
     .innerJoin(services, eq(serviceRequests.serviceId, services.id))
     .orderBy(desc(serviceRequests.createdAt))
     .limit(200);
+
+  const docs = rows.length
+    ? await db.select().from(documents).where(inArray(documents.requestId, rows.map((r) => r.r.id)))
+    : [];
 
   if (rows.length === 0) {
     return <p className="mt-8 rounded-2xl border border-dashed border-line p-10 text-center text-ink-soft">Aún no hay solicitudes.</p>;
@@ -68,6 +72,19 @@ async function RequestList() {
                   <p><a className="text-brand" href={`mailto:${r.contactEmail}`}>{r.contactEmail}</a></p>
                   <p>{r.contactPhone}</p>
                   {r.message && <p className="mt-2 whitespace-pre-wrap text-ink-soft">{r.message}</p>}
+                  <p className="mt-2 text-xs text-ink-soft">{r.userId ? "Con cuenta en el portal" : "Sin cuenta"}</p>
+                  {docs.some((d) => d.requestId === r.id) && (
+                    <>
+                      <h3 className="mt-4 font-semibold">Documentos</h3>
+                      <ul className="mt-1 space-y-1">
+                        {docs.filter((d) => d.requestId === r.id).map((d) => (
+                          <li key={d.id}>
+                            <a className="text-brand hover:underline" href={`/admin/documentos/${d.id}`}>{d.fileName}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </div>
                 <div>
                   <h3 className="font-semibold">Respuestas</h3>

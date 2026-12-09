@@ -1,0 +1,132 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { db, documents, requestEvents, serviceRequests, services } from "@/db";
+import { requireUser } from "@/lib/session";
+import { COMPONENT_KIND_LABELS, COMPONENT_KINDS } from "@/lib/quote/types";
+import { formatMoney } from "@/lib/quote/engine";
+import { STATUS_LABELS } from "@/lib/requests/status";
+import { UploadForm } from "@/components/upload-form";
+import { StatusPill } from "@/components/status-pill";
+
+export const metadata: Metadata = { title: "Mi solicitud", robots: { index: false } };
+
+export default function Page(props: PageProps<"/portal/solicitudes/[reference]">) {
+  return (
+    <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
+      <Detail {...props} />
+    </Suspense>
+  );
+}
+
+const fmtDate = (d: Date) =>
+  d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
+
+async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[reference]">) {
+  const { reference } = await params;
+  const user = await requireUser(`/portal/solicitudes/${reference}`);
+  const isNew = (await searchParams).nueva === "1";
+
+  const [row] = await db
+    .select({ r: serviceRequests, serviceName: services.name, estimatedTime: services.estimatedTime })
+    .from(serviceRequests)
+    .innerJoin(services, eq(serviceRequests.serviceId, services.id))
+    .where(and(eq(serviceRequests.reference, reference), eq(serviceRequests.userId, user.id)))
+    .limit(1);
+  if (!row) notFound();
+  const { r } = row;
+
+  const [events, docs] = await Promise.all([
+    db.select().from(requestEvents).where(eq(requestEvents.requestId, r.id)).orderBy(desc(requestEvents.createdAt)),
+    db.select().from(documents).where(eq(documents.requestId, r.id)).orderBy(asc(documents.createdAt)),
+  ]);
+
+  const q = r.quoteSnapshot;
+  return (
+    <>
+      {isNew && (
+        <p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
+          Recibimos tu solicitud. Un abogado la revisará y te contactará. Puedes subir aquí los documentos que tengas.
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">{row.serviceName}</h1>
+        <StatusPill status={r.status} />
+      </div>
+      <p className="mt-1 font-mono text-sm text-ink-soft">{r.reference}</p>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="space-y-6">
+          <section>
+            <h2 className="font-semibold">Documentos</h2>
+            {docs.length > 0 && (
+              <ul className="mt-3 divide-y divide-line rounded-2xl border border-line">
+                {docs.map((d) => (
+                  <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                    <a href={`/portal/documentos/${d.id}`} className="font-medium text-brand hover:underline">{d.fileName}</a>
+                    <span className="text-xs text-ink-soft">
+                      {d.sizeBytes < 1024 * 1024 ? `${Math.max(1, Math.round(d.sizeBytes / 1024))} KB` : `${(d.sizeBytes / 1024 / 1024).toFixed(1)} MB`} · {d.uploadedBy.startsWith("cliente:") ? "Tú" : "La firma"} · {fmtDate(d.createdAt)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-3">
+              <UploadForm reference={r.reference} />
+            </div>
+          </section>
+
+          <section>
+            <h2 className="font-semibold">Historial</h2>
+            <ol className="mt-3 space-y-3 border-l border-line pl-5 text-sm">
+              {events.map((e) => (
+                <li key={e.id} className="relative">
+                  <span className="absolute -left-[25px] top-1.5 h-2 w-2 rounded-full bg-brand" />
+                  <p className="font-medium">{describe(e.type, e.data)}</p>
+                  <p className="text-xs text-ink-soft">{fmtDate(e.createdAt)}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <aside className="h-fit rounded-2xl border border-line bg-paper p-5 text-sm">
+          <h2 className="font-semibold">Cotización</h2>
+          {!r.priceShownToClient || q.status !== "priced" ? (
+            <p className="mt-2 text-ink-soft">Un abogado te enviará la cotización exacta.</p>
+          ) : (
+            <>
+              <dl className="mt-3 space-y-1.5">
+                {COMPONENT_KINDS.filter((k) => q.subtotals[k]).map((k) => (
+                  <div key={k} className="flex justify-between gap-3">
+                    <dt className="text-ink-soft">{COMPONENT_KIND_LABELS[k]}</dt>
+                    <dd className="tabular-nums">{formatMoney(q.subtotals[k]!, q.currency)}</dd>
+                  </div>
+                ))}
+                {q.tax > 0 && (
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-ink-soft">{q.taxLabel}</dt>
+                    <dd className="tabular-nums">{formatMoney(q.tax, q.currency)}</dd>
+                  </div>
+                )}
+              </dl>
+              <div className="mt-3 flex justify-between border-t border-line pt-3 font-semibold">
+                <span>Total estimado</span>
+                <span className="tabular-nums">{formatMoney(q.total, q.currency)}</span>
+              </div>
+            </>
+          )}
+          <p className="mt-4 text-xs text-ink-soft">Plazo estimado: {row.estimatedTime}</p>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+function describe(type: string, data: Record<string, unknown>) {
+  if (type === "creada") return "Solicitud recibida";
+  if (type === "estado_cambiado") return `Estado: ${STATUS_LABELS[data.a as keyof typeof STATUS_LABELS] ?? data.a}`;
+  if (type === "documento") return `Documento agregado: ${data.fileName}`;
+  return "Actualización";
+}

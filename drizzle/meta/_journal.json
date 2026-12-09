@@ -22,6 +22,13 @@
       "when": 1796784309385,
       "tag": "0002_precio_mostrado",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796785341972,
+      "tag": "0003_cuentas_y_documentos",
+      "breakpoints": true
     }
   ]
 }
