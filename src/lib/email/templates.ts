@@ -1,0 +1,81 @@
+/**
+ * Textos de los avisos. Principio: el correo no lleva detalles del caso (puede reenviarse o leerse en un
+ * dispositivo compartido). Solo dice que hay novedades, la referencia y el enlace para verlas con sesión iniciada.
+ */
+export type Email = { subject: string; text: string; html: string };
+
+const BRAND = () => process.env.BRAND_NAME ?? "Nueva Firma";
+export const appUrl = () => (process.env.APP_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** Arma texto plano y HTML sencillo a partir de párrafos y un botón. */
+export function compose(subject: string, greeting: string, paragraphs: string[], cta?: { label: string; path: string }): Email {
+  const url = cta ? `${appUrl()}${cta.path}` : null;
+  const footer = `${BRAND()} · Este es un aviso automático; no respondas a este correo.`;
+  const text = [greeting, "", ...paragraphs.flatMap((p) => [p, ""]), ...(url ? [`${cta!.label}: ${url}`, ""] : []), "—", footer].join("\n");
+  const html = `<!doctype html><html><body style="margin:0;background:#f6f7f9;font-family:Arial,Helvetica,sans-serif;color:#111827">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;border:1px solid #e5e7eb">
+<tr><td style="padding:28px 32px">
+<p style="margin:0 0 20px;font-weight:bold;font-size:16px">${esc(BRAND())}</p>
+<p style="margin:0 0 16px;font-size:15px">${esc(greeting)}</p>
+${paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.5">${esc(p)}</p>`).join("\n")}
+${url ? `<p style="margin:24px 0"><a href="${esc(url)}" style="background:#111827;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold;display:inline-block">${esc(cta!.label)}</a></p>` : ""}
+</td></tr></table>
+<p style="font-size:12px;color:#6b7280;margin:16px 0 0">${esc(footer)}</p>
+</td></tr></table></body></html>`;
+  return { subject, text, html };
+}
+
+const hola = (name: string) => `Hola, ${name.split(" ")[0]}:`;
+
+export const templates = {
+  solicitudRecibida: (p: { name: string; reference: string; serviceName: string; hasAccount: boolean }) =>
+    compose(
+      `Recibimos tu solicitud ${p.reference}`,
+      hola(p.name),
+      [
+        `Recibimos tu solicitud de "${p.serviceName}". Un abogado la revisará y te contactará.`,
+        p.hasAccount ? "Puedes ver el avance y subir documentos en tu portal." : `Te contactaremos por correo o teléfono. Guarda tu referencia: ${p.reference}.`,
+      ],
+      p.hasAccount ? { label: "Ver mi solicitud", path: `/portal/solicitudes/${p.reference}` } : undefined,
+    ),
+  nuevaSolicitudFirma: (p: { reference: string; serviceName: string; litigation: boolean }) =>
+    compose(
+      `Nueva solicitud ${p.reference}: ${p.serviceName}`,
+      "Hola:",
+      [`Entró una nueva solicitud de "${p.serviceName}".`, ...(p.litigation ? ["Es de litigio: recuerda hacer la revisión de conflictos antes de avanzar."] : [])],
+      { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}` },
+    ),
+  novedad: (p: { name: string; reference: string; what: string }) =>
+    compose(`Novedades en tu solicitud ${p.reference}`, hola(p.name), [`${p.what} Entra a tu portal para verlo.`], {
+      label: "Ver mi solicitud",
+      path: `/portal/solicitudes/${p.reference}`,
+    }),
+  asignada: (p: { name: string; reference: string; serviceName: string }) =>
+    compose(`Te asignaron la solicitud ${p.reference}`, hola(p.name), [`Quedaste a cargo de "${p.serviceName}".`], {
+      label: "Abrir en el panel",
+      path: `/admin/solicitudes/${p.reference}`,
+    }),
+  planPedido: (p: { planName: string; clientName: string; clientId: string }) =>
+    compose(`Plan ${p.planName} pedido por ${p.clientName}`, "Hola:", ["Un cliente pidió un plan. Acuerda el cobro y actívalo desde su ficha."], {
+      label: "Abrir ficha del cliente",
+      path: `/admin/clientes/${p.clientId}#suscripcion`,
+    }),
+  planActivado: (p: { name: string; planName: string }) =>
+    compose(`Tu plan ${p.planName} está activo`, hola(p.name), [`Tu plan ${p.planName} ya está activo. En tu portal ves los servicios incluidos y tu saldo del mes.`], {
+      label: "Ver mi plan",
+      path: "/portal/plan",
+    }),
+  agenda: (p: { name: string; overdue: number; upcoming: { when: string; title: string; reference: string }[] }) =>
+    compose(
+      p.overdue ? `Agenda: ${p.overdue} vencido(s) y ${p.upcoming.length} próximo(s)` : `Agenda: ${p.upcoming.length} fecha(s) en los próximos 2 días`,
+      hola(p.name),
+      [
+        ...(p.overdue ? [`Tienes ${p.overdue} plazo(s) o audiencia(s) vencidos sin marcar como cumplidos.`] : []),
+        ...p.upcoming.map((u) => `${u.when} · ${u.title} (${u.reference})`),
+      ],
+      { label: "Abrir la agenda", path: "/admin/agenda?ver=mias" },
+    ),
+};
