@@ -102,7 +102,7 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
       ) : null}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <section>
             <h2 className="font-semibold">Documentos</h2>
             {docs.length > 0 && (

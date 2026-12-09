@@ -1,4 +1,4 @@
-# Nueva Firma — Plataforma de servicios legales
+# ARCO — Plataforma de servicios legales
 
 Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatemala primero, preparada para LatAm).
 
@@ -89,3 +89,12 @@ npx vitest run                    # pruebas del motor de cotización
 - `src/lib/quote/` motor de cotización (función pura, compartida entre navegador y servidor) y sus pruebas.
 - `src/db/` esquema, conexión y datos de ejemplo. Migraciones en `drizzle/`.
 - `src/app/` páginas: `/`, `/servicios`, `/servicios/[slug]`, `/solicitud/[codigo]`, `/admin`.
+
+## Versión de prueba en la nube (Vercel + Neon)
+
+1. Importar el repositorio en Vercel. El script `vercel-build` aplica migraciones, carga el catálogo si la base está vacía y los planes y plantillas de ejemplo, y compila.
+2. En el proyecto de Vercel, agregar la base Neon desde *Storage* (crea `DATABASE_URL` y `DATABASE_URL_UNPOOLED`).
+3. Variables: `BETTER_AUTH_SECRET` (aleatorio), `CRON_SECRET` (aleatorio), `STORAGE_DRIVER=db`, `ADMIN_INICIAL=<correo del primer admin>`. La dirección del sitio se toma de Vercel si no se define `APP_URL`.
+4. Registrarse con el correo de `ADMIN_INICIAL`: esa cuenta nace como admin y se le pide activar la verificación en dos pasos.
+
+`vercel.json` programa el resumen diario de agenda (7:00 a. m. de Guatemala). Sin proveedor de correo, los avisos quedan en `/admin/correos` y la recuperación de contraseña no llega.

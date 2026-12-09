@@ -4,10 +4,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * Almacenamiento de documentos. En desarrollo, disco local fuera de /public.
+ * Almacenamiento de documentos, según STORAGE_DRIVER:
+ * - "disco" (por defecto): disco local fuera de /public (desarrollo).
+ * - "db": dentro de Postgres (versión de prueba en la nube, que no tiene disco permanente).
  * En producción se reemplaza por un bucket privado (S3 compatible) con cifrado en reposo,
  * manteniendo esta misma interfaz.
  */
+const storeInDb = () => process.env.STORAGE_DRIVER === "db";
 const ROOT = path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.STORAGE_DIR ?? "storage");
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -32,13 +35,26 @@ export function detectType(buf: Buffer, fileName: string) {
 
 export async function putFile(buf: Buffer) {
   const key = `${new Date().toISOString().slice(0, 7)}/${randomUUID()}`;
+  const sha256 = createHash("sha256").update(buf).digest("hex");
+  if (storeInDb()) {
+    const { db, storedFiles } = await import("@/db");
+    await db.insert(storedFiles).values({ key, data: buf });
+    return { key, sha256 };
+  }
   const full = path.join(/* turbopackIgnore: true */ ROOT, key);
   await mkdir(path.dirname(full), { recursive: true });
   await writeFile(full, buf, { mode: 0o600 });
-  return { key, sha256: createHash("sha256").update(buf).digest("hex") };
+  return { key, sha256 };
 }
 
 export async function getFile(key: string) {
+  if (storeInDb()) {
+    const { db, storedFiles } = await import("@/db");
+    const { eq } = await import("drizzle-orm");
+    const [row] = await db.select({ data: storedFiles.data }).from(storedFiles).where(eq(storedFiles.key, key));
+    if (!row) throw new Error("Archivo no encontrado");
+    return Buffer.from(row.data);
+  }
   const full = path.join(/* turbopackIgnore: true */ ROOT, key);
   if (!full.startsWith(ROOT + path.sep)) throw new Error("Ruta inválida");
   return readFile(full);

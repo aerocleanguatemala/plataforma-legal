@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { signOut } from "@/app/cuenta/actions";
+import { signOut } from "@/app/(sitio)/cuenta/actions";
 
 export default function PortalLayout({ children }: LayoutProps<"/portal">) {
   return (

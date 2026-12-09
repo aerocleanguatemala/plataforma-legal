@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Panel · Agenda", robots: { index: f
 
 export default function Page(props: PageProps<"/admin/agenda">) {
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Agenda</h1>
       <p className="mt-1 text-sm text-ink-soft">Audiencias, plazos y diligencias pendientes de todos los asuntos. Se agregan desde cada solicitud.</p>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
@@ -55,14 +55,14 @@ async function Agenda({ searchParams }: PageProps<"/admin/agenda">) {
           <h2 className={`font-semibold ${b === "vencido" ? "text-red-700" : ""}`}>{BUCKET_LABELS[b]} <span className="text-ink-soft">({groups.get(b)!.length})</span></h2>
           <ul className="mt-2 divide-y divide-line rounded-2xl border border-line text-sm">
             {groups.get(b)!.map(({ d, reference, serviceName, clientName, contactName, responsible }) => (
-              <li key={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
-                <span className="w-44 shrink-0 tabular-nums">{formatDue(d)}</span>
+              <li key={d.id} className="grid gap-1 px-4 py-3 sm:flex sm:items-center sm:gap-4">
+                <span className="shrink-0 font-medium tabular-nums sm:w-48 sm:font-normal">{formatDue(d)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="font-medium">{KIND_LABELS[d.kind]}:</span> {d.title}
                   <span className="block text-xs text-ink-soft">{clientName ?? contactName} · {serviceName}{d.location && ` · ${d.location}`}</span>
                 </span>
                 <span className="text-xs text-ink-soft">{responsible ?? "Sin responsable"}</span>
-                <Link href={`/admin/solicitudes/${reference}#expediente`} className="font-mono text-xs text-brand">{reference}</Link>
+                <Link href={`/admin/solicitudes/${reference}#expediente`} className="whitespace-nowrap font-mono text-xs text-brand">{reference}</Link>
               </li>
             ))}
           </ul>

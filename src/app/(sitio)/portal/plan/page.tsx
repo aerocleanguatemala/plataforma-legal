@@ -46,7 +46,7 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
           <ul className="mt-3 divide-y divide-line rounded-2xl border border-line text-sm">
             {history.map((h) => (
               <li key={h.reference} className="flex flex-wrap gap-x-4 px-5 py-3">
-                <Link href={`/portal/solicitudes/${h.reference}`} className="font-mono text-brand">{h.reference}</Link>
+                <Link href={`/portal/solicitudes/${h.reference}`} className="whitespace-nowrap font-mono text-brand">{h.reference}</Link>
                 <span>{h.serviceName}</span>
                 <span className="ml-auto text-ink-soft">{h.allowanceName}</span>
               </li>

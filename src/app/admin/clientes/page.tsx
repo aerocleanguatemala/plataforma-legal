@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Panel · Clientes", robots: { index:
 
 export default function Page(props: PageProps<"/admin/clientes">) {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
       <p className="mt-1 text-sm text-ink-soft">Se crean solos con cada solicitud: por empresa o, si no hay empresa, por el correo de la persona.</p>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>

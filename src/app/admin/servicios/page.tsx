@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Panel · Servicios", robots: { index
 
 export default function Page() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Servicios y precios</h1>
       <p className="mt-1 text-sm text-ink-soft">
         Edita contenido y precios sin programar. Un servicio con &quot;Precio por confirmar&quot; recibe solicitudes, pero el cliente no ve montos.

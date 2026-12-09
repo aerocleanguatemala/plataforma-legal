@@ -48,6 +48,43 @@ export async function queueEmails(msgs: Outgoing[], tx: Db = db) {
   }
 }
 
+/**
+ * Para correos con secretos (enlace de restablecer contraseña): la bandeja guarda la versión sin el secreto,
+ * así nadie del panel puede leerlo, y el contenido real solo vive en memoria hasta enviarse.
+ */
+export async function sendPrivate(msg: Outgoing, redacted: Email) {
+  const [row] = await db
+    .insert(emailOutbox)
+    .values({ kind: msg.kind, to: msg.to, subject: redacted.subject, text: redacted.text, html: redacted.html })
+    .returning({ id: emailOutbox.id });
+  const run = () => deliverOne(row.id, msg);
+  try {
+    after(run);
+  } catch {
+    await run();
+  }
+}
+
+async function deliverOne(id: string, m: Outgoing) {
+  let p: Provider | null;
+  try {
+    p = provider();
+  } catch (e) {
+    await db.update(emailOutbox).set({ status: "error", error: String(e) }).where(eq(emailOutbox.id, id));
+    return;
+  }
+  if (!p) {
+    await db.update(emailOutbox).set({ status: "sin_proveedor" }).where(eq(emailOutbox.id, id));
+    return;
+  }
+  try {
+    const r = await p.send({ id, to: m.to, subject: m.subject, text: m.text, html: m.html });
+    await db.update(emailOutbox).set({ status: "enviado", provider: p.name, providerId: r.id, sentAt: new Date() }).where(eq(emailOutbox.id, id));
+  } catch (e) {
+    await db.update(emailOutbox).set({ status: "error", provider: p.name, error: String(e).slice(0, 500) }).where(eq(emailOutbox.id, id));
+  }
+}
+
 export async function deliver(ids: string[]) {
   if (ids.length === 0) return;
   let p: Provider | null;

@@ -15,7 +15,7 @@ const STATUS = {
 
 export default function Page() {
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Correos y avisos</h1>
       <p className="mt-1 text-sm text-ink-soft">
         Todo aviso que manda la plataforma. Los correos no llevan detalles del caso: solo la referencia y un enlace al portal o al panel.
@@ -45,10 +45,10 @@ async function List() {
           {rows.map((m) => (
             <li key={m.id} className="px-4 py-3">
               <details>
-                <summary className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1">
+                <summary className="grid cursor-pointer gap-1 sm:flex sm:items-center sm:gap-4">
                   <span className="min-w-0 flex-1 font-medium">{m.subject}</span>
-                  <span className="text-ink-soft">{m.to}</span>
-                  <span className={`rounded-full px-2 py-0.5 text-xs ring-1 ${STATUS[m.status][1]}`}>{STATUS[m.status][0]}</span>
+                  <span className="break-all text-ink-soft">{m.to}</span>
+                  <span className={`w-fit whitespace-nowrap rounded-full px-2 py-0.5 text-xs ring-1 ${STATUS[m.status][1]}`}>{STATUS[m.status][0]}</span>
                   <span className="text-xs text-ink-soft">{m.createdAt.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "short", timeStyle: "short" })}</span>
                 </summary>
                 <pre className="mt-3 whitespace-pre-wrap rounded-lg bg-paper p-3 font-sans text-[13px]">{m.text}</pre>

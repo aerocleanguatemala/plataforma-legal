@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Panel · Plan", robots: { index: fal
 
 export default function Page(props: PageProps<"/admin/planes/[id]">) {
   return (
-    <div className="mx-auto max-w-5xl px-5 py-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <Link href="/admin/planes" className="text-sm text-ink-soft hover:text-ink">← Planes</Link>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
         <Editor {...props} />

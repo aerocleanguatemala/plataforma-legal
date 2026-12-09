@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { verifySecondFactor, type CodeState } from "@/app/cuenta/actions";
+import { verifySecondFactor, type CodeState } from "@/app/(sitio)/cuenta/actions";
 
 const input = "mt-1.5 w-full rounded-xl border border-line px-3 py-2.5 text-lg tracking-widest outline-none focus:border-brand";
 

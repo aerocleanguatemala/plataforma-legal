@@ -29,7 +29,7 @@ const RESULT_LABELS = {
 
 export default function Page(props: PageProps<"/admin/solicitudes/[reference]">) {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <Link href="/admin" className="text-sm text-ink-soft hover:text-ink">← Solicitudes</Link>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
         <Detail {...props} />
@@ -72,12 +72,12 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
         )}
       </div>
       <p className="mt-1 text-sm text-ink-soft">
-        <span className="font-mono">{r.reference}</span> · {data.categoryName} · recibida {fmt(r.createdAt)} ·{" "}
+        <span className="whitespace-nowrap font-mono">{r.reference}</span> · {data.categoryName} · recibida {fmt(r.createdAt)} ·{" "}
         {assigned ? `a cargo de ${assigned.name}` : "sin asignar"}
       </p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <section className={`${box} grid gap-6 sm:grid-cols-2`}>
             <div className="text-sm">
               <h2 className="font-semibold">Cliente</h2>
@@ -134,7 +134,7 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
                   <span className="text-ink-soft">Otras partes relacionadas (socios, empresas del grupo), separadas por coma</span>
                   <input name="extra" defaultValue={extra} className={field} />
                 </label>
-                <button className="rounded-lg border border-line px-3 py-2">Buscar de nuevo</button>
+                <button className="whitespace-nowrap rounded-lg border border-line px-3 py-2">Buscar de nuevo</button>
               </form>
 
               {matches.length === 0 ? (
@@ -157,7 +157,7 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
                           <td className="pr-3">{m.term} <span className="text-xs text-ink-soft">({m.termRole})</span></td>
                           <td className="pr-3">{m.matchedName} <span className="text-xs text-ink-soft">({m.matchedRole})</span></td>
                           <td className="pr-3">
-                            <Link className="font-mono text-brand" href={`/admin/solicitudes/${m.reference}`}>{m.reference}</Link>
+                            <Link className="whitespace-nowrap font-mono text-brand" href={`/admin/solicitudes/${m.reference}`}>{m.reference}</Link>
                             <span className="block text-xs text-ink-soft">{m.serviceName} · {STATUS_LABELS[m.status as keyof typeof STATUS_LABELS] ?? m.status}</span>
                           </td>
                         </tr>
@@ -279,7 +279,7 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
           </section>
         </div>
 
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           <section className={box}>
             <h2 className="font-semibold">Estado</h2>
             <ActionForm action={changeStatus} submitLabel="Guardar estado" className="mt-3 text-sm">

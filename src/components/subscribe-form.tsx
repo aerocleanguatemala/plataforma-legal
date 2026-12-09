@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState } from "react";
-import { requestSubscription, type SubscribeState } from "@/app/planes/[slug]/actions";
+import { requestSubscription, type SubscribeState } from "@/app/(sitio)/planes/[slug]/actions";
 
 const field = "mt-1 w-full rounded-xl border border-line px-3 py-2.5 outline-none focus:border-brand";
 

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Panel · Planes", robots: { index: f
 
 export default function Page() {
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Planes de suscripción</h1>

@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Panel · Generar documento", robots:
 
 export default function Page(props: PageProps<"/admin/solicitudes/[reference]/generar">) {
   return (
-    <div className="mx-auto max-w-4xl px-5 py-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
         <Generate {...props} />
       </Suspense>
@@ -33,7 +33,7 @@ async function Generate({ params, searchParams }: PageProps<"/admin/solicitudes/
 
   const back = (
     <Link href={`/admin/solicitudes/${reference}`} className="text-sm text-ink-soft hover:text-ink">
-      ← Solicitud <span className="font-mono">{reference}</span>
+      ← Solicitud <span className="whitespace-nowrap font-mono">{reference}</span>
     </Link>
   );
 

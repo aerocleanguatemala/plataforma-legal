@@ -11,7 +11,7 @@ const PERIODS = { "30": "30 días", "90": "90 días", "365": "12 meses" } as con
 
 export default function Page(props: PageProps<"/admin/metricas">) {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <Suspense fallback={<p className="text-ink-soft">Cargando…</p>}>
         <Dashboard {...props} />
       </Suspense>
@@ -51,7 +51,7 @@ async function Dashboard({ searchParams }: PageProps<"/admin/metricas">) {
   const kpis = [
     { label: "Solicitudes", value: String(s.n), note: change === null ? "sin periodo anterior" : `${change >= 0 ? "+" : ""}${change}% vs. periodo anterior` },
     { label: "Tasa de aceptación", value: decided ? `${Math.round((s.won / decided) * 100)}%` : "—", note: `${s.won} aceptadas de ${decided} decididas` },
-    { label: "Primera respuesta (mediana)", value: hours === null ? "—" : hours < 24 ? `${Math.round(hours)} h` : `${(hours / 24).toFixed(1)} días`, note: `${m.response.n} solicitudes con respuesta` },
+    { label: "Primera respuesta (mediana)", value: formatDuration(hours), note: `${m.response.n} solicitudes con respuesta` },
     { label: "Aceptado en el periodo", value: formatMoney(s.won_value, "GTQ"), note: "solo cotizaciones con precio" },
     { label: "En cartera", value: formatMoney(s.pipeline, "GTQ"), note: "abiertas con precio, todo el tiempo" },
   ];
@@ -156,4 +156,12 @@ async function Dashboard({ searchParams }: PageProps<"/admin/metricas">) {
       </div>
     </>
   );
+}
+
+/** Duración legible: minutos si es menos de 1 hora, horas si es menos de 1 día, días si no. */
+function formatDuration(hours: number | null) {
+  if (hours === null) return "—";
+  if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} min`;
+  if (hours < 24) return `${Math.round(hours)} h`;
+  return `${(hours / 24).toFixed(1)} días`;
 }

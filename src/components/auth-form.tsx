@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { signIn, signUp, type AuthState } from "@/app/cuenta/actions";
+import { signIn, signUp, type AuthState } from "@/app/(sitio)/cuenta/actions";
 
 const input = "mt-1.5 w-full rounded-xl border border-line px-3 py-2.5 outline-none focus:border-brand";
 
@@ -34,6 +34,11 @@ export function AuthForm({ mode, next }: { mode: "ingresar" | "registro"; next: 
         />
         {mode === "registro" && <span className="mt-1 block text-xs text-ink-soft">Mínimo 10 caracteres.</span>}
       </label>
+      {mode === "ingresar" && (
+        <p className="-mt-2 text-right text-sm">
+          <Link href="/recuperar" className="font-medium text-brand">¿Olvidaste tu contraseña?</Link>
+        </p>
+      )}
       {mode === "registro" && (
         <label className="block">
           <span className="text-sm font-medium">Confirma la contraseña</span>

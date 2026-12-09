@@ -9,7 +9,7 @@ import {
   type PricingConfig,
   type PricingQuestion,
 } from "@/lib/quote/types";
-import { submitRequest, type SubmitState } from "@/app/servicios/[slug]/actions";
+import { submitRequest, type SubmitState } from "@/app/(sitio)/servicios/[slug]/actions";
 
 export function QuoteForm({
   slug,

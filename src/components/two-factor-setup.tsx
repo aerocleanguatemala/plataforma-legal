@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { startSetup, type SetupState } from "@/app/cuenta/seguridad/actions";
+import { startSetup, type SetupState } from "@/app/(sitio)/cuenta/seguridad/actions";
 
 const input = "mt-1.5 w-full rounded-xl border border-line px-3 py-2.5 outline-none focus:border-brand";
 

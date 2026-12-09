@@ -45,7 +45,7 @@ async function Confirmation({ params }: { params: PageProps<"/solicitud/[referen
       </p>
 
       <dl className="mt-8 divide-y divide-line rounded-2xl border border-line">
-        <Row k="Código de seguimiento" v={<span className="font-mono font-semibold">{row.reference}</span>} />
+        <Row k="Código de seguimiento" v={<span className="whitespace-nowrap font-mono font-semibold">{row.reference}</span>} />
         <Row k="Servicio" v={row.serviceName} />
         <Row k="Estado" v={STATUS_LABELS[row.status]} />
         <Row

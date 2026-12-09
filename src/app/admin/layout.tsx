@@ -1,46 +1,78 @@
+import { BRAND, BRAND_MARK } from "@/lib/brand";
 import Link from "next/link";
 import { Suspense } from "react";
-import { signOut } from "@/app/cuenta/actions";
+import { signOut } from "@/app/(sitio)/cuenta/actions";
 import { getStaff, ROLE_LABELS } from "@/lib/staff";
+
+const link = "shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-white/85 hover:bg-white/10 hover:text-white";
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div>
-      <div className="border-b border-line bg-ink text-white">
-        <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-5 py-2 text-sm">
-          <span className="mr-3 font-semibold">Panel de la firma</span>
-          <Link href="/admin" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Solicitudes</Link>
-          <Link href="/admin/clientes" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Clientes</Link>
-          <Link href="/admin/agenda" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Agenda</Link>
-          <Link href="/admin/suscripciones" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Suscripciones</Link>
+    <>
+      <header className="sticky top-0 z-20 bg-ink text-white">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-5">
+          <Link href="/admin" className="flex shrink-0 items-center gap-2 font-semibold">
+            <span className="grid h-7 w-7 place-items-center rounded-md bg-white text-xs text-ink">{BRAND_MARK}</span>
+            <span>{BRAND} <span className="font-normal text-white/60">Panel</span></span>
+          </Link>
+          <nav aria-label="Panel" className="-mx-1 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm [scrollbar-width:none]">
+            <Link href="/admin" className={link}>Solicitudes</Link>
+            <Link href="/admin/agenda" className={link}>Agenda</Link>
+            <Link href="/admin/clientes" className={link}>Clientes</Link>
+            <Link href="/admin/suscripciones" className={link}>Suscripciones</Link>
+            <Suspense>
+              <AdminLinks />
+            </Suspense>
+          </nav>
           <Suspense>
-            <StaffNav />
+            <UserMenu />
           </Suspense>
-        </nav>
-      </div>
-      {children}
-    </div>
+        </div>
+      </header>
+      <main className="flex-1 pb-16">{children}</main>
+    </>
   );
 }
 
-async function StaffNav() {
+async function AdminLinks() {
+  const staff = await getStaff();
+  if (staff?.role !== "admin") return null;
+  return (
+    <>
+      <Link href="/admin/metricas" className={link}>Métricas</Link>
+      <span className="mx-1 h-5 w-px shrink-0 bg-white/20" aria-hidden />
+      <Link href="/admin/servicios" className={link}>Servicios y precios</Link>
+      <Link href="/admin/planes" className={link}>Planes</Link>
+      <Link href="/admin/plantillas" className={link}>Plantillas</Link>
+      <Link href="/admin/equipo" className={link}>Equipo</Link>
+      <Link href="/admin/correos" className={link}>Correos</Link>
+    </>
+  );
+}
+
+async function UserMenu() {
   const staff = await getStaff();
   if (!staff) return null;
   return (
-    <>
-      {staff.role === "admin" && (
-        <>
-          <Link href="/admin/metricas" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Métricas</Link>
-          <Link href="/admin/servicios" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Servicios y precios</Link>
-          <Link href="/admin/plantillas" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Plantillas</Link>
-          <Link href="/admin/equipo" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Equipo</Link>
-          <Link href="/admin/correos" className="rounded-lg px-3 py-1.5 hover:bg-white/10">Correos</Link>
-        </>
-      )}
-      <span className="ml-auto text-white/70">{staff.name} · {ROLE_LABELS[staff.role]}</span>
-      <form action={signOut}>
-        <button className="rounded-lg px-3 py-1.5 hover:bg-white/10">Salir</button>
-      </form>
-    </>
+    <details className="relative shrink-0">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-white/10" aria-label="Mi cuenta">
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 text-xs font-semibold">
+          {staff.name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()}
+        </span>
+      </summary>
+      <div className="absolute right-0 mt-2 w-60 rounded-xl bg-white p-2 text-sm text-ink shadow-xl ring-1 ring-line">
+        <p className="px-3 py-2">
+          <span className="block font-medium">{staff.name}</span>
+          <span className="text-xs text-ink-soft">{ROLE_LABELS[staff.role]} · {staff.email}</span>
+        </p>
+        <Link href="/admin/agenda?ver=mias" className="block rounded-lg px-3 py-2 hover:bg-paper">Mi agenda</Link>
+        <Link href="/admin?ver=mias" className="block rounded-lg px-3 py-2 hover:bg-paper">Mis solicitudes</Link>
+        <Link href="/cuenta/seguridad" className="block rounded-lg px-3 py-2 hover:bg-paper">Seguridad de la cuenta</Link>
+        <Link href="/" className="block rounded-lg px-3 py-2 hover:bg-paper">Ver el sitio público</Link>
+        <form action={signOut}>
+          <button className="w-full rounded-lg px-3 py-2 text-left text-red-700 hover:bg-red-50">Salir</button>
+        </form>
+      </div>
+    </details>
   );
 }
