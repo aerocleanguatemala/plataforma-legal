@@ -1,0 +1,169 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { desc, eq } from "drizzle-orm";
+import { z } from "zod";
+import { conflictChecks, db, requestEvents, requestNotes, serviceCategories, serviceRequests, services, user } from "@/db";
+import type { FormState } from "@/components/action-form";
+import { findConflicts } from "@/lib/conflicts";
+import { conflictGate } from "@/lib/requests/conflict-gate";
+import { knownPartiesExcept, LITIGATION_CATEGORY, termsFor } from "@/lib/requests/admin-data";
+import { STATUSES } from "@/lib/requests/status";
+import { actorOf, isStaffRole, requireStaffAction } from "@/lib/staff";
+
+const done = (ok: string): FormState => ({ ok, nonce: Date.now() });
+
+async function loadRequest(id: string) {
+  const [row] = await db
+    .select({ r: serviceRequests, categorySlug: serviceCategories.slug })
+    .from(serviceRequests)
+    .innerJoin(services, eq(serviceRequests.serviceId, services.id))
+    .innerJoin(serviceCategories, eq(services.categoryId, serviceCategories.id))
+    .where(eq(serviceRequests.id, id))
+    .limit(1);
+  return row ?? null;
+}
+
+const statusSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(STATUSES),
+  message: z.string().trim().max(4000).optional().default(""),
+});
+
+/** Cambia el estado. Si se escribe un mensaje, el cliente lo ve en su portal. */
+export async function changeStatus(_prev: FormState, fd: FormData): Promise<FormState> {
+  const staff = await requireStaffAction();
+  const parsed = statusSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: "Datos inválidos." };
+  const { id, status, message } = parsed.data;
+
+  const row = await loadRequest(id);
+  if (!row) return { error: "La solicitud no existe." };
+  if (row.r.status === status && !message) return { error: "La solicitud ya está en ese estado." };
+
+  const [latest] = await db
+    .select({ result: conflictChecks.result })
+    .from(conflictChecks)
+    .where(eq(conflictChecks.requestId, id))
+    .orderBy(desc(conflictChecks.createdAt))
+    .limit(1);
+  const blocked = conflictGate({
+    isLitigation: row.categorySlug === LITIGATION_CATEGORY,
+    to: status,
+    latestResult: latest?.result ?? null,
+  });
+  if (blocked) return { error: blocked };
+
+  await db.transaction(async (tx) => {
+    if (row.r.status !== status) {
+      await tx.update(serviceRequests).set({ status, updatedAt: new Date() }).where(eq(serviceRequests.id, id));
+      await tx.insert(requestEvents).values({
+        requestId: id,
+        type: "estado_cambiado",
+        actor: actorOf(staff),
+        data: { de: row.r.status, a: status },
+      });
+    }
+    if (message) {
+      await tx.insert(requestNotes).values({
+        requestId: id,
+        authorId: staff.id,
+        authorName: staff.name,
+        visibility: "cliente",
+        body: message,
+      });
+    }
+  });
+  refresh();
+  return done(message ? "Estado guardado y mensaje enviado al portal del cliente." : "Estado guardado.");
+}
+
+const assignSchema = z.object({ id: z.uuid(), assignee: z.string().max(64) });
+
+export async function assignRequest(_prev: FormState, fd: FormData): Promise<FormState> {
+  const staff = await requireStaffAction();
+  const parsed = assignSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: "Datos inválidos." };
+  const { id, assignee } = parsed.data;
+
+  let assigneeName: string | null = null;
+  if (assignee) {
+    const [u] = await db.select({ name: user.name, role: user.role }).from(user).where(eq(user.id, assignee)).limit(1);
+    if (!u || !isStaffRole(u.role)) return { error: "Esa persona no es parte de la firma." };
+    assigneeName = u.name;
+  }
+  const row = await loadRequest(id);
+  if (!row) return { error: "La solicitud no existe." };
+  if ((row.r.assignedTo ?? "") === assignee) return { error: "Ya está asignada así." };
+
+  await db.transaction(async (tx) => {
+    await tx.update(serviceRequests).set({ assignedTo: assignee || null, updatedAt: new Date() }).where(eq(serviceRequests.id, id));
+    await tx.insert(requestEvents).values({
+      requestId: id,
+      type: "asignada",
+      actor: actorOf(staff),
+      data: { a: assigneeName ?? "Sin asignar" },
+    });
+  });
+  refresh();
+  return done(assigneeName ? `Asignada a ${assigneeName}.` : "Quedó sin asignar.");
+}
+
+const noteSchema = z.object({
+  id: z.uuid(),
+  visibility: z.enum(["interna", "cliente"]),
+  body: z.string().trim().min(2, "Escribe la nota.").max(4000),
+});
+
+export async function addNote(_prev: FormState, fd: FormData): Promise<FormState> {
+  const staff = await requireStaffAction();
+  const parsed = noteSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { id, visibility, body } = parsed.data;
+  if (!(await loadRequest(id))) return { error: "La solicitud no existe." };
+  await db.insert(requestNotes).values({ requestId: id, authorId: staff.id, authorName: staff.name, visibility, body });
+  refresh();
+  return done(visibility === "cliente" ? "Mensaje enviado al portal del cliente." : "Nota interna guardada.");
+}
+
+const checkSchema = z.object({
+  id: z.uuid(),
+  extra: z.string().max(2000).optional().default(""),
+  result: z.enum(["sin_conflicto", "posible_conflicto", "conflicto"]),
+  notes: z.string().trim().max(4000).optional().default(""),
+});
+
+/** Guarda la revisión de conflictos. Las coincidencias se recalculan aquí, no se confía en el navegador. */
+export async function saveConflictCheck(_prev: FormState, fd: FormData): Promise<FormState> {
+  const staff = await requireStaffAction();
+  const parsed = checkSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: "Elige la conclusión de la revisión." };
+  const { id, extra, result, notes } = parsed.data;
+  const row = await loadRequest(id);
+  if (!row) return { error: "La solicitud no existe." };
+
+  const terms = termsFor(row.r, extra);
+  const matches = findConflicts(terms, await knownPartiesExcept(id));
+  if (result === "sin_conflicto" && matches.some((m) => m.severity === "alta") && notes.length < 10) {
+    return { error: "Hay coincidencias de alerta. Explica en las notas por qué no son conflicto." };
+  }
+  await db.transaction(async (tx) => {
+    await tx.insert(conflictChecks).values({
+      requestId: id,
+      performedBy: staff.id,
+      performedByName: staff.name,
+      terms: terms.map((t) => `${t.role}: ${t.name}`),
+      matches,
+      result,
+      notes: notes || null,
+    });
+    await tx.insert(requestEvents).values({
+      requestId: id,
+      type: "conflictos_revisados",
+      actor: actorOf(staff),
+      data: { resultado: result, coincidencias: matches.length },
+    });
+  });
+  refresh();
+  return done("Revisión de conflictos guardada.");
+}

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { and, asc, desc, eq } from "drizzle-orm";
-import { db, documents, requestEvents, serviceRequests, services } from "@/db";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { db, documents, requestEvents, requestNotes, serviceRequests, services } from "@/db";
 import { requireUser } from "@/lib/session";
 import { COMPONENT_KIND_LABELS, COMPONENT_KINDS } from "@/lib/quote/types";
 import { formatMoney } from "@/lib/quote/engine";
@@ -19,6 +19,8 @@ export default function Page(props: PageProps<"/portal/solicitudes/[reference]">
     </Suspense>
   );
 }
+
+const CLIENT_EVENTS = ["creada", "estado_cambiado", "documento"];
 
 const fmtDate = (d: Date) =>
   d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
@@ -37,10 +39,24 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
   if (!row) notFound();
   const { r } = row;
 
-  const [events, docs] = await Promise.all([
-    db.select().from(requestEvents).where(eq(requestEvents.requestId, r.id)).orderBy(desc(requestEvents.createdAt)),
+  // El cliente solo ve eventos pensados para él; asignaciones y revisiones de conflictos son internas.
+  const [events, docs, messages] = await Promise.all([
+    db
+      .select()
+      .from(requestEvents)
+      .where(and(eq(requestEvents.requestId, r.id), inArray(requestEvents.type, CLIENT_EVENTS)))
+      .orderBy(desc(requestEvents.createdAt)),
     db.select().from(documents).where(eq(documents.requestId, r.id)).orderBy(asc(documents.createdAt)),
+    db
+      .select({ id: requestNotes.id, body: requestNotes.body, authorName: requestNotes.authorName, createdAt: requestNotes.createdAt })
+      .from(requestNotes)
+      .where(and(eq(requestNotes.requestId, r.id), eq(requestNotes.visibility, "cliente")))
+      .orderBy(desc(requestNotes.createdAt)),
   ]);
+  const timeline = [
+    ...events.map((e) => ({ id: e.id, at: e.createdAt, title: describe(e.type, e.data), body: null as string | null })),
+    ...messages.map((m) => ({ id: m.id, at: m.createdAt, title: `Mensaje de ${m.authorName}`, body: m.body })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
 
   const q = r.quoteSnapshot;
   return (
@@ -80,11 +96,12 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
           <section>
             <h2 className="font-semibold">Historial</h2>
             <ol className="mt-3 space-y-3 border-l border-line pl-5 text-sm">
-              {events.map((e) => (
+              {timeline.map((e) => (
                 <li key={e.id} className="relative">
                   <span className="absolute -left-[25px] top-1.5 h-2 w-2 rounded-full bg-brand" />
-                  <p className="font-medium">{describe(e.type, e.data)}</p>
-                  <p className="text-xs text-ink-soft">{fmtDate(e.createdAt)}</p>
+                  <p className="font-medium">{e.title}</p>
+                  {e.body && <p className="mt-1 whitespace-pre-wrap rounded-lg bg-brand-soft p-3">{e.body}</p>}
+                  <p className="text-xs text-ink-soft">{fmtDate(e.at)}</p>
                 </li>
               ))}
             </ol>

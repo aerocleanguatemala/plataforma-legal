@@ -44,13 +44,41 @@ export async function signIn(_prev: AuthState, fd: FormData): Promise<AuthState>
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");
   if (!email || !password) return { error: "Escribe tu correo y contraseña.", email };
+  let needsCode = false;
   try {
-    await auth.api.signInEmail({ body: { email, password }, headers: await headers() });
+    const res = await auth.api.signInEmail({ body: { email, password }, headers: await headers() });
+    needsCode = "twoFactorRedirect" in res && !!res.twoFactorRedirect;
   } catch (e) {
     if (e instanceof APIError) return { error: "Correo o contraseña incorrectos.", email };
     throw e;
   }
-  redirect(safeNext(fd.get("next")));
+  const next = safeNext(fd.get("next"));
+  // Cuentas con verificación en dos pasos: falta el código de la app autenticadora.
+  if (needsCode) redirect(`/ingresar/verificar?next=${encodeURIComponent(next)}`);
+  redirect(next);
+}
+
+export type CodeState = { error?: string; redirectTo?: string };
+
+/** Segundo paso del ingreso: código de 6 dígitos de la app o un código de respaldo. */
+export async function verifySecondFactor(_prev: CodeState, fd: FormData): Promise<CodeState> {
+  const raw = String(fd.get("code") ?? "").trim();
+  const isBackup = fd.get("mode") === "respaldo";
+  const code = isBackup ? raw : raw.replace(/\s/g, "");
+  if (isBackup ? code.length < 6 : !/^\d{6}$/.test(code)) {
+    return { error: isBackup ? "Escribe uno de tus códigos de respaldo." : "El código tiene 6 dígitos." };
+  }
+  try {
+    if (isBackup) await auth.api.verifyBackupCode({ body: { code }, headers: await headers() });
+    else await auth.api.verifyTOTP({ body: { code }, headers: await headers() });
+  } catch (e) {
+    if (e instanceof APIError) {
+      return { error: "Código incorrecto o vencido. Si pasaron más de 10 minutos, vuelve a ingresar tu contraseña." };
+    }
+    throw e;
+  }
+  // Recarga completa en el navegador: la sesión acaba de crearse.
+  return { redirectTo: safeNext(fd.get("next")) };
 }
 
 export async function signOut() {

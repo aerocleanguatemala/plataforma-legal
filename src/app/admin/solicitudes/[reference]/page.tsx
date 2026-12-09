@@ -1,0 +1,284 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ActionForm } from "@/components/action-form";
+import { StatusPill } from "@/components/status-pill";
+import { findConflicts } from "@/lib/conflicts";
+import { formatMoney } from "@/lib/quote/engine";
+import { getRequestForStaff, getStaffList, knownPartiesExcept, termsFor } from "@/lib/requests/admin-data";
+import { STATUS_LABELS, STATUSES } from "@/lib/requests/status";
+import { ROLE_LABELS, requireStaff } from "@/lib/staff";
+import { addNote, assignRequest, changeStatus, saveConflictCheck } from "./actions";
+
+export const metadata: Metadata = { title: "Panel · Solicitud", robots: { index: false } };
+
+const fmt = (d: Date) => d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
+const box = "rounded-2xl border border-line p-5";
+const field = "mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand";
+
+const RESULT_LABELS = {
+  sin_conflicto: "Sin conflicto",
+  posible_conflicto: "Posible conflicto: requiere análisis",
+  conflicto: "Conflicto: no se puede aceptar",
+} as const;
+
+export default function Page(props: PageProps<"/admin/solicitudes/[reference]">) {
+  return (
+    <div className="mx-auto max-w-6xl px-5 py-8">
+      <Link href="/admin" className="text-sm text-ink-soft hover:text-ink">← Solicitudes</Link>
+      <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
+        <Detail {...props} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[reference]">) {
+  const { reference } = await params;
+  await requireStaff(`/admin/solicitudes/${reference}`);
+  const data = await getRequestForStaff(reference);
+  if (!data) notFound();
+  const { r, isLitigation, pricing } = data;
+  const sp = await searchParams;
+  const extra = typeof sp.extra === "string" ? sp.extra.slice(0, 2000) : "";
+
+  const [staffList, matches] = await Promise.all([
+    getStaffList(),
+    isLitigation ? knownPartiesExcept(r.id).then((p) => findConflicts(termsFor(r, extra), p)) : Promise.resolve([]),
+  ]);
+  const terms = isLitigation ? termsFor(r, extra) : [];
+  const labels = Object.fromEntries(pricing.questions.map((q) => [q.key, q]));
+  const assigned = staffList.find((s) => s.id === r.assignedTo);
+  const latest = data.checks[0];
+
+  return (
+    <>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">{data.serviceName}</h1>
+        <StatusPill status={r.status} />
+        {isLitigation && (
+          <span className={`rounded-full px-2.5 py-0.5 text-xs ring-1 ${latest?.result === "sin_conflicto" ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-amber-50 text-amber-900 ring-amber-200"}`}>
+            {latest ? `Conflictos: ${RESULT_LABELS[latest.result]}` : "Conflictos: pendiente"}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-sm text-ink-soft">
+        <span className="font-mono">{r.reference}</span> · {data.categoryName} · recibida {fmt(r.createdAt)} ·{" "}
+        {assigned ? `a cargo de ${assigned.name}` : "sin asignar"}
+      </p>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="space-y-6">
+          <section className={`${box} grid gap-6 sm:grid-cols-2`}>
+            <div className="text-sm">
+              <h2 className="font-semibold">Cliente</h2>
+              <p className="mt-2">{r.contactName}</p>
+              {r.companyName && <p>{r.companyName}</p>}
+              <p><a className="text-brand" href={`mailto:${r.contactEmail}`}>{r.contactEmail}</a></p>
+              <p>{r.contactPhone}</p>
+              <p className="mt-2 text-xs text-ink-soft">{r.userId ? "Tiene cuenta en el portal" : "Sin cuenta: no verá mensajes en el portal"}</p>
+              {r.message && <p className="mt-3 whitespace-pre-wrap text-ink-soft">{r.message}</p>}
+            </div>
+            <div className="text-sm">
+              <h2 className="font-semibold">Respuestas</h2>
+              <dl className="mt-2 space-y-1.5">
+                {Object.entries(r.answers).map(([k, v]) => {
+                  const q = labels[k];
+                  const shown =
+                    q?.type === "select" ? (q.options.find((o) => o.value === v)?.label ?? String(v)) : typeof v === "boolean" ? (v ? "Sí" : "No") : String(v);
+                  return (
+                    <div key={k}>
+                      <dt className="text-ink-soft">{q?.label ?? k}</dt>
+                      <dd className="whitespace-pre-wrap">{shown}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+              <p className="mt-3 text-ink-soft">
+                Cotización:{" "}
+                {r.quoteSnapshot.status === "priced" ? formatMoney(r.quoteSnapshot.total, r.quoteSnapshot.currency) : "personalizada"}
+                {!r.priceShownToClient && " (el cliente vio “precio por confirmar”)"}
+              </p>
+            </div>
+          </section>
+
+          {isLitigation && (
+            <section className={box} id="conflictos">
+              <h2 className="font-semibold">Revisión de conflictos de interés</h2>
+              <p className="mt-1 text-sm text-ink-soft">
+                Busca a las partes en todos los asuntos registrados. El sistema solo sugiere coincidencias; la conclusión es tuya.
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2 text-xs">
+                {terms.map((t) => (
+                  <li key={`${t.role}${t.name}`} className="rounded-full bg-paper px-2.5 py-1 ring-1 ring-line">
+                    <span className="text-ink-soft">{t.role === "cliente" ? "Cliente" : "Contraparte"}:</span> {t.name}
+                  </li>
+                ))}
+              </ul>
+              <form className="mt-3 flex flex-wrap items-end gap-2 text-sm">
+                <label className="min-w-0 flex-1">
+                  <span className="text-ink-soft">Otras partes relacionadas (socios, empresas del grupo), separadas por coma</span>
+                  <input name="extra" defaultValue={extra} className={field} />
+                </label>
+                <button className="rounded-lg border border-line px-3 py-2">Buscar de nuevo</button>
+              </form>
+
+              {matches.length === 0 ? (
+                <p className="mt-4 rounded-lg bg-paper p-3 text-sm">No hay coincidencias con otros asuntos registrados.</p>
+              ) : (
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="text-xs text-ink-soft">
+                      <tr><th className="py-2 pr-3">Alerta</th><th className="pr-3">Buscado</th><th className="pr-3">Encontrado</th><th className="pr-3">En</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {matches.map((m, i) => (
+                        <tr key={i}>
+                          <td className="py-2 pr-3">
+                            <span className={m.severity === "alta" ? "font-medium text-red-700" : "text-ink-soft"}>
+                              {m.severity === "alta" ? "Lado contrario" : "Mismo lado"}
+                            </span>
+                            <span className="block text-xs text-ink-soft">{m.kind === "exacta" ? "nombre igual" : "nombre parecido"}</span>
+                          </td>
+                          <td className="pr-3">{m.term} <span className="text-xs text-ink-soft">({m.termRole})</span></td>
+                          <td className="pr-3">{m.matchedName} <span className="text-xs text-ink-soft">({m.matchedRole})</span></td>
+                          <td className="pr-3">
+                            <Link className="font-mono text-brand" href={`/admin/solicitudes/${m.reference}`}>{m.reference}</Link>
+                            <span className="block text-xs text-ink-soft">{m.serviceName} · {STATUS_LABELS[m.status as keyof typeof STATUS_LABELS] ?? m.status}</span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <ActionForm action={saveConflictCheck} submitLabel="Guardar revisión" className="mt-5 border-t border-line pt-4 text-sm">
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="extra" value={extra} />
+                <fieldset>
+                  <legend className="font-medium">Conclusión</legend>
+                  <div className="mt-2 space-y-1.5">
+                    {(Object.keys(RESULT_LABELS) as (keyof typeof RESULT_LABELS)[]).map((k) => (
+                      <label key={k} className="flex items-center gap-2">
+                        <input type="radio" name="result" value={k} required /> {RESULT_LABELS[k]}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <label className="mt-3 block">
+                  <span className="text-ink-soft">Notas de la revisión</span>
+                  <textarea name="notes" rows={2} className={field} />
+                </label>
+              </ActionForm>
+
+              {data.checks.length > 0 && (
+                <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
+                  {data.checks.map((c) => (
+                    <li key={c.id}>
+                      <span className="font-medium">{RESULT_LABELS[c.result]}</span>{" "}
+                      <span className="text-ink-soft">· {c.performedByName} · {fmt(c.createdAt)} · {c.matches.length} coincidencias</span>
+                      {c.notes && <p className="whitespace-pre-wrap text-ink-soft">{c.notes}</p>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          <section className={box}>
+            <h2 className="font-semibold">Comunicación</h2>
+            <ActionForm action={addNote} submitLabel="Guardar" className="mt-3 text-sm">
+              <input type="hidden" name="id" value={r.id} />
+              <textarea name="body" rows={3} required className={field} placeholder="Escribe una nota o un mensaje" />
+              <div className="mt-2 flex flex-wrap gap-4">
+                <label className="flex items-center gap-2"><input type="radio" name="visibility" value="interna" defaultChecked /> Nota interna (solo la firma)</label>
+                <label className="flex items-center gap-2"><input type="radio" name="visibility" value="cliente" /> Mensaje al cliente (lo ve en su portal)</label>
+              </div>
+            </ActionForm>
+            <ul className="mt-5 space-y-3">
+              {data.notes.map((n) => (
+                <li key={n.id} className={`rounded-xl p-3 text-sm ${n.visibility === "cliente" ? "bg-brand-soft" : "bg-paper"}`}>
+                  <p className="text-xs text-ink-soft">
+                    {n.visibility === "cliente" ? "Mensaje al cliente" : "Nota interna"} · {n.authorName} · {fmt(n.createdAt)}
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap">{n.body}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={box}>
+            <h2 className="font-semibold">Documentos</h2>
+            {data.docs.length === 0 ? (
+              <p className="mt-2 text-sm text-ink-soft">El cliente aún no ha subido documentos.</p>
+            ) : (
+              <ul className="mt-2 space-y-1 text-sm">
+                {data.docs.map((d) => (
+                  <li key={d.id}>
+                    <a className="text-brand hover:underline" href={`/admin/documentos/${d.id}`}>{d.fileName}</a>{" "}
+                    <span className="text-xs text-ink-soft">· {fmt(d.createdAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        <aside className="space-y-6">
+          <section className={box}>
+            <h2 className="font-semibold">Estado</h2>
+            <ActionForm action={changeStatus} submitLabel="Guardar estado" className="mt-3 text-sm">
+              <input type="hidden" name="id" value={r.id} />
+              <select name="status" defaultValue={r.status} className={field}>
+                {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
+              </select>
+              <label className="mt-3 block">
+                <span className="text-ink-soft">Mensaje para el cliente (opcional)</span>
+                <textarea name="message" rows={3} className={field} />
+              </label>
+            </ActionForm>
+          </section>
+
+          <section className={box}>
+            <h2 className="font-semibold">Abogado a cargo</h2>
+            <ActionForm action={assignRequest} submitLabel="Asignar" className="mt-3 text-sm">
+              <input type="hidden" name="id" value={r.id} />
+              <select name="assignee" defaultValue={r.assignedTo ?? ""} className={field}>
+                <option value="">Sin asignar</option>
+                {staffList.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name} · {s.email} ({ROLE_LABELS[s.role as "admin" | "abogado"]})</option>
+                ))}
+              </select>
+            </ActionForm>
+          </section>
+
+          <section className={box}>
+            <h2 className="font-semibold">Historial</h2>
+            <ol className="mt-3 space-y-2.5 text-sm">
+              {data.events.map((e) => (
+                <li key={e.id}>
+                  <p>{describe(e.type, e.data)}</p>
+                  <p className="text-xs text-ink-soft">{e.actor.replace(/^firma:/, "")} · {fmt(e.createdAt)}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+function describe(type: string, d: Record<string, unknown>) {
+  const st = (s: unknown) => STATUS_LABELS[s as keyof typeof STATUS_LABELS] ?? String(s);
+  switch (type) {
+    case "creada": return "Solicitud recibida";
+    case "estado_cambiado": return `Estado: ${st(d.de)} → ${st(d.a)}`;
+    case "documento": return `Documento: ${d.fileName}`;
+    case "asignada": return `Asignada: ${d.a}`;
+    case "conflictos_revisados": return `Revisión de conflictos: ${RESULT_LABELS[d.resultado as keyof typeof RESULT_LABELS] ?? d.resultado}`;
+    default: return type;
+  }
+}

@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { db, services, serviceAreas, auditLog } from "@/db";
-import { requireAdmin } from "@/lib/admin-session";
+import { actorOf, requireStaffAction } from "@/lib/staff";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { computeQuote } from "@/lib/quote/engine";
 import { pricingConfigSchema, priceLineSchema, questionSchema } from "@/lib/quote/types";
@@ -31,7 +31,7 @@ const formSchema = z.object({
 });
 
 export async function saveService(_prev: SaveState, formData: FormData): Promise<SaveState> {
-  const actor = await requireAdmin();
+  const actor = await requireStaffAction({ adminOnly: true });
 
   const parsed = formSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
@@ -109,7 +109,7 @@ export async function saveService(_prev: SaveState, formData: FormData): Promise
         entity: "service",
         entityId: f.id,
         action: "actualizado",
-        actor: `admin:${actor}`,
+        actor: actorOf(actor),
         data: {
           campos: changed,
           ...(changed.includes("pricing") ? { precioAntes: before.pricing, precioDespues: pricing } : {}),
