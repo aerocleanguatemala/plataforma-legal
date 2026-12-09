@@ -69,7 +69,8 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - Avisos a la firma: nueva solicitud (a los administradores; en litigio recuerda la revisión de conflictos), asignación (al abogado), plan pedido.
 - Resumen diario de agenda por responsable (vencidos y próximas 48 h), una vez al día: `GET /api/cron/agenda` con `Authorization: Bearer $CRON_SECRET`.
 - Los correos **no llevan detalles del caso**: solo referencia y enlace para verlo con sesión iniciada.
-- Bandeja `/admin/correos` (administradores). Sin `EMAIL_PROVIDER` configurado, los avisos quedan ahí como "no enviado". El adaptador del proveedor se agrega en `src/lib/email/send.ts`.
+- Bandeja `/admin/correos` (administradores). Sin `EMAIL_PROVIDER` configurado, los avisos quedan ahí como "no enviado".
+- Envío real con **Resend** (elegido por la firma): crear la cuenta, verificar el dominio de la marca (registros DNS) y configurar `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` y `EMAIL_FROM="Marca <avisos@dominio>"`.
 
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.

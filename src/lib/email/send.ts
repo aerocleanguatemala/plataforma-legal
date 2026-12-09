@@ -3,12 +3,13 @@ import { after } from "next/server";
 import { eq, inArray } from "drizzle-orm";
 import { db, emailOutbox, user } from "@/db";
 import type { Email } from "./templates";
+import { resendProvider } from "./resend";
 
 /**
  * Proveedor de envío. Mientras no se configure uno (EMAIL_PROVIDER), los avisos quedan en la bandeja
  * /admin/correos como "sin proveedor" y NO se envían. Para conectar uno, se agrega aquí su adaptador.
  */
-type Provider = { name: string; send: (m: { to: string; subject: string; text: string; html: string }) => Promise<{ id: string }> };
+type Provider = { name: string; send: (m: { id: string; to: string; subject: string; text: string; html: string }) => Promise<{ id: string }> };
 
 function provider(): Provider | null {
   switch (process.env.EMAIL_PROVIDER) {
@@ -16,6 +17,12 @@ function provider(): Provider | null {
     case "":
     case "ninguno":
       return null;
+    case "resend": {
+      const apiKey = process.env.RESEND_API_KEY;
+      const from = process.env.EMAIL_FROM;
+      if (!apiKey || !from) throw new Error("Faltan RESEND_API_KEY o EMAIL_FROM");
+      return resendProvider({ apiKey, from });
+    }
     default:
       throw new Error(`EMAIL_PROVIDER desconocido: ${process.env.EMAIL_PROVIDER}`);
   }

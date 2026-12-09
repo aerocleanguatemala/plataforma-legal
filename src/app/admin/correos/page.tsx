@@ -35,7 +35,7 @@ async function List() {
     <>
       {!configured && (
         <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
-          Todavía no hay un servicio de envío conectado: los avisos se preparan y quedan aquí, pero <strong>no se envían</strong>.
+          Resend aún no está activado (faltan la cuenta, el dominio verificado y la clave): los avisos se preparan y quedan aquí, pero <strong>no se envían</strong>.
         </p>
       )}
       {rows.length === 0 ? (
