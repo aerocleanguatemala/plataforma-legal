@@ -9,6 +9,9 @@ import { StatusPill } from "@/components/status-pill";
 import { formatMoney } from "@/lib/quote/engine";
 import { requireStaff } from "@/lib/staff";
 import { addContact, mergeClient, removeContact, saveClient } from "./actions";
+import { changeSubscription } from "@/app/admin/suscripciones/actions";
+import { STATUS_STYLE, SubscriptionUsage } from "@/components/subscription-usage";
+import { getCreditHistory, getOpenSubscriptionForClient, SUBSCRIPTION_STATUS_LABELS } from "@/lib/subscriptions/data";
 
 export const metadata: Metadata = { title: "Panel · Cliente", robots: { index: false } };
 const box = "rounded-2xl border border-line p-5";
@@ -32,7 +35,7 @@ async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
   const [c] = await db.select().from(clients).where(eq(clients.id, id)).limit(1);
   if (!c) notFound();
 
-  const [contacts, requests, others] = await Promise.all([
+  const [contacts, requests, others, subView] = await Promise.all([
     db.select().from(clientContacts).where(eq(clientContacts.clientId, id)).orderBy(asc(clientContacts.createdAt)),
     db
       .select({ r: serviceRequests, serviceName: services.name, assignee: user.name })
@@ -44,7 +47,11 @@ async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
     staff.role === "admin"
       ? db.select({ id: clients.id, name: clients.name, kind: clients.kind }).from(clients).where(ne(clients.id, id)).orderBy(asc(clients.name)).limit(500)
       : Promise.resolve([]),
+    getOpenSubscriptionForClient(id),
   ]);
+  const history = subView ? await getCreditHistory(subView.sub.id) : [];
+  const OPS = { solicitada: ["activar", "cancelar"], activa: ["pausar", "cancelar"], pausada: ["reanudar", "cancelar"], cancelada: [] } as const;
+  const OP_LABELS = { activar: "Activar (cobro acordado)", pausar: "Pausar", reanudar: "Reanudar", cancelar: "Cancelar" } as const;
   const billed = requests
     .filter(({ r }) => ["aceptada", "en_proceso", "completada"].includes(r.status) && r.quoteSnapshot.status === "priced")
     .reduce((s, { r }) => s + r.quoteSnapshot.total, 0);
@@ -111,6 +118,43 @@ async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
         </div>
 
         <aside className="space-y-6">
+          <section className={box} id="suscripcion">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold">Suscripción</h2>
+              {subView && <span className={`rounded-full px-2 py-0.5 text-xs ring-1 ${STATUS_STYLE[subView.sub.status]}`}>{SUBSCRIPTION_STATUS_LABELS[subView.sub.status]}</span>}
+            </div>
+            {!subView ? (
+              <p className="mt-2 text-sm text-ink-soft">Sin plan. El cliente puede pedir uno desde la página de planes.</p>
+            ) : (
+              <>
+                <div className="mt-3"><SubscriptionUsage v={subView} /></div>
+                {subView.sub.status === "solicitada" && (
+                  <p className="mt-3 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">
+                    Pedido por {subView.sub.contactName} ({subView.sub.contactEmail}). Acuerda el cobro con el cliente y luego actívalo.
+                  </p>
+                )}
+                {history.length > 0 && (
+                  <ul className="mt-3 space-y-1 border-t border-line pt-3 text-xs">
+                    {history.slice(0, 8).map((h) => (
+                      <li key={h.reference}>
+                        <Link className="font-mono text-brand" href={`/admin/solicitudes/${h.reference}`}>{h.reference}</Link> · {h.allowanceName}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {staff.role === "admin" && OPS[subView.sub.status].length > 0 && (
+                  <ActionForm action={changeSubscription} submitLabel="Aplicar" className="mt-4 space-y-2 border-t border-line pt-3 text-sm">
+                    <input type="hidden" name="id" value={subView.sub.id} />
+                    <select name="op" className={field} defaultValue={OPS[subView.sub.status][0]}>
+                      {OPS[subView.sub.status].map((op) => <option key={op} value={op}>{OP_LABELS[op]}</option>)}
+                    </select>
+                    <input name="notes" placeholder="Nota (p. ej. forma de pago acordada)" className={field} />
+                  </ActionForm>
+                )}
+              </>
+            )}
+          </section>
+
           <section className={box}>
             <h2 className="font-semibold">Datos del cliente</h2>
             <ActionForm action={saveClient} submitLabel="Guardar" className="mt-3 space-y-3 text-sm">

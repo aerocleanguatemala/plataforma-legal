@@ -2,9 +2,9 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
-import { auditLog, clientContacts, clients, db, serviceRequests } from "@/db";
+import { auditLog, clientContacts, clients, db, serviceRequests, subscriptions } from "@/db";
 import type { FormState } from "@/components/action-form";
 import { nameKey } from "@/lib/conflicts";
 import { actorOf, requireStaffAction } from "@/lib/staff";
@@ -78,9 +78,15 @@ export async function mergeClient(_prev: FormState, fd: FormData): Promise<FormS
   const [src] = await db.select().from(clients).where(eq(clients.id, id)).limit(1);
   const [dst] = await db.select().from(clients).where(eq(clients.id, targetId)).limit(1);
   if (!src || !dst) return { error: "Cliente no encontrado." };
+  const open = await db
+    .select({ clientId: subscriptions.clientId })
+    .from(subscriptions)
+    .where(and(inArray(subscriptions.clientId, [id, targetId]), ne(subscriptions.status, "cancelada")));
+  if (open.length > 1) return { error: "Los dos clientes tienen una suscripción vigente. Cancela una antes de unirlos." };
 
   await db.transaction(async (tx) => {
     await tx.update(serviceRequests).set({ clientId: targetId }).where(eq(serviceRequests.clientId, id));
+    await tx.update(subscriptions).set({ clientId: targetId }).where(eq(subscriptions.clientId, id));
     const contacts = await tx.select().from(clientContacts).where(eq(clientContacts.clientId, id));
     for (const c of contacts) {
       await tx

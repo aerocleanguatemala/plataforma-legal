@@ -9,6 +9,9 @@ import { formatMoney } from "@/lib/quote/engine";
 import { getRequestForStaff, getStaffList, knownPartiesExcept, termsFor } from "@/lib/requests/admin-data";
 import { STATUS_LABELS, STATUSES } from "@/lib/requests/status";
 import { ROLE_LABELS, requireStaff } from "@/lib/staff";
+import { applyCredit, releaseCredit } from "@/app/admin/suscripciones/actions";
+import { coveringAllowances, hasBalance } from "@/lib/subscriptions/period";
+import { getCreditForRequest, getOpenSubscriptionForClient, SUBSCRIPTION_STATUS_LABELS } from "@/lib/subscriptions/data";
 import { addNote, assignRequest, changeStatus, saveConflictCheck, setDocumentVisibility } from "./actions";
 
 export const metadata: Metadata = { title: "Panel · Solicitud", robots: { index: false } };
@@ -44,10 +47,13 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
   const extra = typeof sp.extra === "string" ? sp.extra.slice(0, 2000) : "";
   const generated = sp.generado === "1";
 
-  const [staffList, matches] = await Promise.all([
+  const [staffList, matches, subView, credit] = await Promise.all([
     getStaffList(),
     isLitigation ? knownPartiesExcept(r.id).then((p) => findConflicts(termsFor(r, extra), p)) : Promise.resolve([]),
+    r.clientId ? getOpenSubscriptionForClient(r.clientId) : Promise.resolve(null),
+    getCreditForRequest(r.id),
   ]);
+  const covering = subView?.sub.status === "activa" ? coveringAllowances(subView.allowances, r.serviceId) : [];
   const terms = isLitigation ? termsFor(r, extra) : [];
   const labels = Object.fromEntries(pricing.questions.map((q) => [q.key, q]));
   const assigned = staffList.find((s) => s.id === r.assignedTo);
@@ -278,6 +284,39 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
             </ActionForm>
           </section>
 
+          {(subView || credit) && (
+            <section className={box} id="plan">
+              <h2 className="font-semibold">Plan del cliente</h2>
+              {subView && (
+                <p className="mt-1 text-sm text-ink-soft">
+                  {subView.plan.name} · {SUBSCRIPTION_STATUS_LABELS[subView.sub.status].toLowerCase()}
+                </p>
+              )}
+              {credit ? (
+                <>
+                  <p className="mt-3 rounded-lg bg-emerald-50 p-2.5 text-sm text-emerald-800">Cubierta por el plan: {credit.allowanceName}.</p>
+                  <ActionForm action={releaseCredit} submitLabel="Devolver el crédito" pendingLabel="…" className="text-sm" buttonClassName="rounded-lg border border-line px-3 py-1.5 text-xs">
+                    <input type="hidden" name="requestId" value={r.id} />
+                  </ActionForm>
+                </>
+              ) : subView?.sub.status !== "activa" ? (
+                <p className="mt-2 text-sm text-ink-soft">El plan no está activo: no se pueden usar créditos.</p>
+              ) : covering.length === 0 ? (
+                <p className="mt-2 text-sm text-ink-soft">Este servicio no está incluido en el plan. Se cotiza aparte.</p>
+              ) : (
+                <ActionForm action={applyCredit} submitLabel="Cubrir con el plan" className="mt-3 space-y-2 text-sm">
+                  <input type="hidden" name="requestId" value={r.id} />
+                  {covering.map((a, i) => (
+                    <label key={a.id} className={`flex items-center gap-2 ${hasBalance(a) ? "" : "text-ink-soft"}`}>
+                      <input type="radio" name="allowanceId" value={a.id} disabled={!hasBalance(a)} defaultChecked={i === covering.findIndex(hasBalance)} />
+                      {a.name} · {a.remaining == null ? "sin límite" : `quedan ${a.remaining} este mes`}
+                    </label>
+                  ))}
+                </ActionForm>
+              )}
+            </section>
+          )}
+
           <section className={box}>
             <h2 className="font-semibold">Abogado a cargo</h2>
             <ActionForm action={assignRequest} submitLabel="Asignar" className="mt-3 text-sm">
@@ -315,6 +354,8 @@ function describe(type: string, d: Record<string, unknown>) {
     case "estado_cambiado": return `Estado: ${st(d.de)} → ${st(d.a)}`;
     case "documento": return `Documento en el portal: ${d.fileName}`;
     case "documento_generado": return `Documento generado: ${d.fileName}${d.borrador ? " (borrador)" : ""}`;
+    case "credito_usado": return `Cubierta por el plan: ${d.credito}`;
+    case "credito_devuelto": return "Crédito del plan devuelto";
     case "documento_ocultado": return `Documento ocultado al cliente: ${d.fileName}`;
     case "asignada": return `Asignada: ${d.a}`;
     case "conflictos_revisados": return `Revisión de conflictos: ${RESULT_LABELS[d.resultado as keyof typeof RESULT_LABELS] ?? d.resultado}`;

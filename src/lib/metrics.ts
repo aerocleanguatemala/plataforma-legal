@@ -65,7 +65,16 @@ export async function getMetrics(days: number) {
     left join service_requests r on date_trunc('week', r.created_at) = w.week
     group by w.week order by w.week`);
 
+  const [subs] = await rows<{ active: number; requested: number; mrr: number; unpriced: number }>(sql`
+    select
+      count(*) filter (where s.status = 'activa')::int as active,
+      count(*) filter (where s.status = 'solicitada')::int as requested,
+      coalesce(sum(p.price_monthly) filter (where s.status = 'activa'), 0)::bigint as mrr,
+      count(*) filter (where s.status = 'activa' and p.price_monthly is null)::int as unpriced
+    from subscriptions s join subscription_plans p on p.id = s.plan_id`);
+
   return {
+    subs: { ...subs, mrr: Number(subs.mrr) },
     summary: { ...summary, won_value: Number(summary.won_value), pipeline: Number(summary.pipeline) },
     response,
     pending,
