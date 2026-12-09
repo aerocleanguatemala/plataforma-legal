@@ -26,12 +26,20 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - Las solicitudes hechas con sesión iniciada quedan ligadas a la cuenta.
 - Pendiente: verificación de correo y recuperación de contraseña (requieren proveedor de correo), doble factor y cuentas individuales para abogados en lugar del acceso provisional del panel.
 
+## Entrega 4: panel de la firma
+- Cuentas de la firma con roles: **administrador** (solicitudes, servicios, precios y equipo) y **abogado** (solicitudes). Reemplaza la contraseña compartida del panel.
+- Verificación en dos pasos (app autenticadora + 8 códigos de respaldo) obligatoria para entrar al panel.
+- Primer administrador: crear la cuenta en `/registro` y luego `npm run crear-admin -- correo@ejemplo.com`. Después se gestiona el equipo en `/admin/equipo`.
+- Ficha de cada solicitud (`/admin/solicitudes/REF`): estado con mensaje opcional al cliente, abogado a cargo, notas internas o mensajes al portal, historial y documentos.
+- Revisión de conflictos de interés en litigio: busca cliente y contrapartes en todos los asuntos (ignora tildes y forma societaria), marca coincidencias del lado contrario y guarda la conclusión del abogado.
+- Regla provisional (a validar): un asunto de litigio no avanza a propuesta, aceptado, en proceso ni completado sin revisión "sin conflicto".
+
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.
 
 ## Correr en local
 ```bash
-cp .env.example .env.local        # ajustar DATABASE_URL y ADMIN_PASSWORD (mín. 12 caracteres)
+cp .env.example .env.local        # ajustar DATABASE_URL y BETTER_AUTH_SECRET
 npm install
 npx drizzle-kit migrate           # crea tablas
 npx tsx src/db/seed.ts            # carga el catálogo propuesto (borra servicios y solicitudes existentes)

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { asc, desc, eq, and } from "drizzle-orm";
 import { db, services, serviceAreas, serviceCategories, auditLog } from "@/db";
-import { requireAdmin } from "@/lib/admin-session";
+import { requireStaff } from "@/lib/staff";
 import { pricingConfigSchema } from "@/lib/quote/types";
 import { ServiceEditor } from "./service-editor";
 
@@ -22,7 +22,7 @@ export default function Page({ params }: PageProps<"/admin/servicios/[id]">) {
 }
 
 async function Editor({ params }: { params: PageProps<"/admin/servicios/[id]">["params"] }) {
-  await requireAdmin();
+  await requireStaff("/admin/servicios", { adminOnly: true });
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
 

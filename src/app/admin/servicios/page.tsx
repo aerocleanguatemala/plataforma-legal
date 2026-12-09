@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { asc, eq } from "drizzle-orm";
 import { db, services, serviceCategories, serviceAreas } from "@/db";
-import { requireAdmin } from "@/lib/admin-session";
+import { requireStaff } from "@/lib/staff";
 import { startingPrice, formatMoney } from "@/lib/quote/engine";
 import { pricingConfigSchema } from "@/lib/quote/types";
 
@@ -24,7 +24,7 @@ export default function Page() {
 }
 
 async function List() {
-  await requireAdmin();
+  await requireStaff("/admin/servicios", { adminOnly: true });
   const rows = await db
     .select({ s: services, cat: serviceCategories.name, area: serviceAreas.name })
     .from(services)

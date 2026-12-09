@@ -1,5 +1,6 @@
 import {
   boolean,
+  index,
   integer,
   jsonb,
   numeric,
@@ -12,6 +13,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import type { PricingConfig, Quote, Answers } from "@/lib/quote/types";
+import type { ConflictMatch } from "@/lib/conflicts";
 import { user } from "./auth-schema";
 
 export * from "./auth-schema";
@@ -109,6 +111,8 @@ export const serviceRequests = pgTable("service_requests", {
     .references(() => services.id),
   /** Cuenta del cliente, si solicitó con sesión iniciada. */
   userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+  /** Abogado de la firma responsable de la solicitud. */
+  assignedTo: text("assigned_to").references(() => user.id, { onDelete: "set null" }),
   status: requestStatusEnum("status").notNull().default("nueva"),
   contactName: text("contact_name").notNull(),
   contactEmail: text("contact_email").notNull(),
@@ -153,6 +157,50 @@ export const requestEvents = pgTable("request_events", {
   data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Notas sobre una solicitud. "interna" solo la ve la firma; "cliente" se muestra en el portal del cliente.
+ * No se editan ni se borran: quedan como historial.
+ */
+export const noteVisibilityEnum = pgEnum("note_visibility", ["interna", "cliente"]);
+export const requestNotes = pgTable(
+  "request_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => serviceRequests.id, { onDelete: "cascade" }),
+    authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
+    authorName: text("author_name").notNull(),
+    visibility: noteVisibilityEnum("visibility").notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("request_notes_request_idx").on(t.requestId)],
+);
+
+/**
+ * Revisión de conflictos de interés. Guarda qué se buscó, qué coincidencias encontró el sistema
+ * y la conclusión del abogado. El sistema solo sugiere coincidencias: decide el abogado.
+ */
+export const conflictResultEnum = pgEnum("conflict_result", ["sin_conflicto", "posible_conflicto", "conflicto"]);
+export const conflictChecks = pgTable(
+  "conflict_checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => serviceRequests.id, { onDelete: "cascade" }),
+    performedBy: text("performed_by").references(() => user.id, { onDelete: "set null" }),
+    performedByName: text("performed_by_name").notNull(),
+    terms: jsonb("terms").$type<string[]>().notNull(),
+    matches: jsonb("matches").$type<ConflictMatch[]>().notNull(),
+    result: conflictResultEnum("result").notNull(),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("conflict_checks_request_idx").on(t.requestId)],
+);
 
 /** Entrada por problema: "Me deben dinero", "Quiero abrir una empresa"... */
 export const clientNeeds = pgTable("client_needs", {
