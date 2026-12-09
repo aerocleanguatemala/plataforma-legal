@@ -1,4 +1,5 @@
 import { BRAND as DEFAULT_BRAND } from "@/lib/brand";
+import { siteUrl } from "@/lib/site-url";
 /**
  * Textos de los avisos. Principio: el correo no lleva detalles del caso (puede reenviarse o leerse en un
  * dispositivo compartido). Solo dice que hay novedades, la referencia y el enlace para verlas con sesión iniciada.
@@ -6,7 +7,7 @@ import { BRAND as DEFAULT_BRAND } from "@/lib/brand";
 export type Email = { subject: string; text: string; html: string };
 
 const BRAND = () => process.env.BRAND_NAME ?? DEFAULT_BRAND;
-export const appUrl = () => (process.env.APP_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
+export const appUrl = () => siteUrl();
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 

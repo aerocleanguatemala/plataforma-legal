@@ -1,5 +1,6 @@
 import {
   boolean,
+  customType,
   index,
   integer,
   jsonb,
@@ -459,3 +460,16 @@ export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
 export type PlanAllowance = typeof planAllowances.$inferSelect;
 export type Subscription = typeof subscriptions.$inferSelect;
 export type CaseDeadline = typeof caseDeadlines.$inferSelect;
+
+/** bytea de Postgres para guardar archivos en la base (solo en la versión de prueba en la nube). */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
+
+/**
+ * Archivos de documentos cuando STORAGE_DRIVER=db (versión de prueba en la nube, donde no hay disco
+ * permanente). En producción se usará un bucket privado con cifrado; ver src/lib/storage.ts.
+ */
+export const storedFiles = pgTable("stored_files", {
+  key: text("key").primaryKey(),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

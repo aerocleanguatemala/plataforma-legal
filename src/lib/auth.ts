@@ -1,4 +1,5 @@
 import { BRAND } from "@/lib/brand";
+import { siteUrl, vercelOrigins } from "@/lib/site-url";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
@@ -16,7 +17,8 @@ import * as schema from "@/db/schema";
  */
 export const auth = betterAuth({
   appName: BRAND,
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: siteUrl(),
+  trustedOrigins: vercelOrigins(),
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
@@ -32,6 +34,22 @@ export const auth = betterAuth({
       const msg = templates.recuperar({ name: user.name, token });
       const redacted = templates.recuperar({ name: user.name, token: "[oculto]" });
       await sendPrivate({ ...msg, kind: "recuperar", to: user.email }, redacted);
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // Primer administrador en la versión en la nube, donde no se puede correr `npm run crear-admin`:
+        // la cuenta con el correo ADMIN_INICIAL nace como admin, solo si todavía no hay ningún admin.
+        before: async (u) => {
+          const initial = process.env.ADMIN_INICIAL?.trim().toLowerCase();
+          if (!initial || u.email.toLowerCase() !== initial) return;
+          const { eq } = await import("drizzle-orm");
+          const [existing] = await db.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.role, "admin")).limit(1);
+          if (existing) return;
+          return { data: { ...u, role: "admin" } };
+        },
+      },
     },
   },
   session: {

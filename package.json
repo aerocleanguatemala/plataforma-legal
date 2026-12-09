@@ -10,7 +10,8 @@
     "crear-admin": "tsx scripts/crear-admin.mts",
     "vincular-clientes": "tsx scripts/vincular-clientes.mts",
     "plantillas-ejemplo": "tsx scripts/plantillas-ejemplo.mts",
-    "planes-ejemplo": "tsx scripts/planes-ejemplo.mts"
+    "planes-ejemplo": "tsx scripts/planes-ejemplo.mts",
+    "vercel-build": "tsx scripts/preparar-nube.mts && next build"
   },
   "dependencies": {
     "better-auth": "^1.7.30",
