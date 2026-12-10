@@ -3,9 +3,10 @@ import { constitucionSociedad } from "./constitucion-sociedad";
 import { corporativoForms } from "./corporativo";
 import { registrosForms } from "./registros";
 import { contratosForms } from "./contratos";
+import { contratosTipicos } from "./contratos-tipicos";
 import { litigioForms } from "./litigio";
 
-export const INTAKE_FORMS: IntakeForm[] = [constitucionSociedad, ...corporativoForms, ...registrosForms, ...contratosForms, ...litigioForms];
+export const INTAKE_FORMS: IntakeForm[] = [constitucionSociedad, ...corporativoForms, ...registrosForms, ...contratosTipicos, ...contratosForms, ...litigioForms];
 
 /** Formulario de requisitos del servicio, si tiene uno. */
 export function formForService(slug: string): IntakeForm | null {
