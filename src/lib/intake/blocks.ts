@@ -202,3 +202,114 @@ export const contraparteFields = (label = "La otra parte"): Field[] => [
   },
   { kind: "text", key: "otra_nombre", label: `${label}: nombre`, required: true, unsure: true },
 ];
+
+/** Los datos de un inmueble como se documentan en Guatemala: ubicación y su inscripción registral. */
+export function inmuebleFields(opts: { destino?: boolean } = {}): Field[] {
+  return [
+    {
+      kind: "choice",
+      key: "inm_tipo",
+      label: "Tipo de inmueble",
+      required: true,
+      options: [
+        { value: "casa", label: "Casa" },
+        { value: "apartamento", label: "Apartamento" },
+        { value: "terreno", label: "Terreno o lote" },
+        { value: "local", label: "Local comercial" },
+        { value: "oficina", label: "Oficina" },
+        { value: "bodega", label: "Bodega o nave industrial" },
+        { value: "finca", label: "Finca rústica o agrícola" },
+        { value: "otro", label: "Otro" },
+      ],
+    },
+    { kind: "textarea", key: "inm_direccion", label: "Dirección o ubicación", required: true, placeholder: "Calle o avenida, número, zona, municipio y departamento" },
+    {
+      kind: "info",
+      key: "inm_registro_ayuda",
+      title: "Inscripción en el Registro de la Propiedad",
+      body: "Los números de finca, folio y libro aparecen en la escritura del inmueble o en su certificación del Registro General de la Propiedad (o del Segundo Registro, en Quetzaltenango). Si no los tienes, marca \"No sé\" y nosotros la pedimos.",
+    },
+    { kind: "text", key: "finca", label: "Número de finca", required: true, unsure: true },
+    { kind: "text", key: "folio", label: "Folio", required: true, unsure: true },
+    { kind: "text", key: "libro", label: "Libro (y de qué departamento)", required: true, unsure: true, placeholder: "Ej.: 345 de Guatemala" },
+    { kind: "text", key: "inm_area", label: "Área o extensión", unsure: true, placeholder: "Ej.: 250 m² o 3 manzanas" },
+    { kind: "file", key: "inm_documento", label: "Escritura o certificación registral del inmueble", unsure: true },
+    {
+      kind: "choice",
+      key: "gravamenes",
+      label: "¿El inmueble tiene hipoteca, embargo u otra anotación?",
+      required: true,
+      unsure: true,
+      options: [
+        { value: "no", label: "No, está libre" },
+        { value: "si", label: "Sí" },
+      ],
+    },
+    { kind: "textarea", key: "gravamenes_cual", label: "¿Cuál? (banco o acreedor y monto aproximado)", unsure: true, showIf: { key: "gravamenes", equals: "si" } },
+    ...(opts.destino
+      ? ([
+          {
+            kind: "choice",
+            key: "destino",
+            label: "¿Para qué se va a usar?",
+            required: true,
+            options: [
+              { value: "vivienda", label: "Vivienda" },
+              { value: "comercio", label: "Comercio o tienda" },
+              { value: "oficina", label: "Oficina" },
+              { value: "bodega", label: "Bodega o industria" },
+              { value: "otro", label: "Otro" },
+            ],
+          },
+          { kind: "text", key: "destino_otro", label: "¿Cuál?", required: true, showIf: { key: "destino", equals: "otro" } },
+        ] as Field[])
+      : []),
+  ];
+}
+
+/** Garantía de una obligación: hipoteca (con los datos registrales), prenda, fiador o ninguna. */
+export const garantiaFields: Field[] = [
+  {
+    kind: "choice",
+    key: "garantia",
+    label: "¿Con qué se garantiza?",
+    required: true,
+    unsure: true,
+    options: [
+      { value: "hipoteca", label: "Hipoteca sobre un inmueble" },
+      { value: "prenda", label: "Prenda sobre un bien mueble", help: "Vehículo, maquinaria, inventario, equipo…" },
+      { value: "fiador", label: "Un fiador" },
+      { value: "ninguna", label: "Sin garantía" },
+    ],
+  },
+  ...onlyIf("garantia", "hipoteca", [
+    { kind: "textarea", key: "hip_inmueble", label: "Inmueble que se hipoteca (dirección)", required: true },
+    { kind: "text", key: "hip_finca", label: "Finca, folio y libro", required: true, unsure: true, placeholder: "Ej.: finca 1234, folio 56, libro 789 de Guatemala" },
+    { kind: "file", key: "hip_documento", label: "Escritura o certificación registral", unsure: true },
+  ]),
+  ...onlyIf("garantia", "prenda", [
+    { kind: "textarea", key: "prenda_bien", label: "Bien que se da en prenda", required: true, help: "Si es un vehículo: marca, modelo, placa y chasis." },
+    { kind: "money", key: "prenda_valor", label: "Valor aproximado del bien (Q)", unsure: true },
+  ]),
+  { kind: "text", key: "fiador", label: "Nombre del fiador", required: true, ...when("garantia", "fiador") },
+];
+
+/** Partes de un contrato: tu papel, si firmas por una empresa y el nombre de la otra parte. */
+export function partesFields(roles: Option[], otra = "La otra parte"): Field[] {
+  return [
+    { kind: "choice", key: "papel", label: "Tú eres…", required: true, options: roles },
+    {
+      kind: "choice",
+      key: "firma_como",
+      label: "¿Firmas como persona o en nombre de una empresa?",
+      required: true,
+      options: [
+        { value: "persona", label: "Como persona" },
+        { value: "empresa", label: "En nombre de una empresa" },
+      ],
+    },
+    { kind: "text", key: "firma_empresa", label: "Nombre de la empresa", required: true, ...when("firma_como", "empresa") },
+    avisoTerceros,
+    ...contraparteFields(otra),
+  ];
+}

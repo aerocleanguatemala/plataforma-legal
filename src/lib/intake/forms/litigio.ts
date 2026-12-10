@@ -211,7 +211,6 @@ export const mandato: IntakeForm = {
   summary: ["Quién da el poder (mandante) y sus documentos", "Quién lo recibe (mandatario)", "Para qué es y por cuánto tiempo", "El mandato a revocar, si es revocatoria"],
   prefill: {
     "mandato-especial": { mandato: { tipo: "especial" } },
-    "mandato-general-o-judicial-con-representacion": { mandato: { tipo: "general" } },
     "revocatoria-de-mandato": { mandato: { tipo: "revocatoria" } },
   },
   steps: [
@@ -227,15 +226,53 @@ export const mandato: IntakeForm = {
           required: true,
           unsure: true,
           options: [
-            { value: "especial", label: "Un poder para algo específico", help: "Ej.: vender un inmueble, firmar un contrato." },
-            { value: "general", label: "Un poder general o para juicios" },
+            { value: "general", label: "Mandato general", help: "Para administrar en general los bienes o negocios." },
+            { value: "general_representacion", label: "Mandato general con representación", help: "Además, para representar a la persona o empresa ante terceros." },
+            { value: "judicial", label: "Mandato judicial", help: "Para actuar en juicios y procesos en tu nombre." },
+            { value: "especial", label: "Mandato especial", help: "Para un acto específico: vender un inmueble, firmar un contrato, cobrar." },
+            { value: "especial_representacion", label: "Mandato especial con representación" },
             { value: "revocatoria", label: "Revocar (anular) un poder que ya di" },
           ],
         },
-        ...onlyIf("tipo", ["especial", "general"], [
-          { kind: "text", key: "mandatario", label: "¿A quién le das el poder? (nombre completo)", required: true },
-          { kind: "file", key: "mandatario_dpi", label: "DPI de esa persona", required: true, unsure: true },
+        ...onlyIf("tipo", ["general", "general_representacion", "judicial", "especial", "especial_representacion"], [
+          {
+            kind: "group",
+            key: "mandatarios",
+            label: "¿A quién le das el poder?",
+            itemLabel: "Mandatario",
+            min: 1,
+            max: 5,
+            fields: [
+              { kind: "text", key: "nombre", label: "Nombre completo", required: true },
+              { kind: "file", key: "dpi", label: "DPI", required: true, unsure: true },
+            ],
+          },
+          {
+            kind: "choice",
+            key: "conjunto",
+            label: "Si son varios, ¿cómo actúan?",
+            options: [
+              { value: "separado", label: "Cada uno por separado" },
+              { value: "conjunto", label: "Todos juntos" },
+            ],
+          },
           { kind: "textarea", key: "facultades", label: "¿Para qué es el poder?", required: true, help: "En tus palabras; el abogado redacta las facultades." },
+          {
+            kind: "choice",
+            key: "especiales",
+            label: "¿Debe permitir alguna de estas cosas?",
+            help: "Estas facultades deben quedar escritas expresamente.",
+            multiple: true,
+            unsure: true,
+            options: [
+              { value: "vender", label: "Vender o comprar bienes" },
+              { value: "gravar", label: "Hipotecar o dar en garantía" },
+              { value: "prestamos", label: "Pedir préstamos o firmar títulos de crédito" },
+              { value: "transigir", label: "Llegar a acuerdos o desistir en juicios" },
+              { value: "bancos", label: "Manejar cuentas bancarias" },
+              { value: "sustituir", label: "Pasar el poder a otra persona (sustituir)" },
+            ],
+          },
           { kind: "text", key: "plazo", label: "¿Por cuánto tiempo?", unsure: true },
           { kind: "choice", key: "extranjero", label: "¿Se va a usar fuera de Guatemala?", unsure: true, options: yesNo },
         ]),
