@@ -5,12 +5,20 @@ type Scope = IntakeAnswers;
 const isFileRef = (v: unknown): v is FileRef =>
   !!v && typeof v === "object" && !Array.isArray(v) && typeof (v as FileRef).id === "string" && typeof (v as FileRef).name === "string";
 
-/** ¿Se muestra el campo? La condición se busca en el mismo nivel y, si no está, en el nivel de arriba. */
-export function isVisible(field: Field, scope: Scope, parent?: Scope) {
+/**
+ * ¿Se muestra el campo? La condición se busca en el mismo nivel y, si no está, en el nivel de arriba.
+ * Una clave "paso.campo" apunta a otro paso del formulario (necesita `root`).
+ */
+export function isVisible(field: Field, scope: Scope, parent?: Scope, root?: IntakeAnswers) {
   if (!field.showIf) return true;
   const { key, equals } = field.showIf;
-  const v = key in scope ? scope[key] : parent?.[key];
+  let v: IntakeValue | undefined;
+  if (key.includes(".")) {
+    const [stepKey, k] = key.split(".", 2);
+    v = (root?.[stepKey] as Scope | undefined)?.[k];
+  } else v = key in scope ? scope[key] : parent?.[key];
   const want = Array.isArray(equals) ? equals : [equals];
+  if (Array.isArray(v)) return v.some((x) => typeof x === "string" && want.includes(x));
   return typeof v === "string" && want.includes(v);
 }
 
@@ -20,11 +28,11 @@ const isEmpty = (v: IntakeValue | undefined) =>
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Errores de un paso: ruta del campo → mensaje. */
-export function validateStep(step: Step, stepAnswers: Scope = {}): Record<string, string> {
+export function validateStep(step: Step, stepAnswers: Scope = {}, root?: IntakeAnswers): Record<string, string> {
   const errors: Record<string, string> = {};
   const check = (fields: Field[], scope: Scope, path: string, parent?: Scope) => {
     for (const f of fields) {
-      if (f.kind === "info" || !isVisible(f, scope, parent)) continue;
+      if (f.kind === "info" || !isVisible(f, scope, parent, root)) continue;
       const p = path ? `${path}.${f.key}` : f.key;
       const v = scope[f.key];
       if (f.kind === "group") {
@@ -53,7 +61,7 @@ export function validateStep(step: Step, stepAnswers: Scope = {}): Record<string
 export function validateForm(form: IntakeForm, answers: IntakeAnswers) {
   const out: Record<string, Record<string, string>> = {};
   for (const s of form.steps) {
-    const e = validateStep(s, (answers[s.key] as IntakeAnswers) ?? {});
+    const e = validateStep(s, (answers[s.key] as IntakeAnswers) ?? {}, answers);
     if (Object.keys(e).length) out[s.key] = e;
   }
   return out;
@@ -67,6 +75,7 @@ const MAX_TEXT = 4000;
  */
 export function sanitize(form: IntakeForm, raw: unknown): IntakeAnswers {
   const src = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const answers: IntakeAnswers = {};
   const clean = (fields: Field[], input: Record<string, unknown>, parent?: Scope): Scope => {
     const out: Scope = {};
     // Primero los campos de elección: otros campos dependen de ellos.
@@ -104,13 +113,12 @@ export function sanitize(form: IntakeForm, raw: unknown): IntakeAnswers {
       }
     }
     // Descartar lo que quedó oculto.
-    for (const f of fields) if (f.kind !== "info" && !isVisible(f, out, parent)) {
+    for (const f of fields) if (f.kind !== "info" && !isVisible(f, out, parent, answers)) {
       delete out[f.key];
       delete out[f.key + UNSURE];
     }
     return out;
   };
-  const answers: IntakeAnswers = {};
   for (const s of form.steps) {
     const input = src[s.key];
     answers[s.key] = clean(s.fields, input && typeof input === "object" ? (input as Record<string, unknown>) : {});
@@ -143,7 +151,7 @@ export function dropFiles(answers: IntakeAnswers, keep: Set<string>): IntakeAnsw
 
 /** Cuántos pasos están completos. */
 export function progress(form: IntakeForm, answers: IntakeAnswers) {
-  const done = form.steps.filter((s) => Object.keys(validateStep(s, (answers[s.key] as IntakeAnswers) ?? {})).length === 0).length;
+  const done = form.steps.filter((s) => Object.keys(validateStep(s, (answers[s.key] as IntakeAnswers) ?? {}, answers)).length === 0).length;
   return { done, total: form.steps.length };
 }
 
@@ -171,7 +179,7 @@ const money = (n: number) => `Q ${n.toLocaleString("en-US", { minimumFractionDig
 export function summarize(form: IntakeForm, answers: IntakeAnswers) {
   const items = (fields: Field[], scope: Scope, parent?: Scope): SummaryItem[] =>
     fields.flatMap((f): SummaryItem[] => {
-      if (f.kind === "info" || !isVisible(f, scope, parent)) return [];
+      if (f.kind === "info" || !isVisible(f, scope, parent, answers)) return [];
       const v = scope[f.key];
       if (f.kind === "group") {
         const list = Array.isArray(v) ? (v as IntakeAnswers[]) : [];

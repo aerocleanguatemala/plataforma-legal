@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { and, eq } from "drizzle-orm";
 import { db, requestIntakes, serviceRequests, services } from "@/db";
 import { requireUser } from "@/lib/session";
-import { formForService } from "@/lib/intake/forms";
+import { formForService, prefillFor } from "@/lib/intake/forms";
 import { IntakeWizard } from "@/components/intake-wizard";
 
 export const metadata: Metadata = { title: "Requisitos", robots: { index: false } };
@@ -44,7 +44,7 @@ async function Requisitos({ params }: PageProps<"/portal/solicitudes/[reference]
       <IntakeWizard
         reference={reference}
         form={form}
-        initial={intake?.answers ?? {}}
+        initial={intake?.answers ?? prefillFor(form, row.slug)}
         initialWantsCall={intake?.wantsCall ?? false}
         submitted={intake?.status === "enviado"}
       />

@@ -1,4 +1,5 @@
 import type { Field, IntakeForm } from "../types";
+import { regimenFiscalFields } from "../blocks";
 
 /**
  * Constitución de sociedades. Campos según lo que pidió Pablo (10 dic 2026) y la propuesta revisada:
@@ -181,69 +182,7 @@ export const constitucionSociedad: IntakeForm = {
       key: "impuestos",
       title: "Impuestos",
       intro: "El régimen se elige al inscribir la sociedad en la SAT y solo se puede cambiar para el siguiente período. Si no sabes cuál te conviene, te ayudamos.",
-      fields: [
-        {
-          kind: "info",
-          key: "guia_isr",
-          title: "Impuesto sobre la renta (ISR): ¿qué régimen te conviene?",
-          table: {
-            head: ["Régimen", "Cómo funciona", "Te suele convenir si…"],
-            rows: [
-              ["Sobre las utilidades", "Pagas 25 % sobre la ganancia (ingresos menos costos y gastos). Se paga cada trimestre.", "Tienes muchos costos: inventario, planilla, alquileres."],
-              ["Opcional simplificado sobre ingresos", "Pagas sobre lo que vendes, sin restar gastos: 5 % hasta Q 30,000 al mes y 7 % sobre lo que pase de esa cifra. Normalmente te lo retiene quien te paga.", "Tienes pocos costos, por ejemplo si vendes servicios."],
-            ],
-          },
-          source: "Ley de Actualización Tributaria (Decreto 10-2012).",
-        },
-        {
-          kind: "choice",
-          key: "regimen_isr",
-          label: "Régimen de ISR",
-          required: true,
-          unsure: true,
-          options: [
-            { value: "utilidades", label: "Sobre las utilidades" },
-            { value: "simplificado", label: "Opcional simplificado sobre ingresos" },
-          ],
-        },
-        {
-          kind: "info",
-          key: "guia_iva",
-          title: "IVA: general o pequeño contribuyente",
-          table: {
-            head: ["Régimen", "Cómo funciona", "Te suele convenir si…"],
-            rows: [
-              ["General", "Cobras 12 % de IVA y puedes descontar el IVA de tus compras.", "Vendes a otras empresas o tienes muchas compras con factura."],
-              ["Pequeño contribuyente", "Pagas 5 % sobre lo que vendes cada mes. Tus clientes no pueden usar tu factura como crédito fiscal. Tiene tope de ventas al año (125 salarios mínimos).", "Vas a vender poco al inicio y casi todos tus clientes son consumidores finales."],
-            ],
-          },
-          source: "Ley del IVA, arts. 45 y 47, reformados por el Decreto 31-2024.",
-        },
-        {
-          kind: "choice",
-          key: "regimen_iva",
-          label: "Régimen de IVA",
-          required: true,
-          unsure: true,
-          options: [
-            { value: "general", label: "General" },
-            { value: "pequeno", label: "Pequeño contribuyente" },
-          ],
-        },
-        { kind: "money", key: "ventas_mes", label: "¿Cuánto esperas vender al mes, más o menos? (Q)", help: "Nos ayuda a recomendarte el régimen." },
-        {
-          kind: "choice",
-          key: "costos",
-          label: "¿Vas a tener inventario, empleados o alquileres?",
-          multiple: true,
-          options: [
-            { value: "inventario", label: "Inventario" },
-            { value: "empleados", label: "Empleados" },
-            { value: "alquiler", label: "Alquiler de local" },
-            { value: "ninguno", label: "Nada de eso por ahora" },
-          ],
-        },
-      ],
+      fields: regimenFiscalFields,
     },
     {
       key: "contador",
