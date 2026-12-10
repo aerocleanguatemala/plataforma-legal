@@ -13,6 +13,8 @@ import { applyCredit, releaseCredit } from "@/app/admin/suscripciones/actions";
 import { coveringAllowances, hasBalance } from "@/lib/subscriptions/period";
 import { getCreditForRequest, getOpenSubscriptionForClient, SUBSCRIPTION_STATUS_LABELS } from "@/lib/subscriptions/data";
 import { CaseSection } from "./case-section";
+import { IntakeSection } from "./intake-section";
+import { formForService } from "@/lib/intake/forms";
 import { addNote, assignRequest, changeStatus, saveConflictCheck, setDocumentVisibility } from "./actions";
 
 export const metadata: Metadata = { title: "Panel · Solicitud", robots: { index: false } };
@@ -115,6 +117,8 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
               </p>
             </div>
           </section>
+
+          <IntakeSection requestId={r.id} formId={formForService(data.serviceSlug)?.id ?? null} />
 
           {isLitigation && (
             <section className={box} id="conflictos">
@@ -372,6 +376,8 @@ function describe(type: string, d: Record<string, unknown>) {
     case "credito_usado": return `Cubierta por el plan: ${d.credito}`;
     case "credito_devuelto": return "Crédito del plan devuelto";
     case "documento_ocultado": return `Documento ocultado al cliente: ${d.fileName}`;
+    case "requisitos": return d.reenvio ? "El cliente corrigió y reenvió los requisitos" : "El cliente envió los requisitos";
+    case "llamada_pedida": return "El cliente pidió que lo llamen";
     case "asignada": return `Asignada: ${d.a}`;
     case "conflictos_revisados": return `Revisión de conflictos: ${RESULT_LABELS[d.resultado as keyof typeof RESULT_LABELS] ?? d.resultado}`;
     default: return type;

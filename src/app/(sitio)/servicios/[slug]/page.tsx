@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getActiveSlugs, getService } from "@/lib/catalog";
 import { QuoteForm } from "@/components/quote-form";
+import { formForService } from "@/lib/intake/forms";
 
 export async function generateStaticParams() {
   const slugs = await getActiveSlugs();
@@ -28,6 +29,7 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
   const { slug } = await params;
   const s = await getService(slug);
   if (!s) notFound();
+  const intakeForm = formForService(s.slug);
 
   const flags = [
     s.requiresLawyerReview && "Revisión de abogado incluida",
@@ -71,6 +73,23 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
         <InfoList title="Qué necesitas" items={s.requirements} />
         <InfoList title="No incluye" items={s.excluded} muted />
       </div>
+
+      {intakeForm && (
+        <section className="mt-6 rounded-2xl border border-brand/30 bg-brand-soft/40 p-5 text-sm">
+          <h2 className="font-semibold">Lo que te vamos a pedir después de solicitarlo</h2>
+          <p className="mt-1 text-ink-soft">
+            En tu portal llenas un formulario corto por pasos. Si algo no lo sabes, lo marcas y un abogado te ayuda.
+          </p>
+          <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+            {intakeForm.summary.map((i) => (
+              <li key={i} className="flex gap-2">
+                <span aria-hidden className="text-brand">✓</span>
+                {i}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="mt-10">
         <QuoteForm slug={s.slug} pricing={s.pricing} isDraft={s.isDraft} priceConfirmed={s.priceConfirmed} />

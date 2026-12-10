@@ -91,4 +91,23 @@ export const templates = {
       ],
       { label: "Elegir una contraseña nueva", path: `/restablecer?token=${encodeURIComponent(p.token)}` },
     ),
+  requisitosRecibidos: (p: { reference: string; serviceName: string; wantsCall: boolean; unsure: number }) =>
+    compose(
+      `Requisitos completos: ${p.reference}`,
+      "Hola:",
+      [
+        `El cliente envió los requisitos de "${p.serviceName}".`,
+        ...(p.wantsCall ? ["Pidió que un abogado lo llame antes de seguir."] : []),
+        ...(p.unsure ? [`Marcó "No sé" en ${p.unsure} dato(s): conviene llamarlo.`] : []),
+      ],
+      { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}#requisitos` },
+    ),
+
+  llamadaPedida: (p: { reference: string; serviceName: string }) =>
+    compose(
+      `Cliente pide llamada: ${p.reference}`,
+      "Hola:",
+      [`Un cliente de "${p.serviceName}" pidió que un abogado lo llame para ayudarle con sus requisitos.`],
+      { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}#requisitos` },
+    ),
 };

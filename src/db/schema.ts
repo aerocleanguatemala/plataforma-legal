@@ -473,3 +473,22 @@ export const storedFiles = pgTable("stored_files", {
   data: bytea("data").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Requisitos que entrega el cliente para su solicitud (formularios de src/lib/intake/forms).
+ * Se guarda como borrador mientras lo llena; "enviado" cuando lo manda a la firma.
+ */
+export const intakeStatusEnum = pgEnum("intake_status", ["borrador", "enviado"]);
+export const requestIntakes = pgTable("request_intakes", {
+  requestId: uuid("request_id")
+    .primaryKey()
+    .references(() => serviceRequests.id, { onDelete: "cascade" }),
+  formId: varchar("form_id", { length: 80 }).notNull(),
+  answers: jsonb("answers").$type<import("@/lib/intake/types").IntakeAnswers>().notNull(),
+  status: intakeStatusEnum("status").notNull().default("borrador"),
+  /** El cliente pidió que un abogado lo llame antes de seguir. */
+  wantsCall: boolean("wants_call").notNull().default(false),
+  consentAt: timestamp("consent_at", { withTimezone: true }),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

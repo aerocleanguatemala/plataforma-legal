@@ -32,6 +32,7 @@ export async function getRequestForStaff(reference: string) {
     .select({
       r: serviceRequests,
       serviceName: services.name,
+      serviceSlug: services.slug,
       pricing: services.pricing,
       categorySlug: serviceCategories.slug,
       categoryName: serviceCategories.name,
