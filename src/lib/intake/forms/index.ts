@@ -1,7 +1,11 @@
-import type { IntakeForm } from "../types";
+import type { IntakeAnswers, IntakeForm } from "../types";
 import { constitucionSociedad } from "./constitucion-sociedad";
+import { corporativoForms } from "./corporativo";
+import { registrosForms } from "./registros";
+import { contratosForms } from "./contratos";
+import { litigioForms } from "./litigio";
 
-export const INTAKE_FORMS: IntakeForm[] = [constitucionSociedad];
+export const INTAKE_FORMS: IntakeForm[] = [constitucionSociedad, ...corporativoForms, ...registrosForms, ...contratosForms, ...litigioForms];
 
 /** Formulario de requisitos del servicio, si tiene uno. */
 export function formForService(slug: string): IntakeForm | null {
@@ -10,4 +14,9 @@ export function formForService(slug: string): IntakeForm | null {
 
 export function formById(id: string): IntakeForm | null {
   return INTAKE_FORMS.find((f) => f.id === id) ?? null;
+}
+
+/** Respuestas iniciales para un servicio: lo que se llena solo según el servicio pedido. */
+export function prefillFor(form: IntakeForm, slug: string): IntakeAnswers {
+  return structuredClone(form.prefill?.[slug] ?? {});
 }

@@ -123,7 +123,7 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
                 ? `Enviados el ${fmtDate(intake.submittedAt!)}. Puedes corregirlos y volver a enviarlos.`
                 : intake
                   ? `Llevas ${prog.done} de ${prog.total} pasos. Tus respuestas están guardadas.`
-                  : `${prog.total} pasos cortos: datos de la sociedad, socios, administración, impuestos y contador.`}
+                  : `${prog.total === 1 ? "Un paso corto" : `${prog.total} pasos cortos`}. Te pediremos: ${form.summary.slice(0, 3).join(", ").toLowerCase()}.`}
             </p>
             {!intake || intake.status !== "enviado" ? (
               <div className="mt-2 h-1.5 w-56 max-w-full overflow-hidden rounded-full bg-white">

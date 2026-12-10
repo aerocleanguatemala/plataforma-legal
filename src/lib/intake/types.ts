@@ -37,6 +37,10 @@ export type IntakeForm = {
   /** Resumen para la ficha pública del servicio: "Lo que te vamos a pedir". */
   summary: string[];
   steps: Step[];
+  /** Respuestas que se llenan solas según el servicio pedido (p. ej., el tipo de cambio o de contrato). */
+  prefill?: Record<string, IntakeAnswers>;
+  /** Formularios donde hablar con un abogado es lo primero (litigio): el botón de llamada se destaca. */
+  callFirst?: boolean;
 };
 
 /** Archivo subido en un campo de tipo "file". */

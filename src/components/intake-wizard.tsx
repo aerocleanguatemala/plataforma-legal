@@ -91,7 +91,7 @@ export function IntakeWizard({
   };
 
   const stepDone = (i: number) =>
-    Object.keys(validateStep(form.steps[i], stepAnswers(form.steps[i].key)))
+    Object.keys(validateStep(form.steps[i], stepAnswers(form.steps[i].key), answers))
       .length === 0;
   const allDone = form.steps.every((_, i) => stepDone(i));
 
@@ -104,22 +104,30 @@ export function IntakeWizard({
         </p>
       )}
 
-      <div className="mt-6 rounded-2xl border border-gold/40 bg-gold/5 p-4 text-sm sm:flex sm:items-center sm:justify-between sm:gap-4">
+      <div
+        className={`mt-6 rounded-2xl p-4 text-sm sm:flex sm:items-center sm:justify-between sm:gap-4 ${
+          form.callFirst ? "bg-ink text-white sm:p-5" : "border border-gold/40 bg-gold/5"
+        }`}
+      >
         <p>
-          <span className="font-medium">
-            ¿No sabes qué necesitas o algo te confunde?
+          <span className={form.callFirst ? "text-base font-semibold" : "font-medium"}>
+            {form.callFirst ? "¿Prefieres contárselo a un abogado?" : "¿No sabes qué necesitas o algo te confunde?"}
           </span>{" "}
-          <span className="text-ink-soft">
-            Un abogado te llama y lo completamos juntos.
+          <span className={form.callFirst ? "block text-white/80" : "text-ink-soft"}>
+            {form.callFirst
+              ? "Te llamamos y empezamos por ahí. Si te notificaron algo con fecha límite, pídelo ahora."
+              : "Un abogado te llama y lo completamos juntos."}
           </span>
         </p>
         <button
           type="button"
           disabled={pending || wantsCall}
           onClick={() => save({ callNow: true })}
-          className="mt-3 shrink-0 rounded-xl border border-ink px-3 py-2 font-medium hover:bg-white disabled:opacity-60 sm:mt-0"
+          className={`mt-3 shrink-0 rounded-xl px-3 py-2 font-medium disabled:opacity-60 sm:mt-0 ${
+            form.callFirst ? "bg-white text-ink hover:bg-paper" : "border border-ink hover:bg-white"
+          }`}
         >
-          {wantsCall ? "Ya pediste la llamada" : "Quiero que me llamen"}
+          {wantsCall ? "Ya pediste la llamada" : form.callFirst ? "Hablar con un abogado ahora" : "Quiero que me llamen"}
         </button>
       </div>
 
@@ -176,11 +184,12 @@ export function IntakeWizard({
                 onChange={(u) => updateStep(step.key, u)}
                 errors={
                   attempted.includes(step.key)
-                    ? validateStep(step, stepAnswers(step.key))
+                    ? validateStep(step, stepAnswers(step.key), answers)
                     : {}
                 }
                 path=""
                 reference={reference}
+                root={answers}
               />
             </div>
           </>
@@ -346,6 +355,7 @@ type FieldsProps = {
   errors: Record<string, string>;
   path: string;
   reference: string;
+  root: IntakeAnswers;
 };
 
 function Fields({
@@ -356,6 +366,7 @@ function Fields({
   errors,
   path,
   reference,
+  root,
 }: FieldsProps) {
   const update = (
     key: string,
@@ -374,7 +385,7 @@ function Fields({
   return (
     <>
       {fields.map((f) => {
-        if (!isVisible(f, scope, parent)) return null;
+        if (!isVisible(f, scope, parent, root)) return null;
         const p = path ? `${path}.${f.key}` : f.key;
         if (f.kind === "info") return <Info key={f.key} field={f} />;
         if (f.kind === "group") {
@@ -420,6 +431,7 @@ function Fields({
                       errors={errors}
                       path={`${p}.${i}`}
                       reference={reference}
+                      root={root}
                     />
                   </div>
                 </div>
