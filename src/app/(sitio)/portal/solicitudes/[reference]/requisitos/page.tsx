@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { and, eq } from "drizzle-orm";
+import { db, requestIntakes, serviceRequests, services } from "@/db";
+import { requireUser } from "@/lib/session";
+import { formForService } from "@/lib/intake/forms";
+import { IntakeWizard } from "@/components/intake-wizard";
+
+export const metadata: Metadata = { title: "Requisitos", robots: { index: false } };
+
+export default function Page(props: PageProps<"/portal/solicitudes/[reference]/requisitos">) {
+  return (
+    <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
+      <Requisitos {...props} />
+    </Suspense>
+  );
+}
+
+async function Requisitos({ params }: PageProps<"/portal/solicitudes/[reference]/requisitos">) {
+  const { reference } = await params;
+  const user = await requireUser(`/portal/solicitudes/${reference}/requisitos`);
+  const [row] = await db
+    .select({ id: serviceRequests.id, slug: services.slug, serviceName: services.name })
+    .from(serviceRequests)
+    .innerJoin(services, eq(serviceRequests.serviceId, services.id))
+    .where(and(eq(serviceRequests.reference, reference), eq(serviceRequests.userId, user.id)))
+    .limit(1);
+  if (!row) notFound();
+  const form = formForService(row.slug);
+  if (!form) notFound();
+  const [intake] = await db.select().from(requestIntakes).where(eq(requestIntakes.requestId, row.id)).limit(1);
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <Link href={`/portal/solicitudes/${reference}`} className="mt-4 inline-block text-sm text-brand hover:underline">
+        ← Volver a la solicitud
+      </Link>
+      <h1 className="mt-3 text-2xl font-semibold tracking-tight">{form.title}</h1>
+      <p className="mt-1 text-sm text-ink-soft">
+        {row.serviceName} · <span className="font-mono">{reference}</span>. Con estos datos el abogado puede empezar a trabajar. Se guarda en cada paso.
+      </p>
+      <IntakeWizard
+        reference={reference}
+        form={form}
+        initial={intake?.answers ?? {}}
+        initialWantsCall={intake?.wantsCall ?? false}
+        submitted={intake?.status === "enviado"}
+      />
+    </div>
+  );
+}

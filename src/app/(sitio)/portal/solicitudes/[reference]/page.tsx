@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
-import { caseDeadlines, caseFiles, db, documents, requestEvents, requestNotes, serviceRequests, services } from "@/db";
+import Link from "next/link";
+import { caseDeadlines, caseFiles, db, documents, requestEvents, requestIntakes, requestNotes, serviceRequests, services } from "@/db";
+import { formForService } from "@/lib/intake/forms";
+import { progress } from "@/lib/intake/logic";
 import { formatDue, KIND_LABELS } from "@/lib/cases/format";
 import { requireUser } from "@/lib/session";
 import { COMPONENT_KIND_LABELS, COMPONENT_KINDS } from "@/lib/quote/types";
@@ -21,7 +24,7 @@ export default function Page(props: PageProps<"/portal/solicitudes/[reference]">
   );
 }
 
-const CLIENT_EVENTS = ["creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa"];
+const CLIENT_EVENTS = ["creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa", "requisitos", "llamada_pedida"];
 
 const fmtDate = (d: Date) =>
   d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
@@ -29,10 +32,12 @@ const fmtDate = (d: Date) =>
 async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[reference]">) {
   const { reference } = await params;
   const user = await requireUser(`/portal/solicitudes/${reference}`);
-  const isNew = (await searchParams).nueva === "1";
+  const sp = await searchParams;
+  const isNew = sp.nueva === "1";
+  const justSent = sp.requisitos === "1";
 
   const [row] = await db
-    .select({ r: serviceRequests, serviceName: services.name, estimatedTime: services.estimatedTime })
+    .select({ r: serviceRequests, serviceName: services.name, serviceSlug: services.slug, estimatedTime: services.estimatedTime })
     .from(serviceRequests)
     .innerJoin(services, eq(serviceRequests.serviceId, services.id))
     .where(and(eq(serviceRequests.reference, reference), eq(serviceRequests.userId, user.id)))
@@ -41,7 +46,8 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
   const { r } = row;
 
   // El cliente solo ve eventos pensados para él; asignaciones y revisiones de conflictos son internas.
-  const [events, docs, messages, caseFile, upcoming] = await Promise.all([
+  const form = formForService(row.serviceSlug);
+  const [events, docs, messages, caseFile, upcoming, intake] = await Promise.all([
     db
       .select()
       .from(requestEvents)
@@ -64,7 +70,9 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
       .from(caseDeadlines)
       .where(and(eq(caseDeadlines.requestId, r.id), eq(caseDeadlines.visibleToClient, true), eq(caseDeadlines.status, "pendiente"), gte(caseDeadlines.dueAt, new Date())))
       .orderBy(asc(caseDeadlines.dueAt)),
+    form ? db.select().from(requestIntakes).where(eq(requestIntakes.requestId, r.id)).limit(1).then((x) => x[0] ?? null) : null,
   ]);
+  const prog = form ? progress(form, intake?.answers ?? {}) : null;
   const timeline = [
     ...events.map((e) => ({ id: e.id, at: e.createdAt, title: describe(e.type, e.data), body: null as string | null })),
     ...messages.map((m) => ({ id: m.id, at: m.createdAt, title: `Mensaje de ${m.authorName}`, body: m.body })),
@@ -75,7 +83,12 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
     <>
       {isNew && (
         <p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
-          Recibimos tu solicitud. Un abogado la revisará y te contactará. Puedes subir aquí los documentos que tengas.
+          Recibimos tu solicitud. {form ? "El siguiente paso es completar los requisitos para que el abogado pueda empezar." : "Un abogado la revisará y te contactará. Puedes subir aquí los documentos que tengas."}
+        </p>
+      )}
+      {justSent && (
+        <p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
+          Recibimos tus requisitos. Un abogado los revisará y te contactará si falta algo.
         </p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -100,6 +113,29 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
           )}
         </section>
       ) : null}
+
+      {form && prog && (
+        <section id="requisitos" className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand/30 bg-brand-soft/40 p-5 text-sm">
+          <div className="min-w-0">
+            <p className="font-semibold">Requisitos para empezar</p>
+            <p className="mt-0.5 text-ink-soft">
+              {intake?.status === "enviado"
+                ? `Enviados el ${fmtDate(intake.submittedAt!)}. Puedes corregirlos y volver a enviarlos.`
+                : intake
+                  ? `Llevas ${prog.done} de ${prog.total} pasos. Tus respuestas están guardadas.`
+                  : `${prog.total} pasos cortos: datos de la sociedad, socios, administración, impuestos y contador.`}
+            </p>
+            {!intake || intake.status !== "enviado" ? (
+              <div className="mt-2 h-1.5 w-56 max-w-full overflow-hidden rounded-full bg-white">
+                <div className="h-full rounded-full bg-brand" style={{ width: `${Math.round((prog.done / prog.total) * 100)}%` }} />
+              </div>
+            ) : null}
+          </div>
+          <Link href={`/portal/solicitudes/${r.reference}/requisitos`} className="rounded-xl bg-ink px-4 py-2 font-medium text-white">
+            {intake?.status === "enviado" ? "Ver o corregir" : intake ? "Continuar" : "Completar requisitos"}
+          </Link>
+        </section>
+      )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-6">
@@ -175,6 +211,8 @@ function describe(type: string, data: Record<string, unknown>) {
   if (type === "estado_cambiado") return `Estado: ${STATUS_LABELS[data.a as keyof typeof STATUS_LABELS] ?? data.a}`;
   if (type === "documento") return `Documento agregado: ${data.fileName}`;
   if (type === "etapa") return `Avance: ${data.etapa}`;
+  if (type === "requisitos") return data.reenvio ? "Corregiste y reenviaste los requisitos" : "Enviaste los requisitos";
+  if (type === "llamada_pedida") return "Pediste que un abogado te llame";
   if (type === "credito_usado") return `Incluida en tu plan (${data.credito})`;
   if (type === "credito_devuelto") return "Ya no se cobra a tu plan; el crédito volvió a tu saldo";
   return "Actualización";

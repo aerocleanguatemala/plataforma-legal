@@ -78,6 +78,13 @@
       "when": 1796794197551,
       "tag": "0010_archivos_en_base",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796878284231,
+      "tag": "0011_requisitos",
+      "breakpoints": true
     }
   ]
 }
