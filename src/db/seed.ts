@@ -13,67 +13,16 @@ import path from "node:path";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as s from "./schema";
-import { pricingConfigSchema, type PricingConfig, type PricingQuestion } from "../lib/quote/types";
+import { pricingConfigSchema, type PricingConfig } from "../lib/quote/types";
 import { slugify } from "../lib/slug";
 import { detailedServices } from "./data/servicios-detallados";
+import { RUBROS } from "./data/rubros";
+import { LITIGATION_INTAKE } from "./data/litigation-intake";
 
 const client = postgres(process.env.DATABASE_URL!, { max: 1 });
 const db = drizzle(client, { schema: s });
 
-const RUBROS: Record<string, { slug: string; description: string; summary: string }> = {
-  "Corporativo y societario": {
-    slug: "corporativo",
-    description: "Crea, modifica y mantén tu empresa en regla.",
-    summary: "Lo preparamos y gestionamos de principio a fin, con revisión de abogado.",
-  },
-  "Contratos y documentos": {
-    slug: "contratos",
-    description: "Contratos, títulos de crédito y documentos para tu negocio.",
-    summary: "Redactado a la medida de tu operación y revisado por un abogado.",
-  },
-  "Registros, trámites y notariado": {
-    slug: "registros",
-    description: "Registro mercantil, propiedad intelectual, mandatos y servicios notariales.",
-    summary: "Nos encargamos del trámite y te avisamos en cada paso.",
-  },
-  "Litigio y disputas": {
-    slug: "litigio",
-    description: "Cobros, juicios, amparos, arbitraje y defensa de tu empresa.",
-    summary: "Un abogado evalúa tu caso y te envía una propuesta de honorarios.",
-  },
-  "Asesoría": {
-    slug: "asesoria",
-    description: "Prevención y consulta directa con un abogado.",
-    summary: "Asesoría directa con un abogado de la firma.",
-  },
-};
 
-/** Preguntas de intake que todo asunto de litigio necesita (incluye verificación de conflicto de interés). */
-const LITIGATION_INTAKE: PricingQuestion[] = [
-  {
-    key: "contraparte",
-    label: "¿Contra quién es la disputa?",
-    help: "Nombre de la persona o empresa. Lo usamos para verificar que no tengamos conflicto de interés.",
-    type: "text",
-    required: true,
-    multiline: false,
-  },
-  {
-    key: "descripcion",
-    label: "Describe brevemente el problema",
-    type: "text",
-    required: true,
-    multiline: true,
-  },
-  {
-    key: "monto",
-    label: "Monto aproximado en disputa (Q)",
-    type: "number",
-    required: false,
-    min: 0,
-    includedUnits: 0,
-  },
-];
 
 /** Entrada por problema, en palabras del cliente. Los servicios se buscan por nombre exacto. */
 const NEEDS: { slug: string; title: string; description: string; services: string[] }[] = [
@@ -128,6 +77,7 @@ const NEEDS: { slug: string; title: string; description: string; services: strin
       "Contrato individual de trabajo",
       "Compraventa mercantil o suministro",
       "Contrato de distribución",
+      "Contrato de franquicia",
       "Revisión de un contrato existente",
     ],
   },
@@ -174,12 +124,27 @@ const NEEDS: { slug: string; title: string; description: string; services: strin
   {
     slug: "alguien-actue-por-mi",
     title: "Necesito que alguien actúe por mí",
-    description: "Mandatos, poderes y legalización de firmas.",
+    description: "Mandatos, poderes, legalizaciones y declaraciones juradas.",
     services: [
       "Mandato especial",
       "Mandato general o judicial con representación",
       "Revocatoria de mandato",
       "Legalización de firmas y actas notariales simples",
+      "Legalización de documentos (copias)",
+      "Declaración jurada",
+    ],
+  },
+  {
+    slug: "problema-con-sat-o-gobierno",
+    title: "Tengo un problema con la SAT o el gobierno",
+    description: "Ajustes, multas, sanciones o resoluciones que quieres impugnar.",
+    services: [
+      "Defensa ante la SAT (ajustes, multas y cobros)",
+      "Defensa ante instituciones de gobierno (sanciones y resoluciones)",
+      "Recurso de revocatoria",
+      "Recurso de reposición",
+      "Contencioso administrativo",
+      "Recurso de casación en lo contencioso administrativo",
     ],
   },
 ];
@@ -241,7 +206,7 @@ function basePricing(row: Row): PricingConfig {
     taxLabel: "IVA",
     taxRate: 0.12,
     base,
-    questions: row.rubro === "Litigio y disputas" ? LITIGATION_INTAKE : [],
+    questions: RUBROS[row.rubro]?.litigation ? LITIGATION_INTAKE : [],
   });
 }
 

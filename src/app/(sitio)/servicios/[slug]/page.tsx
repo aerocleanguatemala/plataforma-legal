@@ -42,11 +42,11 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
       <nav className="text-sm text-ink-soft">
         <Link href="/servicios" className="hover:text-ink">Servicios</Link>
         <span className="mx-2">/</span>
-        <Link href={`/servicios#${s.category.slug}`} className="hover:text-ink">{s.category.name}</Link>
+        <Link href={`/areas/${s.category.slug}`} className="hover:text-ink">{s.category.name}</Link>
         {s.area && (
           <>
             <span className="mx-2">/</span>
-            <Link href={`/servicios#${s.area.slug}`} className="hover:text-ink">{s.area.name}</Link>
+            <Link href={`/areas/${s.category.slug}#${s.area.slug}`} className="hover:text-ink">{s.area.name}</Link>
           </>
         )}
       </nav>

@@ -17,7 +17,7 @@ import {
 import { splitNames, type KnownParty, type PartyRole } from "@/lib/conflicts";
 import { STAFF_ROLES } from "@/lib/staff";
 
-export const LITIGATION_CATEGORY = "litigio";
+import { isLitigationCategory } from "@/db/data/rubros";
 
 export async function getStaffList() {
   return db
@@ -54,7 +54,7 @@ export async function getRequestForStaff(reference: string) {
     db.select().from(caseFiles).where(eq(caseFiles.requestId, id)).limit(1).then((x) => x[0] ?? null),
     db.select().from(caseDeadlines).where(eq(caseDeadlines.requestId, id)).orderBy(asc(caseDeadlines.dueAt)),
   ]);
-  return { ...row, isLitigation: row.categorySlug === LITIGATION_CATEGORY, events, notes, docs, checks, caseFile, deadlines };
+  return { ...row, isLitigation: isLitigationCategory(row.categorySlug), events, notes, docs, checks, caseFile, deadlines };
 }
 
 /** Nombres a revisar en una solicitud: el cliente (persona y empresa) y las contrapartes declaradas. */

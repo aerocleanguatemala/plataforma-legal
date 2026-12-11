@@ -72,6 +72,12 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - Bandeja `/admin/correos` (administradores). Sin `EMAIL_PROVIDER` configurado, los avisos quedan ahí como "no enviado".
 - Envío real con **Resend** (elegido por la firma): crear la cuenta, verificar el dominio de la marca (registros DNS) y configurar `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` y `EMAIL_FROM="Marca <avisos@dominio>"`.
 
+## Entrega 14: catálogo por áreas
+- `/servicios` muestra 9 cuadros con ícono (corporativo y societario, contratos civiles, contratos mercantiles, inmobiliario, bancario y financiero, notarial y general, marcas, litigio, administrativo y tributario). Cada uno abre `/areas/[slug]` con sus servicios agrupados.
+- Rubros definidos en `src/db/data/rubros.ts`; la columna "rubro" del TSV debe coincidir. Litigio y administrativo cuentan como contenciosos (revisión de conflictos, aviso a la firma).
+- 13 servicios nuevos (recursos administrativos y tributarios, casación civil y administrativa, legalización de documentos, declaración jurada, suministro, franquicia, transporte, otros contratos), con su formulario de requisitos.
+- `scripts/servicios-nuevos.mts` (corre en `vercel-build`) reacomoda una base existente sin tocar precios ni textos.
+
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.
 

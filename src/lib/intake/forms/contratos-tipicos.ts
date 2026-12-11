@@ -331,10 +331,11 @@ export const servicios: IntakeForm = {
 export const mercantil: IntakeForm = {
   id: "mercantil",
   title: "Datos para el contrato mercantil",
-  services: ["compraventa-mercantil-o-suministro", "contrato-de-distribucion"],
+  services: ["compraventa-mercantil-o-suministro", "contrato-de-suministro", "contrato-de-distribucion"],
   summary: ["Tu papel y la otra parte", "Productos, precio y volumen", "Entrega, plazo y territorio", "Exclusividad y metas"],
   prefill: {
     "compraventa-mercantil-o-suministro": { operacion: { tipo: "compraventa" } },
+    "contrato-de-suministro": { operacion: { tipo: "suministro" } },
     "contrato-de-distribucion": { operacion: { tipo: "distribucion" } },
   },
   steps: [

@@ -11,6 +11,7 @@ import { pricingConfigSchema, type Answers } from "@/lib/quote/types";
 import { newReference } from "@/lib/requests/reference";
 import { getSession } from "@/lib/session";
 import { resolveClient } from "@/lib/clients";
+import { isLitigationCategory } from "@/db/data/rubros";
 
 export type SubmitState = {
   error?: string;
@@ -148,7 +149,7 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
         kind: "nueva_solicitud",
         to,
         requestId: created?.id,
-        ...templates.nuevaSolicitudFirma({ reference, serviceName: service.name, litigation: cat?.slug === "litigio" }),
+        ...templates.nuevaSolicitudFirma({ reference, serviceName: service.name, litigation: isLitigationCategory(cat?.slug) }),
       })),
     ]);
   } catch (e) {

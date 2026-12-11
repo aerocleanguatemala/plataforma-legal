@@ -7,7 +7,8 @@ import { conflictChecks, db, documents, requestEvents, requestNotes, serviceCate
 import type { FormState } from "@/components/action-form";
 import { findConflicts } from "@/lib/conflicts";
 import { conflictGate } from "@/lib/requests/conflict-gate";
-import { knownPartiesExcept, LITIGATION_CATEGORY, termsFor } from "@/lib/requests/admin-data";
+import { knownPartiesExcept, termsFor } from "@/lib/requests/admin-data";
+import { isLitigationCategory } from "@/db/data/rubros";
 import { STATUSES } from "@/lib/requests/status";
 import { actorOf, isStaffRole, requireStaffAction } from "@/lib/staff";
 import { queueEmails } from "@/lib/email/send";
@@ -62,7 +63,7 @@ export async function changeStatus(_prev: FormState, fd: FormData): Promise<Form
     .orderBy(desc(conflictChecks.createdAt))
     .limit(1);
   const blocked = conflictGate({
-    isLitigation: row.categorySlug === LITIGATION_CATEGORY,
+    isLitigation: isLitigationCategory(row.categorySlug),
     to: status,
     latestResult: latest?.result ?? null,
   });
