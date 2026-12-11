@@ -12,6 +12,7 @@ import { newReference } from "@/lib/requests/reference";
 import { getSession } from "@/lib/session";
 import { resolveClient } from "@/lib/clients";
 import { isLitigationCategory } from "@/db/data/rubros";
+import { MIN_CENTS } from "@/lib/payments/providers";
 
 export type SubmitState = {
   error?: string;
@@ -156,5 +157,7 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
     console.error("avisos de nueva solicitud", e); // un fallo de aviso no debe perder la solicitud
   }
 
+  // Precio fijo confirmado: se paga de una vez con tarjeta. Si no, un abogado cotiza y el cobro llega después.
+  if (service.priceConfirmed && quote.status === "priced" && quote.total >= MIN_CENTS) redirect(`/pagar/${reference}`);
   redirect(session ? `/portal/solicitudes/${reference}?nueva=1` : `/solicitud/${reference}`);
 }

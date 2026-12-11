@@ -40,6 +40,7 @@ async function AdminLinks() {
   return (
     <>
       <Link href="/admin/metricas" className={link}>Métricas</Link>
+      <Link href="/admin/pagos" className={link}>Pagos</Link>
       <span className="mx-1 h-5 w-px shrink-0 bg-white/20" aria-hidden />
       <Link href="/admin/servicios" className={link}>Servicios y precios</Link>
       <Link href="/admin/planes" className={link}>Planes</Link>

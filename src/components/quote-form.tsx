@@ -176,9 +176,13 @@ export function QuoteForm({
                 ? "Solicitar cotización"
                 : quote.status === "custom"
                   ? "Solicitar propuesta"
-                  : "Enviar solicitud"}
+                  : "Continuar al pago"}
           </button>
-          <p className="mt-2 text-center text-xs text-ink-soft">No se te cobra nada todavía.</p>
+          <p className="mt-2 text-center text-xs text-ink-soft">
+            {priceConfirmed && quote.status === "priced"
+              ? "En el siguiente paso pagas con tarjeta. Luego completas los requisitos y empezamos."
+              : "No se te cobra nada todavía. Si aceptas la propuesta, pagas con tarjeta desde tu portal."}
+          </p>
         </div>
       </aside>
     </form>

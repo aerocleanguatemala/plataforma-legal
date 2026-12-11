@@ -30,6 +30,9 @@ ${url ? `<p style="margin:24px 0"><a href="${esc(url)}" style="background:#11182
   return { subject, text, html };
 }
 
+const money = (cents: number, currency: string) =>
+  new Intl.NumberFormat("es-GT", { style: "currency", currency, minimumFractionDigits: 2 }).format(cents / 100);
+
 const hola = (name: string) => `Hola, ${name.split(" ")[0]}:`;
 
 export const templates = {
@@ -69,6 +72,25 @@ export const templates = {
     compose(`Tu plan ${p.planName} está activo`, hola(p.name), [`Tu plan ${p.planName} ya está activo. En tu portal ves los servicios incluidos y tu saldo del mes.`], {
       label: "Ver mi plan",
       path: "/portal/plan",
+    }),
+  pagoRecibido: (p: { name: string; what: string; amount: number; currency: string; reference?: string }) =>
+    compose(
+      p.reference ? `Recibimos tu pago de la solicitud ${p.reference}` : "Recibimos tu pago",
+      hola(p.name),
+      [`Recibimos tu pago de ${money(p.amount, p.currency)}. Gracias.`, p.reference ? "Ya puedes completar los requisitos en tu portal para que el abogado empiece." : "Tu plan quedó activo."],
+      p.reference ? { label: "Ver mi solicitud", path: `/portal/solicitudes/${p.reference}` } : { label: "Ver mi plan", path: "/portal/plan" },
+    ),
+  pagoRecibidoFirma: (p: { what: string; amount: number; currency: string; reference?: string }) =>
+    compose(
+      p.reference ? `Pago recibido: ${p.reference}` : `Pago recibido: ${p.what}`,
+      "Hola:",
+      [`Se recibió un pago con tarjeta de ${money(p.amount, p.currency)} por "${p.what}".`],
+      p.reference ? { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}` } : { label: "Ver pagos", path: "/admin/pagos" },
+    ),
+  cobroPendiente: (p: { name: string; reference: string; amount: number; currency: string }) =>
+    compose(`Pago pendiente de tu solicitud ${p.reference}`, hola(p.name), [`Tu propuesta está lista. Para empezar, paga ${money(p.amount, p.currency)} con tarjeta.`], {
+      label: "Pagar con tarjeta",
+      path: `/pagar/${p.reference}`,
     }),
   agenda: (p: { name: string; overdue: number; upcoming: { when: string; title: string; reference: string }[] }) =>
     compose(

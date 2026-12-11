@@ -85,6 +85,13 @@
       "when": 1796878284231,
       "tag": "0011_requisitos",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797001487850,
+      "tag": "0012_pagos",
+      "breakpoints": true
     }
   ]
 }

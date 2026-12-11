@@ -78,6 +78,14 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - 13 servicios nuevos (recursos administrativos y tributarios, casación civil y administrativa, legalización de documentos, declaración jurada, suministro, franquicia, transporte, otros contratos), con su formulario de requisitos.
 - `scripts/servicios-nuevos.mts` (corre en `vercel-build`) reacomoda una base existente sin tocar precios ni textos.
 
+## Entrega 14b: pago con tarjeta
+- **Precio fijo confirmado:** el cliente cotiza, pulsa "Continuar al pago", paga con tarjeta (`/pagar/[referencia]`) y la solicitud pasa a "Aceptada". Luego llena los requisitos.
+- **Precio por confirmar:** el abogado revisa, y desde la ficha (cuadro "Pago con tarjeta") envía el monto. La solicitud pasa a "Propuesta enviada" y el cliente recibe un correo y ve "Pagar con tarjeta" en su portal. En litigio y administrativo exige antes la revisión de conflictos "sin conflicto".
+- **Planes:** si el plan tiene precio, al pedirlo se paga el primer mes (+ IVA) y se activa solo. El cobro mensual automático lo hace la pasarela.
+- Panel `/admin/pagos` (administradores): lo cobrado en el mes, los cobros pendientes y el historial.
+- Pasarela: `PAYMENT_PROVIDER` vacío = **modo de prueba** (pantalla simulada, no cobra; 4242 4242 4242 4242 aprueba). `PAYMENT_PROVIDER=recurrente` usa Recurrente: `RECURRENTE_SECRET_KEY` y `RECURRENTE_WEBHOOK_SECRET`; el aviso se configura en su panel apuntando a `/api/pagos/recurrente`. Antes de cobrar de verdad hay que probar en su entorno de pruebas (sobre todo el cobro mensual de planes, cuyos campos de cobro recurrente están por confirmar con su documentación).
+- Otra pasarela (p. ej. la de un banco): implementar `PaymentProvider` en `src/lib/payments/providers.ts`.
+
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.
 

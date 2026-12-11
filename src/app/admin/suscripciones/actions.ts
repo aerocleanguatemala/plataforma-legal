@@ -20,7 +20,7 @@ const TRANSITIONS = {
   cancelar: { from: ["solicitada", "activa", "pausada"], to: "cancelada", ok: "Suscripción cancelada." },
 } as const;
 
-/** Cambia el estado de una suscripción (solo administradores). El cobro se gestiona fuera de la plataforma. */
+/** Cambia el estado de una suscripción (solo administradores). Con pago con tarjeta se activa sola al pagar; esto queda para casos manuales. */
 export async function changeSubscription(_prev: FormState, fd: FormData): Promise<FormState> {
   const staff = await requireStaffAction({ adminOnly: true });
   const parsed = z

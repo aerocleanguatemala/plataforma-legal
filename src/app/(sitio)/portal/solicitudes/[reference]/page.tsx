@@ -13,6 +13,7 @@ import { formatMoney } from "@/lib/quote/engine";
 import { STATUS_LABELS } from "@/lib/requests/status";
 import { UploadForm } from "@/components/upload-form";
 import { StatusPill } from "@/components/status-pill";
+import { RequestPaymentBox } from "@/components/request-payment-box";
 
 export const metadata: Metadata = { title: "Mi solicitud", robots: { index: false } };
 
@@ -24,7 +25,7 @@ export default function Page(props: PageProps<"/portal/solicitudes/[reference]">
   );
 }
 
-const CLIENT_EVENTS = ["creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa", "requisitos", "llamada_pedida"];
+const CLIENT_EVENTS = ["pago_recibido", "cobro_enviado", "creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa", "requisitos", "llamada_pedida"];
 
 const fmtDate = (d: Date) =>
   d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
@@ -35,6 +36,7 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
   const sp = await searchParams;
   const isNew = sp.nueva === "1";
   const justSent = sp.requisitos === "1";
+  const paidNow = sp.pago === "ok";
 
   const [row] = await db
     .select({ r: serviceRequests, serviceName: services.name, serviceSlug: services.slug, estimatedTime: services.estimatedTime })
@@ -86,6 +88,11 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
           Recibimos tu solicitud. {form ? "El siguiente paso es completar los requisitos para que el abogado pueda empezar." : "Un abogado la revisará y te contactará. Puedes subir aquí los documentos que tengas."}
         </p>
       )}
+      {paidNow && (
+        <p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
+          Recibimos tu pago. {form ? "Ahora completa los requisitos para que el abogado empiece." : "El abogado ya puede empezar."}
+        </p>
+      )}
       {justSent && (
         <p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
           Recibimos tus requisitos. Un abogado los revisará y te contactará si falta algo.
@@ -96,6 +103,7 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
         <StatusPill status={r.status} />
       </div>
       <p className="mt-1 font-mono text-sm text-ink-soft">{r.reference}</p>
+      <RequestPaymentBox reference={r.reference} />
       {(caseFile?.stageVisibleToClient && caseFile.stage) || upcoming.length > 0 ? (
         <section className="mt-6 rounded-2xl border border-line p-5 text-sm" id="avance">
           {caseFile?.stageVisibleToClient && caseFile.stage && (
@@ -208,6 +216,8 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
 
 function describe(type: string, data: Record<string, unknown>) {
   if (type === "creada") return "Solicitud recibida";
+  if (type === "pago_recibido") return `Pago recibido: ${formatMoney(Number(data.amount), String(data.currency ?? "GTQ"))}`;
+  if (type === "cobro_enviado") return `Propuesta lista para pagar: ${formatMoney(Number(data.amount), String(data.currency ?? "GTQ"))}`;
   if (type === "estado_cambiado") return `Estado: ${STATUS_LABELS[data.a as keyof typeof STATUS_LABELS] ?? data.a}`;
   if (type === "documento") return `Documento agregado: ${data.fileName}`;
   if (type === "etapa") return `Avance: ${data.etapa}`;

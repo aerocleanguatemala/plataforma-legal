@@ -492,3 +492,41 @@ export const requestIntakes = pgTable("request_intakes", {
   submittedAt: timestamp("submitted_at", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Pagos con tarjeta. Un pago es de una solicitud (precio fijo al pedir, o cobro que envía la firma tras cotizar)
+ * o del mes de un plan. El monto se guarda en centavos, con IVA incluido; el desglose va en `breakdown`.
+ * El estado lo confirma siempre la pasarela (al volver del pago o por su aviso), nunca el navegador.
+ */
+export const paymentStatusEnum = pgEnum("payment_status", ["pendiente", "pagado", "fallido", "expirado", "cancelado"]);
+export const paymentKindEnum = pgEnum("payment_kind", ["servicio", "plan"]);
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: paymentKindEnum("kind").notNull(),
+    requestId: uuid("request_id").references(() => serviceRequests.id, { onDelete: "set null" }),
+    subscriptionId: uuid("subscription_id").references(() => subscriptions.id, { onDelete: "set null" }),
+    clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
+    description: text("description").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    currency: varchar("currency", { length: 3 }).notNull().default("GTQ"),
+    breakdown: jsonb("breakdown").$type<{ label: string; amount: number }[]>().notNull().default([]),
+    status: paymentStatusEnum("status").notNull().default("pendiente"),
+    /** "prueba" (simulado, no cobra) o "recurrente". */
+    provider: varchar("provider", { length: 20 }).notNull(),
+    providerCheckoutId: text("provider_checkout_id"),
+    /** Quién creó el cobro: "cliente" (pago al pedir) o "firma:<id>" (cobro enviado por un abogado). */
+    createdBy: text("created_by").notNull(),
+    payerEmail: text("payer_email").notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("payments_request_idx").on(t.requestId),
+    index("payments_subscription_idx").on(t.subscriptionId),
+    uniqueIndex("payments_checkout_idx").on(t.provider, t.providerCheckoutId),
+  ],
+);
+export type Payment = typeof payments.$inferSelect;

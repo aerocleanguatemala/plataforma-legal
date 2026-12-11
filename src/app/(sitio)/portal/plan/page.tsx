@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SubscriptionUsage } from "@/components/subscription-usage";
 import { requireUser } from "@/lib/session";
+import { paymentInfoForSubscription } from "@/lib/payments";
+import { formatMoney } from "@/lib/quote/engine";
 import { getCreditHistory, getOpenSubscriptionForUser } from "@/lib/subscriptions/data";
 
 export const metadata: Metadata = { title: "Mi plan", robots: { index: false } };
@@ -30,12 +32,22 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
     );
   }
   const history = v.sub.status === "solicitada" ? [] : await getCreditHistory(v.sub.id);
+  const pay = v.sub.status === "solicitada" ? await paymentInfoForSubscription(v.sub.id) : null;
   return (
     <>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Mi plan</h1>
+      {sp.pago === "ok" && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Recibimos tu pago. Tu plan ya está activo.</p>}
       {sp.nuevo === "1" && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Recibimos tu solicitud. Te contactaremos para acordar el pago y activar el plan.</p>}
       <section className="mt-6 rounded-2xl border border-line p-6">
-        {v.sub.status === "solicitada" && <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">En trámite: un abogado te contactará para activarlo.</p>}
+        {v.sub.status === "solicitada" &&
+          (pay?.due ? (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+              <span>Falta el pago del primer mes ({formatMoney(pay.due.amountCents, "GTQ")}) para activar tu plan.</span>
+              <Link href={`/pagar/plan/${v.sub.id}`} className="rounded-lg bg-ink px-4 py-2 font-medium text-white hover:bg-black">Pagar con tarjeta</Link>
+            </div>
+          ) : (
+            <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">En trámite: un abogado te contactará para activarlo.</p>
+          ))}
         {v.sub.status === "pausada" && <p className="mb-4 rounded-lg bg-paper p-3 text-sm">Tu plan está en pausa. Escríbenos para reanudarlo.</p>}
         <SubscriptionUsage v={v} showServices />
         <p className="mt-4 text-xs text-ink-soft">Al pedir un servicio incluido, tu abogado lo aplica a tu plan y lo verás en la solicitud.</p>
