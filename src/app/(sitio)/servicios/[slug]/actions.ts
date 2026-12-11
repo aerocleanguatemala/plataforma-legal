@@ -13,12 +13,16 @@ import { getSession } from "@/lib/session";
 import { resolveClient } from "@/lib/clients";
 import { isLitigationCategory } from "@/db/data/rubros";
 import { MIN_CENTS } from "@/lib/payments/providers";
+import { formForService } from "@/lib/intake/forms";
+import { ensurePhases } from "@/lib/phases";
 
 export type SubmitState = {
   error?: string;
   fieldErrors?: Partial<Record<string, string>>;
   /** Valores enviados, para no borrar lo que el cliente escribió si hay un error. */
   values?: Partial<Record<"contactName" | "contactEmail" | "contactPhone" | "companyName" | "message", string>>;
+  /** Para pedir y pagar un servicio con precio fijo hace falta una cuenta (ahí llena sus datos y sigue su trámite). */
+  needsAccount?: boolean;
 };
 
 const contactSchema = z.object({
@@ -88,6 +92,8 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
   }
 
   const session = await getSession();
+  const payNow = service.priceConfirmed && quote.status === "priced" && quote.total >= MIN_CENTS;
+  if (payNow && !session) return { needsAccount: true, values };
   const now = new Date();
   let reference = "";
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -157,7 +163,9 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
     console.error("avisos de nueva solicitud", e); // un fallo de aviso no debe perder la solicitud
   }
 
-  // Precio fijo confirmado: se paga de una vez con tarjeta. Si no, un abogado cotiza y el cobro llega después.
-  if (service.priceConfirmed && quote.status === "priced" && quote.total >= MIN_CENTS) redirect(`/pagar/${reference}`);
+  if (created) await ensurePhases(created.id).catch((e) => console.error("fases", e));
+  // Precio fijo confirmado: primero el cliente llena sus datos y después paga con tarjeta.
+  // Si no, un abogado cotiza y el cobro llega después.
+  if (payNow) redirect(formForService(service.slug) ? `/portal/solicitudes/${reference}/requisitos` : `/pagar/${reference}`);
   redirect(session ? `/portal/solicitudes/${reference}?nueva=1` : `/solicitud/${reference}`);
 }

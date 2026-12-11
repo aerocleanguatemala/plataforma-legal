@@ -160,6 +160,22 @@ export function QuoteForm({
             </>
           )}
 
+          {state.needsAccount && (
+            <div role="alert" className="mt-4 rounded-xl bg-white p-4 text-sm ring-1 ring-brand/30">
+              <p className="font-medium">Crea tu cuenta para continuar</p>
+              <p className="mt-1 text-ink-soft">
+                Con tu cuenta llenas tus datos, pagas y ves en qué fase va tu trámite. Toma un minuto.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a href={`/registro?next=/servicios/${slug}`} className="rounded-lg bg-ink px-3.5 py-2 font-medium text-white">
+                  Crear cuenta
+                </a>
+                <a href={`/ingresar?next=/servicios/${slug}`} className="rounded-lg px-3.5 py-2 font-medium text-brand ring-1 ring-line">
+                  Ya tengo cuenta
+                </a>
+              </div>
+            </div>
+          )}
           {state.error && (
             <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
               {state.error}
@@ -176,11 +192,11 @@ export function QuoteForm({
                 ? "Solicitar cotización"
                 : quote.status === "custom"
                   ? "Solicitar propuesta"
-                  : "Continuar al pago"}
+                  : "Continuar"}
           </button>
           <p className="mt-2 text-center text-xs text-ink-soft">
             {priceConfirmed && quote.status === "priced"
-              ? "En el siguiente paso pagas con tarjeta. Luego completas los requisitos y empezamos."
+              ? "Primero llenas tus datos y luego pagas con tarjeta: todo de una vez, en cuotas o 50 % ahora y 50 % al recibir."
               : "No se te cobra nada todavía. Si aceptas la propuesta, pagas con tarjeta desde tu portal."}
           </p>
         </div>

@@ -24,6 +24,17 @@ export function SimulatedCardForm({ paymentId }: { paymentId: string }) {
           <input name="cvv" defaultValue="123" className={input} />
         </label>
       </div>
+      <label className="block">
+        <span className="font-medium">Forma de pago</span>
+        <select name="cuotas" defaultValue="0" className={input}>
+          <option value="0">De contado</option>
+          {[3, 6, 12, 18, 24].map((n) => (
+            <option key={n} value={n}>
+              {n} cuotas (tarjeta de crédito)
+            </option>
+          ))}
+        </select>
+      </label>
       {state.error && <p className="rounded-lg bg-red-50 p-3 text-red-800 ring-1 ring-red-200">{state.error}</p>}
       <button type="submit" disabled={pending} className="w-full rounded-xl bg-ink px-5 py-3.5 font-medium text-white hover:bg-black disabled:opacity-50">
         {pending ? "Procesando…" : "Pagar (prueba)"}

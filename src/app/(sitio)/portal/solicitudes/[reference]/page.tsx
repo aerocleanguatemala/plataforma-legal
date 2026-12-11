@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
 import Link from "next/link";
-import { caseDeadlines, caseFiles, db, documents, requestEvents, requestIntakes, requestNotes, serviceRequests, services } from "@/db";
+import { caseDeadlines, caseFiles, db, documents, requestEvents, requestIntakes, requestNotes, serviceRequests, services, user as users } from "@/db";
+import { getPhases } from "@/lib/phases";
+import { PhaseTracker } from "@/components/phase-tracker";
 import { formForService } from "@/lib/intake/forms";
 import { progress } from "@/lib/intake/logic";
 import { formatDue, KIND_LABELS } from "@/lib/cases/format";
@@ -25,7 +27,7 @@ export default function Page(props: PageProps<"/portal/solicitudes/[reference]">
   );
 }
 
-const CLIENT_EVENTS = ["pago_recibido", "cobro_enviado", "creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa", "requisitos", "llamada_pedida"];
+const CLIENT_EVENTS = ["fase", "retraso", "firma_agendada", "comprobante", "faltan_datos", "datos_aprobados", "pago_recibido", "cobro_enviado", "creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa", "requisitos", "llamada_pedida"];
 
 const fmtDate = (d: Date) =>
   d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
@@ -49,6 +51,10 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
 
   // El cliente solo ve eventos pensados para él; asignaciones y revisiones de conflictos son internas.
   const form = formForService(row.serviceSlug);
+  const [phases, lawyer] = await Promise.all([
+    getPhases(r.id),
+    r.assignedTo ? db.select({ name: users.name }).from(users).where(eq(users.id, r.assignedTo)).limit(1).then((x) => x[0] ?? null) : null,
+  ]);
   const [events, docs, messages, caseFile, upcoming, intake] = await Promise.all([
     db
       .select()
@@ -75,6 +81,7 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
     form ? db.select().from(requestIntakes).where(eq(requestIntakes.requestId, r.id)).limit(1).then((x) => x[0] ?? null) : null,
   ]);
   const prog = form ? progress(form, intake?.answers ?? {}) : null;
+  const docNames = Object.fromEntries(docs.map((d) => [d.id, d.fileName]));
   const timeline = [
     ...events.map((e) => ({ id: e.id, at: e.createdAt, title: describe(e.type, e.data), body: null as string | null })),
     ...messages.map((m) => ({ id: m.id, at: m.createdAt, title: `Mensaje de ${m.authorName}`, body: m.body })),
@@ -90,7 +97,7 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
       )}
       {paidNow && (
         <p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
-          Recibimos tu pago. {form ? "Ahora completa los requisitos para que el abogado empiece." : "El abogado ya puede empezar."}
+          Recibimos tu pago. {form && intake?.status !== "enviado" ? "Ahora completa los requisitos para que el abogado empiece." : "Tu abogado ya está revisando tus datos. Aquí verás cada avance."}
         </p>
       )}
       {justSent && (
@@ -103,7 +110,17 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
         <StatusPill status={r.status} />
       </div>
       <p className="mt-1 font-mono text-sm text-ink-soft">{r.reference}</p>
+      {intake?.status === "por_corregir" && (
+        <section className="mt-6 rounded-2xl bg-amber-50 p-5 text-sm text-amber-950 ring-1 ring-amber-200">
+          <p className="font-semibold">Te faltan algunos datos</p>
+          {intake.reviewNote && <p className="mt-1 whitespace-pre-wrap">{intake.reviewNote}</p>}
+          <Link href={`/portal/solicitudes/${r.reference}/requisitos`} className="mt-3 inline-block rounded-xl bg-ink px-4 py-2 font-medium text-white">
+            Completar mis datos
+          </Link>
+        </section>
+      )}
       <RequestPaymentBox reference={r.reference} />
+      <PhaseTracker phases={phases} lawyer={lawyer} docHref={(id) => `/portal/documentos/${id}`} docNames={docNames} />
       {(caseFile?.stageVisibleToClient && caseFile.stage) || upcoming.length > 0 ? (
         <section className="mt-6 rounded-2xl border border-line p-5 text-sm" id="avance">
           {caseFile?.stageVisibleToClient && caseFile.stage && (
@@ -127,8 +144,12 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
           <div className="min-w-0">
             <p className="font-semibold">Requisitos para empezar</p>
             <p className="mt-0.5 text-ink-soft">
-              {intake?.status === "enviado"
-                ? `Enviados el ${fmtDate(intake.submittedAt!)}. Puedes corregirlos y volver a enviarlos.`
+              {intake?.status === "por_corregir"
+                ? "Tu abogado pidió completar o corregir algunos datos."
+                : intake?.approvedAt
+                  ? "Tu abogado confirmó que tus datos están completos."
+                  : intake?.status === "enviado"
+                ? `Enviados el ${fmtDate(intake.submittedAt!)}. Puedes corregirlos y volver a enviarlos.`.replace("m.. ", "m. ")
                 : intake
                   ? `Llevas ${prog.done} de ${prog.total} pasos. Tus respuestas están guardadas.`
                   : `${prog.total === 1 ? "Un paso corto" : `${prog.total} pasos cortos`}. Te pediremos: ${form.summary.slice(0, 3).join(", ").toLowerCase()}.`}
@@ -216,7 +237,15 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
 
 function describe(type: string, data: Record<string, unknown>) {
   if (type === "creada") return "Solicitud recibida";
-  if (type === "pago_recibido") return `Pago recibido: ${formatMoney(Number(data.amount), String(data.currency ?? "GTQ"))}`;
+  if (type === "fase") return data.accion === "hecha" ? `Fase completada: ${data.fase}` : `Empezó la fase: ${data.fase}`;
+  if (type === "retraso") return `Aviso sobre los tiempos (${data.fase}): ${data.motivo}`;
+  if (type === "firma_agendada")
+    return `Firma agendada: ${new Date(String(data.fecha)).toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" })}${data.forma ? ` · ${data.forma}` : ""}`;
+  if (type === "comprobante") return `Comprobante disponible: ${data.fileName}`;
+  if (type === "faltan_datos") return "Tu abogado pidió completar o corregir datos";
+  if (type === "datos_aprobados") return "Tus datos están completos";
+  if (type === "pago_recibido")
+    return `${data.parte === "anticipo" ? "Anticipo recibido" : data.parte === "saldo" ? "Saldo recibido" : "Pago recibido"}: ${formatMoney(Number(data.amount), String(data.currency ?? "GTQ"))}${data.cuotas ? ` en ${data.cuotas} cuotas` : ""}`;
   if (type === "cobro_enviado") return `Propuesta lista para pagar: ${formatMoney(Number(data.amount), String(data.currency ?? "GTQ"))}`;
   if (type === "estado_cambiado") return `Estado: ${STATUS_LABELS[data.a as keyof typeof STATUS_LABELS] ?? data.a}`;
   if (type === "documento") return `Documento agregado: ${data.fileName}`;

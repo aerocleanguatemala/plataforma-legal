@@ -23,6 +23,10 @@ type Props = {
   initial: IntakeAnswers;
   initialWantsCall: boolean;
   submitted: boolean;
+  /** Falta pagar: el botón final dice "Continuar al pago". */
+  payNext?: boolean;
+  /** Lo que el abogado pidió corregir. */
+  reviewNote?: string | null;
 };
 
 const MAX = 10 * 1024 * 1024;
@@ -37,6 +41,8 @@ export function IntakeWizard({
   initial,
   initialWantsCall,
   submitted,
+  payNext = false,
+  reviewNote = null,
 }: Props) {
   const router = useRouter();
   const [answers, setAnswers] = useState<IntakeAnswers>(initial);
@@ -78,7 +84,7 @@ export function IntakeWizard({
       if (res.errors) setAttempted(form.steps.map((s) => s.key));
       if (opts.callNow && res.ok) setWantsCall(true);
       if (res.submitted) {
-        router.push(`/portal/solicitudes/${reference}?requisitos=1`);
+        router.push((res.next ?? `/portal/solicitudes/${reference}?requisitos=1`) as never);
         return;
       }
       if (res.ok) opts.then?.();
@@ -97,7 +103,21 @@ export function IntakeWizard({
 
   return (
     <div ref={top} className="scroll-mt-24">
-      {submitted && (
+      {reviewNote && (
+        <div className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-950 ring-1 ring-amber-200">
+          <p className="font-semibold">Tu abogado necesita que completes o corrijas esto:</p>
+          <p className="mt-1 whitespace-pre-wrap">{reviewNote}</p>
+          <p className="mt-2 text-amber-900">Corrige los pasos que hagan falta y vuelve a enviar.</p>
+        </div>
+      )}
+      {payNext && !submitted && (
+        <ol className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
+          <li className="rounded-full bg-ink px-3 py-1 text-white">1. Tus datos</li>
+          <li className="rounded-full bg-paper px-3 py-1 text-ink-soft ring-1 ring-line">2. Pago</li>
+          <li className="rounded-full bg-paper px-3 py-1 text-ink-soft ring-1 ring-line">3. Seguimiento en tu portal</li>
+        </ol>
+      )}
+      {submitted && !reviewNote && (
         <p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
           Ya enviaste estos datos. Si cambias algo, vuelve a enviarlos y le
           avisamos al abogado.
@@ -277,9 +297,11 @@ export function IntakeWizard({
             >
               {pending
                 ? "Enviando…"
-                : submitted
+                : submitted || reviewNote
                   ? "Volver a enviar"
-                  : "Enviar al abogado"}
+                  : payNext
+                    ? "Enviar y continuar al pago"
+                    : "Enviar al abogado"}
             </button>
           )}
           <button

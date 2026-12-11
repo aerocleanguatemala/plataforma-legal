@@ -15,7 +15,8 @@ export async function payRequest(_prev: PayState, fd: FormData): Promise<PayStat
   if (!/^NF-[A-Z0-9]{8}$/.test(reference)) return { error: "Referencia inválida." };
   let url: string;
   try {
-    const r = await startRequestPayment(reference);
+    const plan = fd.get("plan") === "mitad" ? "mitad" : "total";
+    const r = await startRequestPayment(reference, plan);
     if ("error" in r) return { error: r.error };
     url = r.url;
   } catch (e) {
@@ -58,7 +59,8 @@ export async function simulatePayment(_prev: PayState, fd: FormData): Promise<Pa
   if (!p || p.provider !== "prueba") return { error: "Pago no encontrado." };
   if (card === "4000000000000002") return { error: "Tarjeta rechazada (tarjeta de prueba para rechazo). Usa 4242 4242 4242 4242." };
   if (!/^\d{15,16}$/.test(card)) return { error: "Escribe un número de tarjeta de prueba, por ejemplo 4242 4242 4242 4242." };
-  const paid = (await markPaid(p.id)) ?? p;
+  const cuotas = Number(fd.get("cuotas") ?? 0);
+  const paid = (await markPaid(p.id, { installments: [3, 6, 12, 18, 24].includes(cuotas) ? cuotas : null })) ?? p;
   const session = await getSession();
   redirect(await destinationAfterPayment(paid, session?.user.id ?? null));
 }

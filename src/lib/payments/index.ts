@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import {
   auditLog,
+  requestIntakes,
   conflictChecks,
   db,
   payments,
@@ -19,6 +20,7 @@ import { conflictGate } from "@/lib/requests/conflict-gate";
 import { adminEmails, queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
 import { siteUrl } from "@/lib/site-url";
+import { formForService } from "@/lib/intake/forms";
 import { MIN_CENTS, providerFor, providerName } from "./providers";
 
 export { providerName, providerFor, MIN_CENTS };
@@ -33,7 +35,7 @@ const PAYABLE_STATUSES = ["nueva", "en_revision", "cotizada", "aceptada"] as con
 
 async function loadRequest(reference: string) {
   const [row] = await db
-    .select({ r: serviceRequests, serviceName: services.name, categorySlug: serviceCategories.slug })
+    .select({ r: serviceRequests, serviceName: services.name, serviceSlug: services.slug, categorySlug: serviceCategories.slug })
     .from(serviceRequests)
     .innerJoin(services, eq(services.id, serviceRequests.serviceId))
     .innerJoin(serviceCategories, eq(serviceCategories.id, services.categoryId))
@@ -52,11 +54,18 @@ export async function paymentInfoForRequest(reference: string) {
   if (!row) return null;
   const { r } = row;
   const list = await db.select().from(payments).where(eq(payments.requestId, r.id)).orderBy(desc(payments.createdAt));
-  const paid = list.find((p) => p.status === "pagado") ?? null;
+  const paidList = list.filter((p) => p.status === "pagado");
+  const paid = paidList[0] ?? null;
+  const paidTotal = paidList.reduce((a, p) => a + p.amountCents, 0);
   const pending = list.find((p) => p.status === "pendiente") ?? null;
 
   let due: { amountCents: number; description: string; breakdown: Line[]; existing: Payment | null } | null = null;
-  if (pending) {
+  if (pending?.part === "anticipo") {
+    // El cliente abrió el pago del 50 % y no lo terminó: se le vuelve a ofrecer el total para que elija de nuevo.
+    const lines = pending.breakdown.slice(0, -3);
+    const total = pending.breakdown.at(-3)?.amount ?? pending.amountCents * 2;
+    due = { amountCents: total, description: pending.description.replace(/: anticipo \(50 %\)$/, ""), breakdown: lines, existing: pending };
+  } else if (pending) {
     due = { amountCents: pending.amountCents, description: pending.description, breakdown: pending.breakdown, existing: pending };
   } else if (
     !paid &&
@@ -74,7 +83,25 @@ export async function paymentInfoForRequest(reference: string) {
     ];
     due = { amountCents: q.total, description: row.serviceName, breakdown, existing: null };
   }
-  return { request: r, serviceName: row.serviceName, isLitigation: isLitigationCategory(row.categorySlug), paid, due, history: list };
+  // Primero los datos, después el pago: el precio fijo no se cobra hasta que el cliente envía todos sus requisitos.
+  let intakePending = false;
+  if (due && !due.existing && formForService(row.serviceSlug)) {
+    const [intake] = await db.select({ status: requestIntakes.status }).from(requestIntakes).where(eq(requestIntakes.requestId, r.id)).limit(1);
+    intakePending = intake?.status !== "enviado";
+  }
+  // 50 % de anticipo y 50 % contra entrega: para el pago principal (no para un saldo ni para montos muy bajos).
+  const halfAllowed = !!due && due.existing?.part !== "saldo" && due.amountCents >= 2 * MIN_CENTS;
+  return {
+    request: r,
+    serviceName: row.serviceName,
+    isLitigation: isLitigationCategory(row.categorySlug),
+    paid,
+    paidTotal,
+    due,
+    intakePending,
+    halfAllowed,
+    history: list,
+  };
 }
 
 export async function paymentInfoForSubscription(subscriptionId: string) {
@@ -120,31 +147,45 @@ async function openCheckout(p: Payment, opts: { successPath: string; cancelPath:
   return url;
 }
 
-export async function startRequestPayment(reference: string) {
+/** Mitad del total (redondeada hacia arriba, para que el saldo nunca sea mayor que el anticipo). */
+export const half = (cents: number) => Math.ceil(cents / 2);
+
+export async function startRequestPayment(reference: string, plan: "total" | "mitad" = "total") {
   const info = await paymentInfoForRequest(reference);
   if (!info?.due) return { error: "Esta solicitud no tiene un pago pendiente." } as const;
+  if (info.intakePending) return { error: "Primero completa y envía tus datos; después pagas." } as const;
+  if (plan === "mitad" && !info.halfAllowed) plan = "total";
   let p = info.due.existing;
-  // Si la pasarela cambió desde que se creó el cobro, se crea uno nuevo con la pasarela vigente.
-  if (p && p.provider !== providerName()) {
+  const wantedPart = p?.part === "saldo" ? "saldo" : plan === "mitad" ? "anticipo" : "total";
+  // Si la pasarela cambió, o el cliente cambió entre pago completo y 50 %, se crea un cobro nuevo.
+  if (p && (p.provider !== providerName() || p.part !== wantedPart)) {
     await db.update(payments).set({ status: "cancelado", updatedAt: new Date() }).where(eq(payments.id, p.id));
     p = null;
   }
   if (!p) {
+    const total = info.due.amountCents;
+    const isHalf = wantedPart === "anticipo";
+    const amount = isHalf ? half(total) : total;
     [p] = await db
       .insert(payments)
       .values({
         kind: "servicio",
         requestId: info.request.id,
         clientId: info.request.clientId,
-        description: info.due.description,
-        amountCents: info.due.amountCents,
-        breakdown: info.due.breakdown,
+        description: isHalf ? `${info.due.description}: anticipo (50 %)` : info.due.description,
+        amountCents: amount,
+        breakdown: isHalf
+          ? [...info.due.breakdown, { label: "Total del servicio", amount: total }, { label: "Anticipo hoy (50 %)", amount }, { label: "Saldo contra entrega (50 %)", amount: total - amount }]
+          : info.due.breakdown,
         provider: providerName(),
         createdBy: info.due.existing?.createdBy ?? "cliente",
+        part: wantedPart,
         payerEmail: info.request.contactEmail,
       })
       .returning();
   }
+  if (wantedPart !== "saldo")
+    await db.update(serviceRequests).set({ paymentPlan: plan, updatedAt: new Date() }).where(eq(serviceRequests.id, info.request.id));
   const url = await openCheckout(p, { successPath: `/pagar/volver/${p.id}`, cancelPath: `/pagar/${reference}?cancelado=1` });
   return { url } as const;
 }
@@ -202,12 +243,12 @@ export async function findByCheckout(provider: string, checkoutId: string) {
  * - servicio: queda en el historial y la solicitud pasa a "aceptada" (en litigio, solo si la revisión de conflictos lo permite);
  * - plan: se activa la suscripción y empieza el primer periodo.
  */
-export async function markPaid(paymentId: string) {
+export async function markPaid(paymentId: string, opts: { installments?: number | null } = {}) {
   const now = new Date();
   const result = await db.transaction(async (tx) => {
     const [p] = await tx
       .update(payments)
-      .set({ status: "pagado", paidAt: now, updatedAt: now })
+      .set({ status: "pagado", paidAt: now, updatedAt: now, ...(opts.installments ? { installments: opts.installments } : {}) })
       .where(and(eq(payments.id, paymentId), eq(payments.status, "pendiente")))
       .returning();
     if (!p) return null;
@@ -225,7 +266,7 @@ export async function markPaid(paymentId: string) {
         requestId: r.id,
         type: "pago_recibido",
         actor: "cliente",
-        data: { paymentId: p.id, amount: p.amountCents, currency: p.currency },
+        data: { paymentId: p.id, amount: p.amountCents, currency: p.currency, parte: p.part, cuotas: p.installments ?? opts.installments ?? null },
       });
       if (["nueva", "en_revision", "cotizada"].includes(r.status)) {
         const [check] = await tx
@@ -256,6 +297,11 @@ export async function markPaid(paymentId: string) {
   });
   if (!result) return null;
   const { p, notify } = result;
+  if (p.requestId) {
+    // Datos enviados + pago: la primera fase queda completa y empieza la revisión del abogado.
+    const { syncDataPhase } = await import("@/lib/phases");
+    await syncDataPhase(p.requestId).catch((e) => console.error("fase de datos", e));
+  }
   if (notify) {
     try {
       await queueEmails([
@@ -280,7 +326,7 @@ export async function markPaid(paymentId: string) {
 }
 
 /** La firma pide al cliente el pago de una solicitud (después de cotizar). Reemplaza un cobro pendiente anterior. */
-export async function createFirmCharge(opts: { requestId: string; amountCents: number; description: string; actor: string }) {
+export async function createFirmCharge(opts: { requestId: string; amountCents: number; description: string; actor: string; part?: "total" | "saldo" }) {
   const now = new Date();
   const out = await db.transaction(async (tx) => {
     const [r] = await tx.select().from(serviceRequests).where(eq(serviceRequests.id, opts.requestId)).limit(1);
@@ -300,6 +346,7 @@ export async function createFirmCharge(opts: { requestId: string; amountCents: n
         breakdown: [{ label: opts.description, amount: opts.amountCents }],
         provider: providerName(),
         createdBy: opts.actor,
+        part: opts.part ?? "total",
         payerEmail: r.contactEmail,
       })
       .returning();

@@ -169,6 +169,8 @@ export const serviceRequests = pgTable("service_requests", {
   pricingSnapshot: jsonb("pricing_snapshot").$type<PricingConfig>().notNull(),
   /** Si el cliente vio un precio al solicitar (false = "precio por confirmar"). */
   priceShownToClient: boolean("price_shown_to_client").notNull().default(false),
+  /** Cómo eligió pagar el cliente: "total" (todo al pedir, con o sin cuotas) o "mitad" (50 % de anticipo y 50 % contra entrega). */
+  paymentPlan: varchar("payment_plan", { length: 10 }),
   acceptedTermsAt: timestamp("accepted_terms_at", { withTimezone: true }).notNull(),
   acceptedPrivacyAt: timestamp("accepted_privacy_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -478,7 +480,7 @@ export const storedFiles = pgTable("stored_files", {
  * Requisitos que entrega el cliente para su solicitud (formularios de src/lib/intake/forms).
  * Se guarda como borrador mientras lo llena; "enviado" cuando lo manda a la firma.
  */
-export const intakeStatusEnum = pgEnum("intake_status", ["borrador", "enviado"]);
+export const intakeStatusEnum = pgEnum("intake_status", ["borrador", "enviado", "por_corregir"]);
 export const requestIntakes = pgTable("request_intakes", {
   requestId: uuid("request_id")
     .primaryKey()
@@ -490,6 +492,11 @@ export const requestIntakes = pgTable("request_intakes", {
   wantsCall: boolean("wants_call").notNull().default(false),
   consentAt: timestamp("consent_at", { withTimezone: true }),
   submittedAt: timestamp("submitted_at", { withTimezone: true }),
+  /** Lo que el abogado pidió corregir o completar (el cliente lo ve en su portal). */
+  reviewNote: text("review_note"),
+  /** El abogado confirmó que los datos están completos. */
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
+  approvedBy: text("approved_by"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -518,6 +525,10 @@ export const payments = pgTable(
     providerCheckoutId: text("provider_checkout_id"),
     /** Quién creó el cobro: "cliente" (pago al pedir) o "firma:<id>" (cobro enviado por un abogado). */
     createdBy: text("created_by").notNull(),
+    /** "total", "anticipo" (50 % al pedir) o "saldo" (el otro 50 %, contra entrega). */
+    part: varchar("part", { length: 10 }).notNull().default("total"),
+    /** Cuotas con las que el cliente pagó con tarjeta de crédito (null = de contado). */
+    installments: integer("installments"),
     payerEmail: text("payer_email").notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -530,3 +541,38 @@ export const payments = pgTable(
   ],
 );
 export type Payment = typeof payments.$inferSelect;
+
+/**
+ * Fases de una solicitud, para que el cliente vea en qué va su trámite ("fase 3 de 7").
+ * Se copian de la plantilla del servicio (src/lib/phases) al crear la solicitud; el abogado las avanza.
+ */
+export const phaseStatusEnum = pgEnum("phase_status", ["pendiente", "en_curso", "hecha"]);
+export const requestPhases = pgTable(
+  "request_phases",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => serviceRequests.id, { onDelete: "cascade" }),
+    key: varchar("key", { length: 40 }).notNull(),
+    /** Tipo especial: "datos", "revision", "firma", "comprobante", "entrega" o null. */
+    kind: varchar("kind", { length: 20 }),
+    label: text("label").notNull(),
+    description: text("description").notNull().default(""),
+    /** Tiempo estimado en palabras ("2 a 3 días hábiles"). */
+    estimate: text("estimate"),
+    position: integer("position").notNull(),
+    status: phaseStatusEnum("status").notNull().default("pendiente"),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    /** Nota para el cliente (p. ej. un retraso y su motivo). */
+    clientNote: text("client_note"),
+    /** Firma: fecha y forma (en la oficina, a domicilio, envío a firma). */
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+    scheduleDetail: text("schedule_detail"),
+    /** Comprobante adjunto (p. ej. el de ingreso al Registro Mercantil), compartido con el cliente. */
+    documentId: uuid("document_id").references(() => documents.id, { onDelete: "set null" }),
+  },
+  (t) => [uniqueIndex("request_phases_uq").on(t.requestId, t.key), index("request_phases_request_idx").on(t.requestId)],
+);
+export type RequestPhase = typeof requestPhases.$inferSelect;
