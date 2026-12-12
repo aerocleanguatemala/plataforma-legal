@@ -18,6 +18,7 @@ export const litigio: IntakeForm = {
     "litigio-laboral-defensa-del-empleador",
     "cobro-extrajudicial",
     "cobro-judicial-juicio-ejecutivo",
+    "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir",
     "contencioso-administrativo",
     "defensa-ante-la-sat-ajustes-multas-y-cobros",
     "defensa-ante-instituciones-de-gobierno-sanciones-y-resoluciones",
@@ -40,6 +41,7 @@ export const litigio: IntakeForm = {
   prefill: {
     "litigio-civil-y-mercantil": { caso: { area: "civil" } },
     "disputas-societarias": { caso: { area: "civil" } },
+    "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir": { caso: { area: "civil" } },
     "litigio-laboral-defensa-del-empleador": { caso: { area: "laboral" } },
     "cobro-extrajudicial": { caso: { area: "cobros" } },
     "cobro-judicial-juicio-ejecutivo": { caso: { area: "cobros" } },
@@ -373,7 +375,7 @@ export const asesoria: IntakeForm = {
   id: "asesoria",
   title: "Prepara tu consulta",
   callFirst: true,
-  services: ["consulta-legal-por-hora", "carta-de-abogado-requerimiento-o-respuesta", "diagnostico-legal-de-la-empresa"],
+  services: ["consulta-legal-por-hora", "carta-de-abogado-requerimiento-o-respuesta", "diagnostico-legal-de-la-empresa", "acompanamiento-legal-en-negociaciones"],
   summary: ["El tema y tus preguntas", "Documentos relacionados", "Para una carta: a quién va y qué se reclama o responde"],
   prefill: {
     "carta-de-abogado-requerimiento-o-respuesta": { consulta: { tipo: "carta" } },

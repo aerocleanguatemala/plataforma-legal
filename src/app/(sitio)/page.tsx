@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TrustNote } from "@/components/trust-note";
 import { RubroGrid } from "@/components/rubro-grid";
 import { getCatalog, getNeeds } from "@/lib/catalog";
 import { NeedGrid } from "@/components/need-grid";
@@ -35,6 +36,7 @@ export default async function Home() {
             Cotiza en minutos, sabe exactamente qué pagas y a quién, y da seguimiento a tu trámite desde un solo lugar.
             Abogados reales revisan cada solicitud.
           </p>
+          <TrustNote className="mt-5" />
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#necesito" className="rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black">
               ¿Qué necesitas?

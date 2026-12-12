@@ -16,7 +16,7 @@ export function SiteHeader() {
         <nav className="flex items-center gap-0.5 text-sm sm:gap-1" aria-label="Principal">
           <Link href="/servicios" className={item}>Servicios</Link>
           <Link href="/planes" className={item}>Planes</Link>
-          <Link href="/necesito/tengo-un-conflicto" className={`${item} hidden md:block`}>Tengo una disputa</Link>
+          <Link href="/areas/resolucion-de-conflictos" className={`${item} hidden md:block`}>Resolver un conflicto</Link>
           <Suspense fallback={<span className="w-[72px]" />}>
             <AccountLink />
           </Suspense>

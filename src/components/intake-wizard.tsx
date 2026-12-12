@@ -232,7 +232,8 @@ export function IntakeWizard({
                 </span>{" "}
                 para que preparen mi trámite. Si incluí datos o documentos de
                 otras personas (socios, administradores, contador), confirmo que
-                me autorizaron a compartirlos.
+                me autorizaron a compartirlos. La firma guarda confidencialidad
+                sobre todo lo que compartes.
               </span>
             </label>
             <label className="flex items-start gap-3">

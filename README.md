@@ -93,6 +93,13 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - **Ficha del abogado:** "Datos completos" o "Pedir que complete datos" (el cliente ve la nota y reenvía), completar fase, avisar retraso, agendar firma (oficina, envío a firma o domicilio) y compartir comprobante (p. ej., constancia de ingreso del Registro).
 - **Portal del cliente:** "¿En qué va mi trámite?" con fase actual, tiempos estimados, abogado a cargo, firma, comprobantes y avisos. Cada avance manda un correo sin detalles del caso.
 
+## Entrega 16: catálogo reordenado y "Resolución de conflictos"
+- 9 áreas (`src/db/data/rubros.ts`): Corporativo y societario, Corporativo transaccional, Contratos mercantiles, Contratos civiles y familia, Laboral, Marcas, Resolución de conflictos, Bancario y Notarial. 108 servicios; 11 nuevos en borrador (aportación de bienes, due diligence, compraventa de acciones, joint venture, negociaciones, consignación, testamento, donación, reglamento interior, despidos, desocupación de inmueble).
+- Resolución de conflictos entra por "¿Qué conflicto tienes?" (`src/db/data/conflictos.ts`) y se divide en civil y mercantil, laboral, constitucional, penal (solo delitos económicos) y administrativo/tributario.
+- Constitución de sociedades explica los tipos de sociedad (S.A. primero). Textos en borrador por validar.
+- Aviso de confidencialidad y "respuesta en menos de 24 horas" en inicio, áreas y servicios. Menú: "Resolver un conflicto".
+- `npm run servicios-nuevos` reacomoda la base existente (corre solo en `vercel-build`).
+
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.
 
