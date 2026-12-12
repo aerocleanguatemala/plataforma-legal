@@ -47,6 +47,7 @@ async function AdminLinks() {
       <Link href="/admin/plantillas" className={link}>Plantillas</Link>
       <Link href="/admin/equipo" className={link}>Equipo</Link>
       <Link href="/admin/correos" className={link}>Correos</Link>
+      <Link href="/admin/mensajes" className={link}>Mensajes</Link>
     </>
   );
 }

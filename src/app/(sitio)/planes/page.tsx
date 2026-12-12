@@ -35,11 +35,12 @@ export default async function Page() {
               <p className="mt-4 text-2xl font-semibold tabular-nums">
                 {p.priceMonthly == null ? "Precio por confirmar" : <>{formatMoney(p.priceMonthly, p.currency)}<span className="text-sm font-normal text-ink-soft"> al mes + IVA</span></>}
               </p>
-              <p className="mt-5 text-sm font-medium">Incluye cada mes</p>
+              <p className="mt-5 text-sm font-medium">Incluye</p>
               <ul className="mt-2 space-y-2 text-sm">
                 {p.allowances.map((a) => (
                   <li key={a.id}>
-                    <span className="font-medium">{a.quantity == null ? "Sin límite" : a.quantity}</span> · {a.name}
+                    <span className="font-medium">{a.quantity == null ? "Sin límite" : a.quantity}</span> · {a.name}{" "}
+                    <span className="text-ink-soft">{a.period === "año" ? "al año" : "al mes"}</span>
                     <details className="text-xs text-ink-soft">
                       <summary className="cursor-pointer">Ver servicios</summary>
                       <p className="mt-1">{a.serviceNames.join(" · ")}</p>
@@ -63,10 +64,19 @@ export default async function Page() {
               </div>
             </li>
           ))}
+          <li className="flex flex-col rounded-3xl bg-ink p-6 text-white md:col-span-3 md:flex-row md:items-center md:justify-between md:gap-6">
+            <div>
+              <h2 className="text-xl font-semibold">¿Necesitas otra cosa? Pide tu plan hecho a la medida</h2>
+              <p className="mt-1 text-white/75">Cuéntanos cuántos contratos, asesorías o casos tiene tu empresa al mes y armamos un plan para ti.</p>
+            </div>
+            <Link href="/contacto?tema=plan" className="mt-4 shrink-0 rounded-xl bg-white px-5 py-3 text-center font-medium text-ink hover:bg-white/90 md:mt-0">
+              Solicitar plan a la medida
+            </Link>
+          </li>
         </ul>
       )}
       <p className="mt-8 text-sm text-ink-soft">
-        Los créditos se renuevan cada mes desde la fecha de activación y no se acumulan. Lo que no esté incluido se cotiza aparte, con precio claro antes de empezar.
+        Los créditos mensuales se renuevan cada mes desde la fecha de activación y no se acumulan; los anuales, cada 12 meses. Lo que no esté incluido se cotiza aparte, con precio claro antes de empezar.
       </p>
     </div>
   );

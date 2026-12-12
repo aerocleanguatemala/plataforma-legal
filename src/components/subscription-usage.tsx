@@ -30,7 +30,7 @@ export function SubscriptionUsage({ v, showServices = false }: { v: Subscription
           return (
             <li key={a.id}>
               <div className="flex justify-between gap-2">
-                <span>{a.name}</span>
+                <span>{a.name}{a.period === "año" && <span className="text-ink-soft"> (al año)</span>}</span>
                 <span className="tabular-nums text-ink-soft">
                   {a.quantity == null ? `${a.used} usados · sin límite` : `${a.used} de ${a.quantity} usados`}
                 </span>

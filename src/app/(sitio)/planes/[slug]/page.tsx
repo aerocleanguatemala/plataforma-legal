@@ -33,7 +33,7 @@ async function Subscribe({ params }: PageProps<"/planes/[slug]">) {
         Un abogado te contactará para acordar la forma de pago. El plan empieza a contar cuando lo activemos.
       </p>
       <ul className="mt-5 space-y-1 text-sm">
-        {plan.allowances.map((a) => <li key={a.id}>• {a.quantity ?? "Sin límite"} al mes: {a.name}</li>)}
+        {plan.allowances.map((a) => <li key={a.id}>• {a.quantity ?? "Sin límite"} {a.period === "año" ? "al año" : "al mes"}: {a.name}</li>)}
         {plan.features.map((f) => <li key={f}>✓ {f}</li>)}
       </ul>
       {plan.restrictions.length > 0 && (

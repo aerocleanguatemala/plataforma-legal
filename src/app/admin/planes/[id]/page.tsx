@@ -55,7 +55,7 @@ async function Editor({ params }: PageProps<"/admin/planes/[id]">) {
         isDraft={plan?.isDraft ?? true}
         active={plan?.active ?? false}
         sortOrder={plan?.sortOrder ?? 0}
-        allowances={plan?.allowances.map((a) => ({ id: a.id, name: a.name, quantity: a.quantity, serviceIds: a.serviceIds })) ?? []}
+        allowances={plan?.allowances.map((a) => ({ id: a.id, name: a.name, quantity: a.quantity, period: a.period, serviceIds: a.serviceIds })) ?? []}
         groups={groups}
       />
     </>

@@ -51,7 +51,7 @@ export const RUBROS: Record<string, Rubro> = {
   },
   "Bancario y financiero": {
     slug: "bancario",
-    description: "Préstamos, garantías y arreglos de deudas.",
+    description: "Préstamos, garantías, leasing, factoraje, fideicomisos, arreglos de deudas y cobros.",
     summary: "Documentamos el crédito o la deuda con sus garantías.",
   },
   "Notarial y general": {
@@ -71,3 +71,20 @@ export const LITIGATION_RUBRO_SLUGS = Object.values(RUBROS)
   .concat(LEGACY_LITIGATION);
 
 export const isLitigationCategory = (slug: string | null | undefined) => !!slug && LITIGATION_RUBRO_SLUGS.includes(slug);
+
+/**
+ * Servicios de otra área que también se muestran en un área (sin moverlos de su lugar).
+ * P. ej. en Bancario se ven los cobros y ejecuciones, que se llevan como litigio en Resolución de conflictos.
+ */
+export const RELATED_SERVICES: Record<string, { title: string; note: string; slugs: string[] }> = {
+  bancario: {
+    title: "Cobros y ejecuciones de deudas",
+    note: "Se llevan desde Resolución de conflictos, con revisión de conflicto de intereses.",
+    slugs: [
+      "carta-de-abogado-requerimiento-o-respuesta",
+      "cobro-extrajudicial",
+      "cobro-judicial-juicio-ejecutivo",
+      "ejecucion-de-garantia-en-la-via-de-apremio-hipoteca-o-prenda",
+    ],
+  },
+};

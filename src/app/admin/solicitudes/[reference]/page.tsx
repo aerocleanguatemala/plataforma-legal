@@ -360,7 +360,7 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
                   {covering.map((a, i) => (
                     <label key={a.id} className={`flex items-center gap-2 ${hasBalance(a) ? "" : "text-ink-soft"}`}>
                       <input type="radio" name="allowanceId" value={a.id} disabled={!hasBalance(a)} defaultChecked={i === covering.findIndex(hasBalance)} />
-                      {a.name} · {a.remaining == null ? "sin límite" : `quedan ${a.remaining} este mes`}
+                      {a.name} · {a.remaining == null ? "sin límite" : `quedan ${a.remaining} este ${a.period === "año" ? "año" : "mes"}`}
                     </label>
                   ))}
                 </ActionForm>

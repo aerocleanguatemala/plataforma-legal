@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
 import { creditUses, db, planAllowances, serviceRequests, services, subscriptionPlans, subscriptions } from "@/db";
 import type { PlanAllowance, Subscription, SubscriptionPlan } from "@/db/schema";
-import { currentPeriod, type AllowanceUse } from "./period";
+import { currentPeriod, periodOf, type AllowanceUse } from "./period";
 
 export const SUBSCRIPTION_STATUS_LABELS = {
   solicitada: "Solicitada",
@@ -62,13 +62,18 @@ async function view(sub: Subscription | undefined): Promise<SubscriptionView | n
   const plan = await getPlan({ id: sub.planId });
   if (!plan) return null;
   const period = sub.startedAt && sub.status !== "solicitada" ? currentPeriod(sub.startedAt) : null;
-  const used = period
-    ? await db
-        .select({ allowanceId: creditUses.allowanceId, n: sql<number>`count(*)::int` })
+  // Cada crédito cuenta en su propio periodo: mensual o anual.
+  const used = new Map<string, number>();
+  if (sub.startedAt && period) {
+    for (const a of plan.allowances) {
+      const p = periodOf(sub.startedAt, a.period);
+      const [{ n }] = await db
+        .select({ n: sql<number>`count(*)::int` })
         .from(creditUses)
-        .where(and(eq(creditUses.subscriptionId, sub.id), eq(creditUses.periodStart, period.start)))
-        .groupBy(creditUses.allowanceId)
-    : [];
+        .where(and(eq(creditUses.subscriptionId, sub.id), eq(creditUses.allowanceId, a.id), eq(creditUses.periodStart, p.start)));
+      used.set(a.id, n);
+    }
+  }
   return {
     sub,
     plan,
@@ -79,7 +84,8 @@ async function view(sub: Subscription | undefined): Promise<SubscriptionView | n
       quantity: a.quantity,
       serviceIds: a.serviceIds,
       serviceNames: a.serviceNames,
-      used: used.find((u) => u.allowanceId === a.id)?.n ?? 0,
+      used: used.get(a.id) ?? 0,
+      period: a.period,
     })),
   };
 }

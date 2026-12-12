@@ -17,6 +17,7 @@ export function SiteHeader() {
           <Link href="/servicios" className={item}>Servicios</Link>
           <Link href="/planes" className={item}>Planes</Link>
           <Link href="/areas/resolucion-de-conflictos" className={`${item} hidden md:block`}>Resolver un conflicto</Link>
+          <Link href="/contacto" className={`${item} hidden sm:block`}>Contacto</Link>
           <Suspense fallback={<span className="w-[72px]" />}>
             <AccountLink />
           </Suspense>
@@ -42,6 +43,7 @@ export function SiteFooter() {
           <Link href="/planes" className="hover:text-ink">Planes</Link>
           <Link href="/terminos" className="hover:text-ink">Términos</Link>
           <Link href="/privacidad" className="hover:text-ink">Privacidad</Link>
+          <Link href="/contacto" className="hover:text-ink">Contacto</Link>
           <Link href="/portal" className="hover:text-ink">Mi cuenta</Link>
         </nav>
       </div>

@@ -14,61 +14,75 @@ config({ path: ".env.local" });
 const sql = postgres(process.env.DATABASE_URL!);
 const db = drizzle(sql, { schema });
 
-const CONSULTA = ["consulta-legal-por-hora"];
-const SENCILLOS = ["acuerdo-de-confidencialidad", "contrato-individual-de-trabajo", "pagare", "letra-de-cambio", "reconocimiento-de-deuda"];
+const ASESORIA = ["consulta-legal-por-hora"];
+const CONTRATOS_SIMPLES = [
+  "acuerdo-de-confidencialidad", "contrato-individual-de-trabajo", "contrato-de-prestacion-de-servicios", "arrendamiento-comercial",
+  "compraventa-mercantil-o-suministro", "contrato-de-consignacion", "pagare", "letra-de-cambio", "reconocimiento-de-deuda",
+];
+const ANALISIS = ["revision-de-un-contrato-existente", "carta-de-abogado-requerimiento-o-respuesta"];
+const LEGALIZACIONES = ["legalizacion-de-firmas-y-actas-notariales-simples", "legalizacion-de-documentos-copias"];
 const CORPORATIVOS = ["acta-de-asamblea-de-accionistas", "resoluciones-del-organo-de-administracion", "nombramiento-o-remocion-de-representante-legal", "certificaciones-y-constancias-registrales"];
-const REVISION = ["revision-de-un-contrato-existente"];
-const COMERCIALES = ["contrato-de-prestacion-de-servicios", "compraventa-mercantil-o-suministro", "contrato-de-distribucion", "arrendamiento-comercial"];
-const CARTA = ["carta-de-abogado-requerimiento-o-respuesta"];
-const EVALUACION = ["evaluacion-inicial-de-caso"];
-const DEMANDA = ["litigio-civil-y-mercantil", "cobro-judicial-juicio-ejecutivo"];
+const ANALISIS_CASO = ["evaluacion-inicial-de-caso"];
+const LITIGIO = [
+  "litigio-civil-y-mercantil", "cobro-judicial-juicio-ejecutivo", "ejecucion-de-garantia-en-la-via-de-apremio-hipoteca-o-prenda",
+  "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir", "litigio-laboral-defensa-del-empleador",
+];
 
-// Precios que dio la firma (12 dic): Q1,500, Q4,500 y Q7,000 al mes (el premium entre Q6,500 y Q7,000, por confirmar).
-// Reuniones virtuales; en Pyme y Empresa pueden ser presenciales según disponibilidad. En litigio, solo lo inicial.
-const NO_INCLUIDO = "Los gastos de registro, aranceles, timbres e impuestos se pagan aparte.";
-const PLANES = [
+// Planes según lo que pidió la firma (12 dic). Donde dio rangos, el valor es una propuesta por validar:
+// Arranque Q1,500 (dijo 1,500 o 2,000), Pyme Q5,000, Empresa Q9,000 (dijo 8,000 a 10,000).
+const COMUNES = [
+  "Contratos simples: hasta 10 páginas, dos partes y términos estándar. Los contratos largos, con varias partes o complejos tienen costo adicional.",
+  "Cada asesoría equivale a 1 hora.",
+  "Legalizaciones de documentos de hasta 10 páginas; si es más largo, tiene costo adicional.",
+  "No trabajamos por recuperación ni por porcentaje de éxito: todo se cubre con el plan o con honorarios fijos.",
+  "Gastos de registro, aranceles, timbres, impuestos y gastos judiciales se pagan aparte.",
+  "Lo que no uses en el mes no se acumula.",
+];
+const LITIGIOS_GRANDES = "Los litigios de gran envergadura, montos muy altos o gran complejidad se cotizan aparte.";
+type A = readonly [string, number, string[], "mes" | "año"];
+const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: number; description: string; features: string[]; restrictions: string[]; allowances: A[] }[] = [
   {
     slug: "arranque", name: "Arranque", sortOrder: 1, priceMonthly: 150_000,
-    description: "Para emprendedores que empiezan a formalizar su negocio.",
-    features: ["Reuniones por videollamada", "Seguimiento de tus asuntos en el portal", "Respuesta en menos de 24 horas"],
-    restrictions: [
-      "Las reuniones son solo en línea (videollamada).",
-      "No incluye conflictos ni juicios: se cotizan aparte.",
-      NO_INCLUIDO,
+    description: "Para emprendedores y negocios pequeños que necesitan a su abogado a mano.",
+    features: ["Asesorías por videollamada", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
+    restrictions: ["Las asesorías son en línea (videollamada).", "No incluye litigios: el análisis de tu caso está incluido una vez al año y el juicio se cotiza aparte.", ...COMUNES],
+    allowances: [
+      ["Asesorías en línea (1 hora)", 3, ASESORIA, "mes"],
+      ["Contratos simples", 2, CONTRATOS_SIMPLES, "mes"],
+      ["Análisis o revisión de documentos", 2, ANALISIS, "mes"],
+      ["Legalizaciones de firmas o documentos", 5, LEGALIZACIONES, "mes"],
+      ["Análisis de un conflicto", 1, ANALISIS_CASO, "año"],
     ],
-    allowances: [["Reuniones de asesoría en línea (1 hora)", 2, CONSULTA], ["Contratos y documentos sencillos", 1, SENCILLOS]] as const,
   },
   {
-    slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 450_000,
-    description: "Para pequeñas empresas con operación mensual constante.",
-    features: ["Reuniones por videollamada; pueden ser presenciales según disponibilidad", "Abogado asignado a tu empresa", "Seguimiento de tus asuntos en el portal", "Respuesta en menos de 24 horas"],
-    restrictions: [
-      "Las reuniones presenciales dependen de la disponibilidad de calendario.",
-      "En conflictos, el plan cubre la evaluación inicial del caso. La demanda y el resto del juicio se cotizan aparte.",
-      NO_INCLUIDO,
-    ],
+    slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 500_000,
+    description: "Para pequeñas y medianas empresas con contratos y trámites todos los meses.",
+    features: ["Asesorías virtuales; pueden ser presenciales según disponibilidad", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
+    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye 1 litigio al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, ...COMUNES],
     allowances: [
-      ["Reuniones de asesoría (1 hora)", 2, CONSULTA], ["Contratos y documentos sencillos", 2, SENCILLOS],
-      ["Documentos corporativos", 1, CORPORATIVOS], ["Revisión de contratos", 1, REVISION],
-      ["Evaluación inicial de un conflicto", 1, EVALUACION],
-    ] as const,
+      ["Asesorías (1 hora)", 6, ASESORIA, "mes"],
+      ["Contratos simples", 4, CONTRATOS_SIMPLES, "mes"],
+      ["Análisis o revisión de documentos", 3, ANALISIS, "mes"],
+      ["Legalizaciones de firmas o documentos", 8, LEGALIZACIONES, "mes"],
+      ["Documentos corporativos (actas, nombramientos)", 1, CORPORATIVOS, "mes"],
+      ["Análisis de un conflicto", 1, ANALISIS_CASO, "mes"],
+      ["Litigio", 1, LITIGIO, "año"],
+    ],
   },
   {
-    slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 700_000,
-    description: "Para empresas medianas con varias áreas que necesitan apoyo legal.",
-    features: ["4 reuniones al mes, virtuales o presenciales según disponibilidad", "Abogado asignado a tu empresa", "Seguimiento de tus asuntos en el portal", "Respuesta en menos de 24 horas"],
-    restrictions: [
-      "Las reuniones presenciales dependen de la disponibilidad de calendario.",
-      "En conflictos, el plan cubre la evaluación inicial y la demanda inicial. Audiencias, pruebas, recursos y el resto del juicio se cotizan aparte.",
-      NO_INCLUIDO,
-    ],
+    slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 900_000,
+    description: "Para empresas con operación constante que quieren un departamento legal externo.",
+    features: ["6 asesorías al mes, presenciales o virtuales", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
+    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye hasta 3 litigios al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, ...COMUNES],
     allowances: [
-      ["Reuniones de asesoría (1 hora)", 4, CONSULTA], ["Contratos y documentos sencillos", 4, SENCILLOS],
-      ["Contratos comerciales", 1, COMERCIALES], ["Documentos corporativos", 2, CORPORATIVOS],
-      ["Revisión de contratos", 2, REVISION], ["Cartas de abogado", 1, CARTA],
-      ["Evaluación inicial de un conflicto", 1, EVALUACION],
-      ["Demanda inicial (solo el primer escrito)", 1, DEMANDA],
-    ] as const,
+      ["Asesorías (1 hora)", 6, ASESORIA, "mes"],
+      ["Contratos simples", 8, CONTRATOS_SIMPLES, "mes"],
+      ["Análisis o revisión de documentos", 4, ANALISIS, "mes"],
+      ["Legalizaciones de firmas o documentos", 10, LEGALIZACIONES, "mes"],
+      ["Documentos corporativos (actas, nombramientos)", 2, CORPORATIVOS, "mes"],
+      ["Asesoría o análisis de un conflicto", 2, ANALISIS_CASO, "mes"],
+      ["Litigios", 3, LITIGIO, "año"],
+    ],
   },
 ];
 const UPDATE = process.argv.includes("--actualizar");
@@ -81,8 +95,8 @@ if (missing.length) console.warn("Servicios no encontrados (se omiten):", missin
 
 for (const p of PLANES) {
   const { allowances, ...plan } = p;
-  const rows = allowances.map(([name, quantity, list], i) => ({
-    name, quantity, sortOrder: i,
+  const rows = allowances.map(([name, quantity, list, period], i) => ({
+    name, quantity, period, sortOrder: i,
     serviceIds: list.map((s) => idOf.get(s)).filter((x): x is string => !!x),
   }));
   const [created] = await db
@@ -104,7 +118,12 @@ for (const p of PLANES) {
   const current = await db.select().from(schema.planAllowances).where(eq(schema.planAllowances.planId, existing.id));
   const byName = new Map(current.map((a) => [a.name, a]));
   // Nombres anteriores que cambiaron (para no perder el historial de uso).
-  const RENAMED: Record<string, string> = { "Consultas legales (1 hora)": p.slug === "arranque" ? "Reuniones de asesoría en línea (1 hora)" : "Reuniones de asesoría (1 hora)" };
+  const RENAMED: Record<string, string> = {
+    "Consultas legales (1 hora)": p.slug === "arranque" ? "Asesorías en línea (1 hora)" : "Asesorías (1 hora)",
+    "Reuniones de asesoría en línea (1 hora)": "Asesorías en línea (1 hora)",
+    "Reuniones de asesoría (1 hora)": "Asesorías (1 hora)",
+    "Contratos y documentos sencillos": "Contratos simples",
+  };
   for (const [oldName, newName] of Object.entries(RENAMED)) {
     const a = byName.get(oldName);
     if (a && !byName.has(newName)) { byName.delete(oldName); byName.set(newName, a); }

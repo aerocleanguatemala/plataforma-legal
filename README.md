@@ -141,3 +141,10 @@ npx vitest run                    # pruebas del motor de cotización
 - **Entregar al cliente** (ficha › Documentos › "Subir un documento para el cliente"): PDF, JPG o PNG con nombre visible, mensaje, marca de agua opcional "Copia para <cliente> · ARCO" (`src/lib/watermark.ts`, pdf-lib) y aviso por correo. El Word nunca se comparte: el generado queda interno y se rechaza subirlo o compartirlo.
 - **Mis documentos** (`/portal/historial`): por trámite, lo que se le entregó, lo que pagó (anticipo, saldo, cuotas) y lo que envió; más los pagos del plan. Sirve de respaldo si pierde un documento.
 - Migración `0015_documentos_para_cliente` (documents.title y client_message).
+
+## Entrega 19: planes concretos, contacto y más bancario
+
+- **Planes** (`npm run planes-ejemplo -- --actualizar`): Arranque Q1,500, Pyme Q5,000, Empresa Q9,000 (valores dentro de los rangos que dio la firma, por validar). Cupos de asesorías, contratos simples, análisis, legalizaciones, documentos corporativos, análisis de conflicto y litigios. Los créditos pueden ser **mensuales o anuales** (`plan_allowances.period`, p. ej. "3 litigios al año"). Restricciones explícitas: contratos simples (≤10 páginas, 2 partes), asesoría = 1 hora, legalizaciones ≤10 páginas, litigios grandes aparte, sin cuota litis, gastos aparte.
+- **Plan a la medida** y **/contacto**: formulario (se guarda en `contact_messages` y avisa a los admin), enlaces a WhatsApp y correo con `NEXT_PUBLIC_CONTACT_WHATSAPP` y `NEXT_PUBLIC_CONTACT_EMAIL` (PENDIENTE que la firma los dé). Bandeja en /admin/mensajes.
+- **Bancario**: cancelación de hipoteca o prenda, leasing, factoraje, fideicomiso de garantía, cesión de créditos (borrador). Ejecución de garantía en la vía de apremio va en Resolución de conflictos y se muestra también en Bancario ("Cobros y ejecuciones", `RELATED_SERVICES`).
+- Migración `0016_creditos_anuales_y_contacto`.

@@ -7,7 +7,7 @@ import { auditLog, creditUses, db, planAllowances, requestEvents, serviceRequest
 import type { FormState } from "@/components/action-form";
 import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
-import { currentPeriod } from "@/lib/subscriptions/period";
+import { periodOf } from "@/lib/subscriptions/period";
 import { queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
 import { subscriptionPlans } from "@/db";
@@ -81,13 +81,13 @@ export async function applyCredit(_prev: FormState, fd: FormData): Promise<FormS
     if (!a.serviceIds.includes(r.serviceId)) return "Ese crédito no cubre este servicio.";
     const [already] = await tx.select({ id: creditUses.id }).from(creditUses).where(eq(creditUses.requestId, requestId)).limit(1);
     if (already) return "Esta solicitud ya está cubierta por el plan.";
-    const period = currentPeriod(sub.startedAt);
+    const period = periodOf(sub.startedAt, a.period);
     if (a.quantity != null) {
       const [{ n }] = await tx
         .select({ n: sql<number>`count(*)::int` })
         .from(creditUses)
         .where(and(eq(creditUses.allowanceId, a.id), eq(creditUses.subscriptionId, sub.id), eq(creditUses.periodStart, period.start)));
-      if (n >= a.quantity) return `Ya se usaron los ${a.quantity} créditos de "${a.name}" de este mes.`;
+      if (n >= a.quantity) return `Ya se usaron los ${a.quantity} créditos de "${a.name}" de este ${a.period === "año" ? "año" : "mes"}.`;
     }
     await tx.insert(creditUses).values({ subscriptionId: sub.id, allowanceId: a.id, requestId, periodStart: period.start, actor: actorOf(staff) });
     await tx.insert(requestEvents).values({ requestId, type: "credito_usado", actor: actorOf(staff), data: { credito: a.name } });

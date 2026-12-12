@@ -81,6 +81,7 @@ Resolución de conflictos	Para empezar	Evaluación inicial de caso	MVP	Fijo	500	
 Resolución de conflictos	Civil y mercantil	Litigio civil y mercantil	Evaluar	Personalizado			Gastos judiciales, peritajes	Meses o años	No	No
 Resolución de conflictos	Civil y mercantil	Cobro extrajudicial	MVP	Variable	1000	3000	Ninguno	2 a 6 semanas	No	No
 Resolución de conflictos	Civil y mercantil	Cobro judicial (juicio ejecutivo)	Evaluar	Personalizado			Gastos judiciales, embargos	Meses	No	No
+Resolución de conflictos	Civil y mercantil	Ejecución de garantía en la vía de apremio (hipoteca o prenda)	Nuevo	Personalizado			Gastos judiciales, embargos, subasta	Meses	No	No
 Resolución de conflictos	Civil y mercantil	Desocupación de inmueble (inquilino que no se quiere salir)	MVP	Personalizado	5000	15000	Costas judiciales	Depende del juzgado	No	No
 Resolución de conflictos	Civil y mercantil	Disputas societarias	Evaluar	Personalizado			Variables	Meses	No	No
 Resolución de conflictos	Civil y mercantil	Arbitraje	Evaluar	Personalizado			Honorarios del tribunal y del centro	Meses	No	No
@@ -101,6 +102,11 @@ Bancario y financiero	Créditos y garantías	Contrato de prenda	Nuevo	Personaliz
 Bancario y financiero	Créditos y garantías	Inscripción de garantía mobiliaria	Fase 2	Variable	1500	4000	Tasas del Registro de Garantías Mobiliarias	1 a 2 semanas	Depende	Sí
 Bancario y financiero	Deudas	Reconocimiento de deuda	MVP	Fijo	1000	2500	Timbres	2 a 4 días hábiles	Por validar	No
 Bancario y financiero	Deudas	Convenio de reestructuración de deuda	Fase 2	Variable	3000	10000	Timbres	1 a 2 semanas	Depende	Depende
+Bancario y financiero	Créditos y garantías	Cancelación o liberación de hipoteca o prenda	Nuevo	Personalizado			Tasas del registro que corresponda	1 a 3 semanas	Sí	Sí
+Bancario y financiero	Financiamiento empresarial	Contrato de leasing (arrendamiento financiero)	Nuevo	Personalizado				A definir con el abogado	No	No
+Bancario y financiero	Financiamiento empresarial	Contrato de factoraje	Nuevo	Personalizado				A definir con el abogado	No	No
+Bancario y financiero	Financiamiento empresarial	Fideicomiso de garantía	Nuevo	Personalizado			Inscripción en el registro, si aplica	A definir con el abogado	Sí	Depende
+Bancario y financiero	Financiamiento empresarial	Cesión de créditos	Nuevo	Personalizado				A definir con el abogado	Depende	No
 Notarial y general	Trámites notariales más comunes	Legalización de documentos (copias)	Nuevo	Fijo	100	300	Timbres	1 a 2 días hábiles	Sí	No
 Notarial y general	Trámites notariales más comunes	Legalización de firmas y actas notariales simples	MVP	Fijo	150	500	Timbres	1 a 2 días hábiles	Sí	No
 Notarial y general	Trámites notariales más comunes	Declaración jurada	Nuevo	Fijo	300	800	Timbres	1 a 3 días hábiles	Sí	No

@@ -84,7 +84,7 @@ export default async function Home() {
                   </p>
                   <ul className="mt-4 space-y-1.5 text-sm text-white/85">
                     {p.allowances.slice(0, 3).map((a) => (
-                      <li key={a.id}>{a.quantity == null ? "Sin límite" : a.quantity} · {a.name}</li>
+                      <li key={a.id}>{a.quantity == null ? "Sin límite" : a.quantity} · {a.name}{a.period === "año" ? " al año" : " al mes"}</li>
                     ))}
                   </ul>
                   {p.restrictions.length > 0 && <p className="mt-3 text-xs text-white/60">Aplican restricciones.</p>}
@@ -96,6 +96,10 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
+            <p className="mt-6 text-sm text-white/75">
+              ¿Tu empresa necesita algo distinto?{" "}
+              <Link href="/contacto?tema=plan" className="font-medium text-white underline">Pide tu plan hecho a la medida</Link>
+            </p>
           </div>
         </section>
       )}

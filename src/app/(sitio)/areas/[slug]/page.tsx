@@ -7,6 +7,7 @@ import { ServiceCard } from "@/components/service-card";
 import { RubroIcon } from "@/components/rubro-icon";
 import { AreaHeader, GroupGrid, OtherAreas } from "@/components/area-parts";
 import { CONFLICT_BRANCHES, CONFLICT_CHOICES } from "@/db/data/conflictos";
+import { RELATED_SERVICES } from "@/db/data/rubros";
 
 export async function generateStaticParams() {
   return (await getCatalog()).map((c) => ({ slug: c.slug }));
@@ -82,6 +83,21 @@ async function AreaDetail({ params }: { params: PageProps<"/areas/[slug]">["para
             <ServiceCard key={s.slug} {...s} />
           ))}
         </div>
+      )}
+
+      {RELATED_SERVICES[c.slug] && (
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold tracking-tight">{RELATED_SERVICES[c.slug].title}</h2>
+          <p className="mt-1 text-sm text-ink-soft">{RELATED_SERVICES[c.slug].note}</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {RELATED_SERVICES[c.slug].slugs
+              .map((sl) => catalog.flatMap((x) => x.areas.flatMap((a) => a.services)).find((s) => s.slug === sl))
+              .filter((s) => !!s)
+              .map((s) => (
+                <ServiceCard key={s.slug} {...s} />
+              ))}
+          </div>
+        </section>
       )}
 
       <OtherAreas catalog={catalog} current={c.slug} />

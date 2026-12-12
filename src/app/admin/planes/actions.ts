@@ -14,6 +14,7 @@ const allowanceSchema = z.object({
   id: z.uuid().optional(),
   name: z.string().trim().min(2, "Cada crédito necesita un nombre.").max(120),
   quantity: z.number().int().min(1).max(999).nullable(),
+  period: z.enum(["mes", "año"]).optional().default("mes"),
   serviceIds: z.array(z.uuid()).min(1, "Cada crédito debe cubrir al menos un servicio.").max(200),
 });
 
@@ -89,7 +90,7 @@ export async function savePlan(_prev: PlanState, fd: FormData): Promise<PlanStat
     }
     if (removed.length) await tx.delete(planAllowances).where(inArray(planAllowances.id, removed.map((r) => r.id)));
     for (const [i, a] of allowances.entries()) {
-      const values = { name: a.name, quantity: a.quantity, serviceIds: a.serviceIds, sortOrder: i };
+      const values = { name: a.name, quantity: a.quantity, period: a.period, serviceIds: a.serviceIds, sortOrder: i };
       if (a.id) await tx.update(planAllowances).set(values).where(and(eq(planAllowances.id, a.id), eq(planAllowances.planId, planId)));
       else await tx.insert(planAllowances).values({ ...values, planId });
     }

@@ -146,6 +146,7 @@ export const NOTARIAL_CON_REGISTRO = new Set([
   "compraventa-de-inmueble",
   "contrato-de-prestamo-o-mutuo-con-garantia",
   "contrato-de-prenda",
+  "cancelacion-o-liberacion-de-hipoteca-o-prenda",
 ]);
 export const NOTARIAL_SIN_REGISTRO = new Set([
   "promesa-de-compraventa-de-inmueble",
@@ -154,6 +155,7 @@ export const NOTARIAL_SIN_REGISTRO = new Set([
   "reconocimiento-de-deuda",
   "declaracion-jurada",
   "legalizacion-de-firmas-y-actas-notariales-simples",
+  "fideicomiso-de-garantia",
 ]);
 const CONSTITUCION = new Set([
   "constitucion-de-sociedad-anonima",

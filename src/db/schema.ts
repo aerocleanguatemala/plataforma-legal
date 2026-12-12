@@ -341,6 +341,8 @@ export const planAllowances = pgTable("plan_allowances", {
   name: text("name").notNull(),
   quantity: integer("quantity"),
   serviceIds: jsonb("service_ids").$type<string[]>().notNull().default([]),
+  /** "mes" = se renueva cada mes; "año" = cupo anual (p. ej. "1 litigio al año"). */
+  period: varchar("period", { length: 4 }).$type<"mes" | "año">().notNull().default("mes"),
   sortOrder: integer("sort_order").notNull().default(0),
 });
 
@@ -595,3 +597,18 @@ export const requestPhases = pgTable(
   (t) => [uniqueIndex("request_phases_uq").on(t.requestId, t.key), index("request_phases_request_idx").on(t.requestId)],
 );
 export type RequestPhase = typeof requestPhases.$inferSelect;
+
+/** Mensajes de la página de Contacto (incluye "Quiero un plan a la medida"). */
+export const contactMessages = pgTable("contact_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  company: text("company"),
+  /** "plan_medida", "consulta", "otro". */
+  topic: varchar("topic", { length: 20 }).notNull(),
+  message: text("message").notNull(),
+  handled: boolean("handled").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export type ContactMessage = typeof contactMessages.$inferSelect;

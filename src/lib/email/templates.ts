@@ -140,4 +140,12 @@ export const templates = {
       ["El cliente eligió cuándo y dónde le queda bien firmar. Confirma la fecha en el panel para que le llegue el aviso."],
       { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}#fases` },
     ),
+
+  contactoFirma: (p: { topic: string }) =>
+    compose(
+      p.topic === "plan_medida" ? "Nuevo pedido de plan a la medida" : "Nuevo mensaje de contacto",
+      "Hola:",
+      [p.topic === "plan_medida" ? "Una empresa pidió un plan hecho a la medida." : "Alguien escribió desde la página de contacto.", "Los datos están en el panel (no se copian al correo)."],
+      { label: "Ver mensajes", path: "/admin/mensajes" },
+    ),
 };
