@@ -30,7 +30,7 @@ export default function Page(props: PageProps<"/admin/clientes/[id]">) {
 
 async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
   const { id } = await params;
-  const staff = await requireStaff(`/admin/clientes/${id}`);
+  const staff = await requireStaff(`/admin/clientes/${id}`, { adminOnly: true });
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [c] = await db.select().from(clients).where(eq(clients.id, id)).limit(1);
   if (!c) notFound();

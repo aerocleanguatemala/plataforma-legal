@@ -10,6 +10,8 @@ import { conflictGate } from "@/lib/requests/conflict-gate";
 import { knownPartiesExcept, termsFor } from "@/lib/requests/admin-data";
 import { isLitigationCategory } from "@/db/data/rubros";
 import { STATUSES } from "@/lib/requests/status";
+import { requireRequestAccess } from "@/lib/access";
+import { WORD_BLOCKED, WORD_MIME, deliverToClient } from "@/lib/firm-documents";
 import { actorOf, isStaffRole, requireStaffAction } from "@/lib/staff";
 import { queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
@@ -51,6 +53,7 @@ export async function changeStatus(_prev: FormState, fd: FormData): Promise<Form
   const parsed = statusSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: "Datos inválidos." };
   const { id, status, message } = parsed.data;
+  await requireRequestAccess(staff, id);
 
   const row = await loadRequest(id);
   if (!row) return { error: "La solicitud no existe." };
@@ -103,7 +106,8 @@ export async function changeStatus(_prev: FormState, fd: FormData): Promise<Form
 const assignSchema = z.object({ id: z.uuid(), assignee: z.string().max(64) });
 
 export async function assignRequest(_prev: FormState, fd: FormData): Promise<FormState> {
-  const staff = await requireStaffAction();
+  // Solo los administradores asignan o reasignan casos.
+  const staff = await requireStaffAction({ adminOnly: true });
   const parsed = assignSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: "Datos inválidos." };
   const { id, assignee } = parsed.data;
@@ -150,6 +154,7 @@ export async function addNote(_prev: FormState, fd: FormData): Promise<FormState
   const parsed = noteSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { id, visibility, body } = parsed.data;
+  await requireRequestAccess(staff, id);
   const row = await loadRequest(id);
   if (!row) return { error: "La solicitud no existe." };
   await db.insert(requestNotes).values({ requestId: id, authorId: staff.id, authorName: staff.name, visibility, body });
@@ -171,6 +176,7 @@ export async function saveConflictCheck(_prev: FormState, fd: FormData): Promise
   const parsed = checkSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: "Elige la conclusión de la revisión." };
   const { id, extra, result, notes } = parsed.data;
+  await requireRequestAccess(staff, id);
   const row = await loadRequest(id);
   if (!row) return { error: "La solicitud no existe." };
 
@@ -210,7 +216,9 @@ export async function setDocumentVisibility(_prev: FormState, fd: FormData): Pro
   const visible = parsed.data.visible === "1";
   const [doc] = await db.select().from(documents).where(eq(documents.id, parsed.data.docId)).limit(1);
   if (!doc) return { error: "El documento no existe." };
+  await requireRequestAccess(staff, doc.requestId);
   if (!doc.uploadedBy.startsWith("firma:")) return { error: "Los documentos que subió el cliente siempre están en su portal." };
+  if (visible && doc.mimeType === WORD_MIME) return { error: WORD_BLOCKED };
   if (doc.visibleToClient === visible) return { error: visible ? "Ya está compartido." : "Ya está oculto." };
 
   await db.transaction(async (tx) => {
@@ -229,4 +237,32 @@ export async function setDocumentVisibility(_prev: FormState, fd: FormData): Pro
   }
   refresh();
   return done(visible ? "Compartido: el cliente ya lo ve en su portal." : "Oculto para el cliente.");
+}
+
+/** Subir un documento para el cliente (PDF o imagen), con nombre, mensaje, marca de agua opcional y aviso por correo. */
+export async function uploadForClient(_prev: FormState, fd: FormData): Promise<FormState> {
+  const staff = await requireStaffAction();
+  const parsed = z
+    .object({
+      requestId: z.uuid(),
+      title: z.string().trim().min(3, "Escribe cómo se llama el documento (lo ve el cliente).").max(160),
+      message: z.string().trim().max(1000).optional().default(""),
+    })
+    .safeParse({ requestId: fd.get("requestId"), title: fd.get("title"), message: fd.get("message") ?? "" });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  await requireRequestAccess(staff, parsed.data.requestId);
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Elige el archivo." };
+  const res = await deliverToClient({
+    requestId: parsed.data.requestId,
+    actor: actorOf(staff),
+    file,
+    title: parsed.data.title,
+    message: parsed.data.message,
+    watermark: fd.get("watermark") === "on",
+    notify: fd.get("notify") === "on",
+  });
+  if ("error" in res) return { error: res.error };
+  refresh();
+  return { ok: "Listo: el cliente ya lo ve en su portal.", nonce: Date.now() };
 }

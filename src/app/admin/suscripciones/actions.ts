@@ -5,6 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { auditLog, creditUses, db, planAllowances, requestEvents, serviceRequests, subscriptions } from "@/db";
 import type { FormState } from "@/components/action-form";
+import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
 import { currentPeriod } from "@/lib/subscriptions/period";
 import { queueEmails } from "@/lib/email/send";
@@ -62,6 +63,7 @@ export async function applyCredit(_prev: FormState, fd: FormData): Promise<FormS
   const staff = await requireStaffAction();
   const parsed = z.object({ requestId: z.uuid(), allowanceId: z.uuid() }).safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: "Elige el crédito." };
+  await requireRequestAccess(staff, parsed.data.requestId);
   const { requestId, allowanceId } = parsed.data;
 
   const result = await db.transaction(async (tx) => {
@@ -101,6 +103,7 @@ export async function releaseCredit(_prev: FormState, fd: FormData): Promise<For
   const staff = await requireStaffAction();
   const parsed = z.object({ requestId: z.uuid() }).safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: "Datos inválidos." };
+  await requireRequestAccess(staff, parsed.data.requestId);
   const { requestId } = parsed.data;
   const deleted = await db.transaction(async (tx) => {
     const rows = await tx.delete(creditUses).where(eq(creditUses.requestId, requestId)).returning({ allowanceId: creditUses.allowanceId });

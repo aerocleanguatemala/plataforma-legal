@@ -30,7 +30,7 @@ export default function Page(props: PageProps<"/portal/solicitudes/[reference]">
   );
 }
 
-const CLIENT_EVENTS = ["listo_para_firma", "firma_propuesta", "fase", "retraso", "firma_agendada", "comprobante", "faltan_datos", "datos_aprobados", "pago_recibido", "cobro_enviado", "creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa", "requisitos", "llamada_pedida"];
+const CLIENT_EVENTS = ["documento_entregado", "listo_para_firma", "firma_propuesta", "fase", "retraso", "firma_agendada", "comprobante", "faltan_datos", "datos_aprobados", "pago_recibido", "cobro_enviado", "creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa", "requisitos", "llamada_pedida"];
 
 const fmtDate = (d: Date) =>
   d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
@@ -86,7 +86,7 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
     form ? db.select().from(requestIntakes).where(eq(requestIntakes.requestId, r.id)).limit(1).then((x) => x[0] ?? null) : null,
   ]);
   const prog = form ? progress(form, intake?.answers ?? {}) : null;
-  const docNames = Object.fromEntries(docs.map((d) => [d.id, d.fileName]));
+  const docNames = Object.fromEntries(docs.map((d) => [d.id, d.title ?? d.fileName]));
   const timeline = [
     ...events.map((e) => ({ id: e.id, at: e.createdAt, title: describe(e.type, e.data), body: null as string | null })),
     ...messages.map((m) => ({ id: m.id, at: m.createdAt, title: `Mensaje de ${m.authorName}`, body: m.body })),
@@ -195,7 +195,10 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
               <ul className="mt-3 divide-y divide-line rounded-2xl border border-line">
                 {docs.map((d) => (
                   <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
-                    <a href={`/portal/documentos/${d.id}`} className="font-medium text-brand hover:underline">{d.fileName}</a>
+                    <span className="min-w-0">
+                      <a href={`/portal/documentos/${d.id}`} className="font-medium text-brand hover:underline">📄 {d.title ?? d.fileName}</a>
+                      {d.clientMessage && <span className="block text-ink-soft">{d.clientMessage}</span>}
+                    </span>
                     <span className="text-xs text-ink-soft">
                       {d.sizeBytes < 1024 * 1024 ? `${Math.max(1, Math.round(d.sizeBytes / 1024))} KB` : `${(d.sizeBytes / 1024 / 1024).toFixed(1)} MB`} · {d.uploadedBy.startsWith("cliente:") ? "Tú" : "La firma"} · {fmtDate(d.createdAt)}
                     </span>
@@ -260,6 +263,7 @@ function describe(type: string, data: Record<string, unknown>) {
   if (type === "creada") return "Solicitud recibida";
   if (type === "fase") return data.accion === "hecha" ? `Fase completada: ${data.fase}` : `Empezó la fase: ${data.fase}`;
   if (type === "retraso") return `Aviso sobre los tiempos (${data.fase}): ${data.motivo}`;
+  if (type === "documento_entregado") return `Te compartimos: ${data.titulo}`;
   if (type === "listo_para_firma") return "Tu documento ya está listo para firma";
   if (type === "firma_propuesta") return `Enviaste tus opciones para la firma: ${data.opciones}`;
   if (type === "firma_agendada")

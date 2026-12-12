@@ -20,7 +20,7 @@ export default function Page(props: PageProps<"/admin/clientes">) {
 }
 
 async function List({ searchParams }: PageProps<"/admin/clientes">) {
-  await requireStaff("/admin/clientes");
+  await requireStaff("/admin/clientes", { adminOnly: true });
   const raw = (await searchParams).q;
   const q = typeof raw === "string" ? raw.trim().slice(0, 100) : "";
   const like = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;

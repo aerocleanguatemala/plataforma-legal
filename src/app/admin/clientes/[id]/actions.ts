@@ -23,7 +23,7 @@ const clientSchema = z.object({
 });
 
 export async function saveClient(_prev: FormState, fd: FormData): Promise<FormState> {
-  const staff = await requireStaffAction();
+  const staff = await requireStaffAction({ adminOnly: true });
   const parsed = clientSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { id, ...data } = parsed.data;
@@ -49,7 +49,7 @@ const contactSchema = z.object({
 });
 
 export async function addContact(_prev: FormState, fd: FormData): Promise<FormState> {
-  await requireStaffAction();
+  await requireStaffAction({ adminOnly: true });
   const parsed = contactSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const res = await db.insert(clientContacts).values(parsed.data).onConflictDoNothing().returning({ id: clientContacts.id });
@@ -59,7 +59,7 @@ export async function addContact(_prev: FormState, fd: FormData): Promise<FormSt
 }
 
 export async function removeContact(fd: FormData) {
-  await requireStaffAction();
+  await requireStaffAction({ adminOnly: true });
   const id = z.uuid().parse(fd.get("id"));
   await db.delete(clientContacts).where(eq(clientContacts.id, id));
   refresh();

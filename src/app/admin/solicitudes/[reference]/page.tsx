@@ -9,6 +9,8 @@ import { formatMoney } from "@/lib/quote/engine";
 import { getRequestForStaff, getStaffList, knownPartiesExcept, termsFor } from "@/lib/requests/admin-data";
 import { STATUS_LABELS, STATUSES } from "@/lib/requests/status";
 import { ROLE_LABELS, requireStaff } from "@/lib/staff";
+import { canSee } from "@/lib/access";
+import { WORD_MIME } from "@/lib/firm-documents";
 import { applyCredit, releaseCredit } from "@/app/admin/suscripciones/actions";
 import { coveringAllowances, hasBalance } from "@/lib/subscriptions/period";
 import { getCreditForRequest, getOpenSubscriptionForClient, SUBSCRIPTION_STATUS_LABELS } from "@/lib/subscriptions/data";
@@ -17,7 +19,7 @@ import { IntakeSection } from "./intake-section";
 import { PaymentSection } from "./payment-section";
 import { PhaseSection } from "./phase-section";
 import { formForService } from "@/lib/intake/forms";
-import { addNote, assignRequest, changeStatus, saveConflictCheck, setDocumentVisibility } from "./actions";
+import { addNote, assignRequest, changeStatus, saveConflictCheck, setDocumentVisibility, uploadForClient } from "./actions";
 
 export const metadata: Metadata = { title: "Panel · Solicitud", robots: { index: false } };
 
@@ -44,9 +46,10 @@ export default function Page(props: PageProps<"/admin/solicitudes/[reference]">)
 
 async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[reference]">) {
   const { reference } = await params;
-  await requireStaff(`/admin/solicitudes/${reference}`);
+  const staff = await requireStaff(`/admin/solicitudes/${reference}`);
   const data = await getRequestForStaff(reference);
-  if (!data) notFound();
+  // Un abogado solo entra a los casos que tiene asignados.
+  if (!data || !canSee(staff, data.r.assignedTo)) notFound();
   const { r, isLitigation, pricing } = data;
   const sp = await searchParams;
   const extra = typeof sp.extra === "string" ? sp.extra.slice(0, 2000) : "";
@@ -245,7 +248,11 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
                 Generar documento
               </Link>
             </div>
-            {generated && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-2.5 text-sm text-emerald-800">Documento generado. Revísalo en Word y compártelo cuando esté listo.</p>}
+            {generated && (
+              <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-2.5 text-sm text-emerald-800">
+                Documento generado en Word. Revísalo; cuando esté listo, conviértelo a PDF y súbelo abajo para el cliente. El Word queda interno.
+              </p>
+            )}
             {data.docs.length === 0 ? (
               <p className="mt-2 text-sm text-ink-soft">Aún no hay documentos.</p>
             ) : (
@@ -255,13 +262,16 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
                   return (
                     <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                       <span className="min-w-0">
-                        <a className="text-brand hover:underline" href={`/admin/documentos/${d.id}`}>{d.fileName}</a>
+                        <a className="text-brand hover:underline" href={`/admin/documentos/${d.id}`}>{d.title ?? d.fileName}</a>
                         <span className="block text-xs text-ink-soft">
+                          {d.title && `${d.fileName} · `}
                           {fromFirm ? `Firma (${d.uploadedBy.slice(6)})` : "Subido por el cliente"}
                           {d.templateVersion != null && ` · plantilla v${d.templateVersion}`} · {fmt(d.createdAt)}
                         </span>
                       </span>
-                      {fromFirm ? (
+                      {fromFirm && d.mimeType === WORD_MIME && !d.visibleToClient ? (
+                        <span className="text-xs text-ink-soft">Word interno (al cliente se le entrega el PDF)</span>
+                      ) : fromFirm ? (
                         <ActionForm
                           action={setDocumentVisibility}
                           submitLabel={d.visibleToClient ? "Ocultar al cliente" : "Compartir con el cliente"}
@@ -283,6 +293,29 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
                 })}
               </ul>
             )}
+            <details className="mt-4 rounded-xl border border-line p-4">
+              <summary className="cursor-pointer text-sm font-semibold">Subir un documento para el cliente</summary>
+              <ActionForm action={uploadForClient} submitLabel="Subir y compartir" pendingLabel="Subiendo…" className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                <input type="hidden" name="requestId" value={r.id} />
+                <label className="block sm:col-span-2">
+                  <span className="text-ink-soft">Nombre que verá el cliente</span>
+                  <input name="title" className={field} placeholder="Ej.: Comprobante de ingreso al Registro Mercantil" required />
+                </label>
+                <label className="block">
+                  <span className="text-ink-soft">Archivo (PDF, JPG o PNG)</span>
+                  <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" className={field} required />
+                </label>
+                <label className="block">
+                  <span className="text-ink-soft">Mensaje para el cliente (opcional)</span>
+                  <input name="message" className={field} placeholder="Ya ingresamos la sociedad; estamos pendientes de la inscripción." />
+                </label>
+                <div className="flex flex-wrap gap-4 sm:col-span-2">
+                  <label className="flex items-center gap-2"><input type="checkbox" name="watermark" /> Marca de agua &quot;Copia para el cliente&quot; (PDF)</label>
+                  <label className="flex items-center gap-2"><input type="checkbox" name="notify" defaultChecked /> Avisar al cliente por correo</label>
+                </div>
+                <p className="text-xs text-ink-soft sm:col-span-2">No se aceptan archivos de Word: la versión editable queda solo en la firma.</p>
+              </ActionForm>
+            </details>
           </section>
         </div>
 
@@ -337,6 +370,9 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
 
           <section className={box}>
             <h2 className="font-semibold">Abogado a cargo</h2>
+            {staff.role !== "admin" ? (
+              <p className="mt-2 text-sm">{assigned?.name ?? "Tú"} · Solo un administrador puede reasignar el caso.</p>
+            ) : (
             <ActionForm action={assignRequest} submitLabel="Asignar" className="mt-3 text-sm">
               <input type="hidden" name="id" value={r.id} />
               <select name="assignee" defaultValue={r.assignedTo ?? ""} className={field}>
@@ -346,6 +382,7 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
                 ))}
               </select>
             </ActionForm>
+            )}
           </section>
 
           <section className={box}>
@@ -372,6 +409,7 @@ function describe(type: string, d: Record<string, unknown>) {
     case "pago_recibido": return `${d.parte === "anticipo" ? "Anticipo (50 %)" : d.parte === "saldo" ? "Saldo" : "Pago con tarjeta"} recibido: ${formatMoney(Number(d.amount), String(d.currency ?? "GTQ"))}${d.cuotas ? ` en ${d.cuotas} cuotas` : ""}`;
     case "fase": return d.accion === "hecha" ? `Fase completada: ${d.fase}` : `Empezó la fase: ${d.fase}`;
     case "retraso": return `Aviso de retraso (${d.fase}): ${d.motivo}`;
+    case "documento_entregado": return `Documento entregado al cliente: ${d.titulo}${d.marcaDeAgua ? " (con marca de agua)" : ""}`;
     case "listo_para_firma": return "Aviso al cliente: documento listo para firma";
     case "firma_propuesta": return `El cliente propuso para la firma: ${d.opciones} (${d.forma === "visita" ? "visita del notario" : "en la oficina"})`;
     case "firma_agendada": return `Firma agendada: ${new Date(String(d.fecha)).toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" })} · ${d.forma}`;

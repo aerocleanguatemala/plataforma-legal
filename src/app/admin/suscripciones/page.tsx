@@ -25,7 +25,7 @@ export default function Page(props: PageProps<"/admin/suscripciones">) {
 }
 
 async function List({ searchParams }: PageProps<"/admin/suscripciones">) {
-  const staff = await requireStaff("/admin/suscripciones");
+  const staff = await requireStaff("/admin/suscripciones", { adminOnly: true });
   const sp = await searchParams;
   const estado = typeof sp.estado === "string" && sp.estado in SUBSCRIPTION_STATUS_LABELS ? (sp.estado as keyof typeof SUBSCRIPTION_STATUS_LABELS) : null;
   const rows = await db

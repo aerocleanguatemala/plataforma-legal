@@ -6,6 +6,7 @@ import { caseDeadlines, clients, db, serviceRequests, services, user } from "@/d
 import { formatDue, KIND_LABELS } from "@/lib/cases/format";
 import { BUCKET_LABELS, bucketOf, type Bucket } from "@/lib/cases/dates";
 import { requireStaff } from "@/lib/staff";
+import { requestScope } from "@/lib/access";
 
 export const metadata: Metadata = { title: "Panel · Agenda", robots: { index: false } };
 
@@ -32,7 +33,7 @@ async function Agenda({ searchParams }: PageProps<"/admin/agenda">) {
     .innerJoin(services, eq(serviceRequests.serviceId, services.id))
     .leftJoin(clients, eq(serviceRequests.clientId, clients.id))
     .leftJoin(user, eq(caseDeadlines.responsibleId, user.id))
-    .where(and(eq(caseDeadlines.status, "pendiente"), mine ? eq(caseDeadlines.responsibleId, staff.id) : undefined))
+    .where(and(eq(caseDeadlines.status, "pendiente"), mine ? eq(caseDeadlines.responsibleId, staff.id) : undefined, requestScope(staff)))
     .orderBy(asc(caseDeadlines.dueAt))
     .limit(500);
   const now = new Date();

@@ -19,6 +19,7 @@ import { formForService } from "@/lib/intake/forms";
 import { adminEmails, queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
 import { phasesFor } from "./templates";
+import { WORD_BLOCKED, WORD_MIME } from "@/lib/firm-documents";
 
 export type { RequestPhase };
 
@@ -231,6 +232,7 @@ export async function attachReceipt(requestId: string, actor: string, phaseId: s
   const [doc] = await db.select().from(documents).where(and(eq(documents.id, documentId), eq(documents.requestId, requestId))).limit(1);
   const [phase] = await db.select().from(requestPhases).where(and(eq(requestPhases.id, phaseId), eq(requestPhases.requestId, requestId))).limit(1);
   if (!doc || !phase) return null;
+  if (doc.mimeType === WORD_MIME) return { error: WORD_BLOCKED } as const;
   await db.update(documents).set({ visibleToClient: true }).where(eq(documents.id, doc.id));
   await db.update(requestPhases).set({ documentId: doc.id }).where(eq(requestPhases.id, phase.id));
   await db.insert(requestEvents).values({ requestId, type: "comprobante", actor, data: { fase: phase.label, fileName: doc.fileName } });

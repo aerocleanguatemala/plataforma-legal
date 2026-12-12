@@ -18,8 +18,6 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <nav aria-label="Panel" className="-mx-1 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm [scrollbar-width:none]">
             <Link href="/admin" className={link}>Solicitudes</Link>
             <Link href="/admin/agenda" className={link}>Agenda</Link>
-            <Link href="/admin/clientes" className={link}>Clientes</Link>
-            <Link href="/admin/suscripciones" className={link}>Suscripciones</Link>
             <Suspense>
               <AdminLinks />
             </Suspense>
@@ -39,6 +37,8 @@ async function AdminLinks() {
   if (staff?.role !== "admin") return null;
   return (
     <>
+      <Link href="/admin/clientes" className={link}>Clientes</Link>
+      <Link href="/admin/suscripciones" className={link}>Suscripciones</Link>
       <Link href="/admin/metricas" className={link}>Métricas</Link>
       <Link href="/admin/pagos" className={link}>Pagos</Link>
       <span className="mx-1 h-5 w-px shrink-0 bg-white/20" aria-hidden />

@@ -134,3 +134,10 @@ npx vitest run                    # pruebas del motor de cotización
 - El abogado asignado (o los admin) recibe un correo, ve las opciones en la ficha y confirma la fecha con "Agendar firma"; el cliente ve "Firma confirmada".
 - **Planes**: Arranque Q1,500, Pyme Q4,500, Empresa Q7,000 al mes. Reuniones virtuales (en Pyme y Empresa pueden ser presenciales según disponibilidad). Nuevo campo "Aplican restricciones" (editable en /admin/planes). En litigio el plan cubre solo la evaluación inicial (y en Empresa la demanda inicial). `npm run planes-ejemplo -- --actualizar` aplica precios y textos a planes existentes.
 - Migración `0014_firma_y_restricciones`.
+
+## Entrega 18: casos por abogado, entrega de documentos y "Mis documentos"
+
+- **Acceso por caso** (`src/lib/access.ts`): un abogado solo ve, descarga y modifica las solicitudes que tiene asignadas (lista, ficha, agenda, generar documento, descargas y todas las acciones). Las solicitudes sin asignar, clientes, suscripciones, pagos y métricas son solo para administradores, que son quienes asignan casos.
+- **Entregar al cliente** (ficha › Documentos › "Subir un documento para el cliente"): PDF, JPG o PNG con nombre visible, mensaje, marca de agua opcional "Copia para <cliente> · ARCO" (`src/lib/watermark.ts`, pdf-lib) y aviso por correo. El Word nunca se comparte: el generado queda interno y se rechaza subirlo o compartirlo.
+- **Mis documentos** (`/portal/historial`): por trámite, lo que se le entregó, lo que pagó (anticipo, saldo, cuotas) y lo que envió; más los pagos del plan. Sirve de respaldo si pierde un documento.
+- Migración `0015_documentos_para_cliente` (documents.title y client_message).

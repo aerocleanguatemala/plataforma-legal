@@ -212,6 +212,10 @@ export const documents = pgTable("documents", {
   /** Plantilla y versión con que se generó (si se generó). */
   templateId: uuid("template_id").references(() => documentTemplates.id, { onDelete: "set null" }),
   templateVersion: integer("template_version"),
+  /** Nombre que ve el cliente (p. ej. "Comprobante de ingreso al Registro Mercantil"). */
+  title: text("title"),
+  /** Mensaje de la firma que acompaña al documento en el portal del cliente. */
+  clientMessage: text("client_message"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

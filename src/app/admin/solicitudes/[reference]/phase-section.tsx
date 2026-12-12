@@ -127,7 +127,7 @@ export async function PhaseSection({ requestId, box }: { requestId: string; box:
             </label>
             <label className="text-sm">
               <span className="text-ink-soft">Subir comprobante</span>
-              <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.docx" className={field} />
+              <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" className={field} />
             </label>
             <label className="text-sm">
               <span className="text-ink-soft">…o elegir uno ya subido</span>

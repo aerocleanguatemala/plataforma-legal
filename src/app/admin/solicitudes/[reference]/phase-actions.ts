@@ -3,9 +3,11 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import type { FormState } from "@/components/action-form";
+import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
-import { db, documents } from "@/db";
-import { MAX_FILE_BYTES, cleanFileName, detectType, putFile } from "@/lib/storage";
+import { eq } from "drizzle-orm";
+import { db, requestPhases } from "@/db";
+import { deliverToClient } from "@/lib/firm-documents";
 import { advancePhase, approveData, attachReceipt, reportDelay, requestCorrections, scheduleSigning } from "@/lib/phases";
 
 const done = (ok: string): FormState => ({ ok, nonce: Date.now() });
@@ -15,6 +17,7 @@ export async function advance(_prev: FormState, fd: FormData): Promise<FormState
   const staff = await requireStaffAction();
   const requestId = id.safeParse(fd.get("requestId"));
   if (!requestId.success) return { error: "Datos inválidos." };
+  await requireRequestAccess(staff, requestId.data);
   const out = await advancePhase(requestId.data, actorOf(staff));
   if (!out) return { error: "No hay fases pendientes." };
   refresh();
@@ -25,6 +28,7 @@ export async function approve(_prev: FormState, fd: FormData): Promise<FormState
   const staff = await requireStaffAction();
   const requestId = id.safeParse(fd.get("requestId"));
   if (!requestId.success) return { error: "Datos inválidos." };
+  await requireRequestAccess(staff, requestId.data);
   await approveData(requestId.data, actorOf(staff));
   refresh();
   return done("Datos confirmados. El cliente ve que su trámite avanzó.");
@@ -36,6 +40,7 @@ export async function askCorrections(_prev: FormState, fd: FormData): Promise<Fo
     .object({ requestId: z.uuid(), note: z.string().trim().min(5, "Escribe qué datos faltan o hay que corregir.").max(4000) })
     .safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  await requireRequestAccess(staff, parsed.data.requestId);
   await requestCorrections(parsed.data.requestId, actorOf(staff), parsed.data.note);
   refresh();
   return done("Le pedimos al cliente que complete los datos. Lo ve en su portal y recibió un correo.");
@@ -47,6 +52,7 @@ export async function delay(_prev: FormState, fd: FormData): Promise<FormState> 
     .object({ requestId: z.uuid(), reason: z.string().trim().min(5, "Explica el motivo en una frase.").max(1000) })
     .safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  await requireRequestAccess(staff, parsed.data.requestId);
   const out = await reportDelay(parsed.data.requestId, actorOf(staff), parsed.data.reason);
   if (!out) return { error: "No hay una fase en curso." };
   refresh();
@@ -64,6 +70,7 @@ export async function signing(_prev: FormState, fd: FormData): Promise<FormState
     })
     .safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  await requireRequestAccess(staff, parsed.data.requestId);
   const { requestId, when, mode, detail } = parsed.data;
   // La hora se escribe en hora de Guatemala (UTC-6, sin horario de verano).
   const at = new Date(`${when}:00-06:00`);
@@ -80,24 +87,20 @@ export async function receipt(_prev: FormState, fd: FormData): Promise<FormState
     .object({ requestId: z.uuid(), phaseId: z.uuid(), documentId: z.union([z.uuid(), z.literal("")]).optional().default("") })
     .safeParse({ requestId: fd.get("requestId"), phaseId: fd.get("phaseId"), documentId: fd.get("documentId") ?? "" });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  await requireRequestAccess(staff, parsed.data.requestId);
   let documentId = parsed.data.documentId;
   const file = fd.get("file");
   if (file instanceof File && file.size > 0) {
-    // Comprobante nuevo (p. ej., la constancia de ingreso del Registro Mercantil) que sube la firma.
-    if (file.size > MAX_FILE_BYTES) return { error: "El archivo pesa más de 10 MB." };
-    const buf = Buffer.from(await file.arrayBuffer());
-    const type = detectType(buf, file.name);
-    if (!type) return { error: "Formato no permitido. Sube PDF, Word (.docx), JPG o PNG." };
-    const { key, sha256 } = await putFile(buf);
-    const [doc] = await db
-      .insert(documents)
-      .values({ requestId: parsed.data.requestId, uploadedBy: actorOf(staff), fileName: cleanFileName(file.name), mimeType: type.mime, sizeBytes: buf.length, sha256, storageKey: key })
-      .returning({ id: documents.id });
-    documentId = doc.id;
+    // Comprobante nuevo (p. ej., la constancia de ingreso del Registro Mercantil) que sube la firma. Solo PDF o imagen.
+    const [phase] = await db.select({ label: requestPhases.label }).from(requestPhases).where(eq(requestPhases.id, parsed.data.phaseId)).limit(1);
+    const res = await deliverToClient({ requestId: parsed.data.requestId, actor: actorOf(staff), file, title: `Comprobante: ${phase?.label ?? "trámite"}`, notify: false });
+    if ("error" in res) return { error: res.error };
+    documentId = res.id;
   }
   if (!documentId) return { error: "Sube el comprobante o elige un documento." };
   const out = await attachReceipt(parsed.data.requestId, actorOf(staff), parsed.data.phaseId, documentId);
   if (!out) return { error: "No se pudo adjuntar." };
+  if ("error" in out) return { error: out.error };
   refresh();
   return done("Comprobante compartido con el cliente.");
 }

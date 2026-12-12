@@ -7,6 +7,7 @@ import { conflictChecks, db, requestEvents, serviceCategories, serviceRequests, 
 import type { FormState } from "@/components/action-form";
 import { isLitigationCategory } from "@/db/data/rubros";
 import { conflictGate } from "@/lib/requests/conflict-gate";
+import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
 import { cancelPendingCharges, createFirmCharge, MIN_CENTS } from "@/lib/payments";
 
@@ -31,6 +32,7 @@ export async function sendCharge(_prev: FormState, fd: FormData): Promise<FormSt
     .safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { requestId, amount, concept } = parsed.data;
+  await requireRequestAccess(staff, requestId);
   const cents = Math.round(amount * 100);
   if (cents < MIN_CENTS) return { error: "El monto mínimo para cobrar con tarjeta es Q 5.00." };
 
@@ -66,6 +68,7 @@ export async function cancelCharge(_prev: FormState, fd: FormData): Promise<Form
   const staff = await requireStaffAction();
   const id = z.uuid().safeParse(fd.get("requestId"));
   if (!id.success) return { error: "Datos inválidos." };
+  await requireRequestAccess(staff, id.data);
   await cancelPendingCharges(id.data);
   await db.insert(requestEvents).values({ requestId: id.data, type: "cobro_cancelado", actor: actorOf(staff), data: {} });
   refresh();
