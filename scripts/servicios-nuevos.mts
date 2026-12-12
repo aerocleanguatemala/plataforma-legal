@@ -1,7 +1,11 @@
 /**
- * Agrega al catálogo los servicios del TSV que todavía no existen en la base (por slug), sin tocar los demás.
- * Quedan como borrador y con "precio por confirmar". Se corre en la nube antes de compilar.
- * Uso: npx tsx scripts/servicios-nuevos.mts
+ * Pone una base que ya tiene catálogo al día con el TSV, sin borrar nada de lo que el abogado editó:
+ * 1. Crea o actualiza los rubros (nombre, descripción, orden) según src/db/data/rubros.ts.
+ * 2. Crea las áreas que falten y las ordena como en la hoja.
+ * 3. Mueve cada servicio existente a su rubro y área (por slug) y agrega los servicios nuevos
+ *    como borrador y con "precio por confirmar". No toca precios, textos ni estado de los existentes.
+ * 4. Borra rubros y áreas que quedaron vacíos y ya no están en la hoja.
+ * Se corre en la nube antes de compilar. Uso: npx tsx scripts/servicios-nuevos.mts
  */
 import { config } from "dotenv";
 config({ path: ".env.local" });
@@ -9,48 +13,83 @@ config({ path: ".env.local" });
 import { readFileSync } from "node:fs";
 import postgres from "postgres";
 import { slugify } from "../src/lib/slug";
-
-const RUBRO_SLUG: Record<string, string> = {
-  "Corporativo y societario": "corporativo",
-  "Contratos y documentos": "contratos",
-  "Registros, trámites y notariado": "registros",
-  "Litigio y disputas": "litigio",
-  Asesoría: "asesoria",
-};
+import { RUBROS } from "../src/db/data/rubros";
+import { LITIGATION_INTAKE } from "../src/db/data/litigation-intake";
 
 const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
 const [header, ...lines] = readFileSync("src/db/data/catalogo-propuesto.tsv", "utf8").trim().split("\n");
 const cols = header.split("\t");
 const rows = lines.map((l) => Object.fromEntries(cols.map((c, i) => [c, (l.split("\t")[i] ?? "").trim()])));
 
+// 1. Rubros
+const catIds = new Map<string, string>();
+for (const [i, [name, r]] of Object.entries(RUBROS).entries()) {
+  const [c] = await sql<{ id: string }[]>`
+    insert into service_categories (slug, name, description, sort_order) values (${r.slug}, ${name}, ${r.description}, ${i + 1})
+    on conflict (slug) do update set name = excluded.name, description = excluded.description, sort_order = excluded.sort_order
+    returning id`;
+  catIds.set(name, c.id);
+}
+
+// 2. Áreas, en el orden de la hoja
+const areaIds = new Map<string, string>();
+for (const r of rows) {
+  const key = `${r.rubro}::${r.area}`;
+  if (areaIds.has(key)) continue;
+  const rubro = RUBROS[r.rubro];
+  if (!rubro) throw new Error(`Rubro no definido en rubros.ts: ${r.rubro}`);
+  const [a] = await sql<{ id: string }[]>`
+    insert into service_areas (category_id, slug, name, sort_order)
+    values (${catIds.get(r.rubro)!}, ${`${rubro.slug}-${slugify(r.area)}`}, ${r.area}, ${areaIds.size + 1})
+    on conflict (slug) do update set category_id = excluded.category_id, name = excluded.name, sort_order = excluded.sort_order
+    returning id`;
+  areaIds.set(key, a.id);
+}
+
+// 3. Servicios
 const existing = new Set((await sql<{ slug: string }[]>`select slug from services`).map((r) => r.slug));
 let added = 0;
-for (const r of rows) {
+let moved = 0;
+for (const [i, r] of rows.entries()) {
   const slug = slugify(r.servicio).slice(0, 120);
-  if (existing.has(slug)) continue;
-  const rubro = RUBRO_SLUG[r.rubro];
-  const [cat] = await sql<{ id: string }[]>`select id from service_categories where slug = ${rubro}`;
-  if (!cat) throw new Error(`Rubro no encontrado: ${r.rubro}`);
-  const areaSlug = `${rubro}-${slugify(r.area)}`;
-  let [area] = await sql<{ id: string }[]>`select id from service_areas where slug = ${areaSlug}`;
-  if (!area) {
-    const [{ n }] = await sql<{ n: number }[]>`select coalesce(max(sort_order), 0)::int + 1 as n from service_areas`;
-    [area] = await sql<{ id: string }[]>`
-      insert into service_areas (category_id, slug, name, sort_order) values (${cat.id}, ${areaSlug}, ${r.area}, ${n}) returning id`;
+  const catId = catIds.get(r.rubro)!;
+  const areaId = areaIds.get(`${r.rubro}::${r.area}`)!;
+  if (existing.has(slug)) {
+    const res = await sql`
+      update services set category_id = ${catId}, area_id = ${areaId}, sort_order = ${i + 1}
+      where slug = ${slug} and (category_id <> ${catId} or area_id is distinct from ${areaId} or sort_order <> ${i + 1})`;
+    moved += res.count;
+    continue;
   }
-  const [{ n }] = await sql<{ n: number }[]>`select coalesce(max(sort_order), 0)::int + 1 as n from services`;
-  const pricing = { type: "custom", currency: "GTQ", taxLabel: "IVA", taxRate: 0.12, base: [], questions: [] };
+  const rubro = RUBROS[r.rubro];
+  const pricing = {
+    type: "custom",
+    currency: "GTQ",
+    taxLabel: "IVA",
+    taxRate: 0.12,
+    base: [],
+    questions: rubro.litigation ? LITIGATION_INTAKE : [],
+  };
   await sql`
     insert into services (slug, jurisdiction_code, category_id, area_id, name, summary, description, scope, excluded, deliverables,
       requirements, estimated_time, pricing_type, pricing, requires_notary, requires_registry, requires_lawyer_review, terms,
       is_draft, price_confirmed, recommendation, internal_notes, sort_order)
-    values (${slug}, 'GT', ${cat.id}, ${area.id}, ${r.servicio},
-      'Un abogado revisa tu caso y te envía la cotización.', 'Un abogado revisa tu caso y te envía la cotización.',
+    values (${slug}, 'GT', ${catId}, ${areaId}, ${r.servicio},
+      ${rubro.summary}, ${rubro.summary},
       '{}', '{}', '{}', '{}', ${r.plazo}, 'custom', ${sql.json(pricing)},
       ${r.notario === "Sí"}, ${r.registro === "Sí"}, true, '', true, false, ${r.recomendacion},
-      ${`Servicio nuevo pedido por el fundador. Costos de terceros: ${r.terceros}.`}, ${n})`;
+      ${`Servicio nuevo pedido por el fundador. Costos de terceros: ${r.terceros}.`}, ${i + 1})`;
   added++;
   console.log(`+ ${r.servicio}`);
 }
-console.log(added ? `Servicios nuevos agregados: ${added}.` : "No hay servicios nuevos que agregar.");
+
+// 4. Limpieza de rubros y áreas vacíos que ya no están en la hoja
+const keepAreas = [...areaIds.values()];
+const keepCats = [...catIds.values()];
+await sql`delete from service_areas a where a.id <> all(${keepAreas}) and not exists (select 1 from services s where s.area_id = a.id)`;
+await sql`delete from service_categories c where c.id <> all(${keepCats})
+  and not exists (select 1 from services s where s.category_id = c.id)
+  and not exists (select 1 from service_areas a where a.category_id = c.id)`;
+
+console.log(`Catálogo al día: ${added} servicios nuevos, ${moved} reacomodados.`);
 await sql.end();

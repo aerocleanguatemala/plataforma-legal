@@ -1,85 +1,109 @@
 rubro	area	servicio	recomendacion	tipo	desde	hasta	terceros	plazo	notario	registro
-Corporativo y societario	Constitución de empresas	Constitución de sociedad anónima	MVP	Variable	6000	15000	Registro Mercantil (base + por millar de capital), timbres, publicación de edicto	3 a 6 semanas	Sí	Sí
-Corporativo y societario	Constitución de empresas	Constitución de sociedad de responsabilidad limitada	MVP	Variable	4000	10000	Registro Mercantil, timbres, publicación	3 a 6 semanas	Sí	Sí
-Corporativo y societario	Constitución de empresas	Constitución de sociedad emergente o de emprendimiento	Evaluar	Fijo	2500	5000	Tasas registrales	2 a 4 semanas	Por validar	Sí
-Corporativo y societario	Modificaciones a la sociedad	Modificación de escritura social (cambio general)	MVP	Variable	3500	8000	Tasas registrales, timbres	2 a 5 semanas	Sí	Sí
-Corporativo y societario	Modificaciones a la sociedad	Cambio de domicilio o dirección	MVP	Fijo	2500	4000	Tasas registrales, timbres	2 a 4 semanas	Sí	Sí
-Corporativo y societario	Modificaciones a la sociedad	Cambio de denominación o razón social	Fase 2	Variable	3500	6000	Tasas registrales, timbres, publicación	3 a 6 semanas	Sí	Sí
-Corporativo y societario	Modificaciones a la sociedad	Ampliación o cambio de objeto social	Fase 2	Variable	3500	6000	Tasas registrales, timbres	3 a 5 semanas	Sí	Sí
-Corporativo y societario	Gobierno corporativo	Nombramiento o remoción de representante legal	MVP	Fijo	1500	3000	Tasas registrales	1 a 3 semanas	Por validar	Sí
-Corporativo y societario	Gobierno corporativo	Acta de asamblea de accionistas	MVP	Fijo	1000	2500	Ninguno, salvo certificación o inscripción	3 a 5 días hábiles	Depende	Depende
-Corporativo y societario	Gobierno corporativo	Resoluciones del órgano de administración	MVP	Fijo	800	2000	Ninguno	2 a 4 días hábiles	Depende	No
-Corporativo y societario	Acciones y capital	Transmisión de acciones	Fase 2	Variable	2000	6000	Según estructura; posibles impuestos	1 a 3 semanas	Depende	Depende
-Corporativo y societario	Acciones y capital	Aumento de capital	Fase 2	Variable	4000	10000	Tasas registrales según monto, timbres	3 a 6 semanas	Sí	Sí
-Corporativo y societario	Acciones y capital	Reducción de capital	Evaluar	Personalizado	5000	12000	Tasas registrales, publicaciones	6 a 10 semanas	Sí	Sí
+Corporativo y societario	Constitución de sociedades	Constitución de sociedad anónima	MVP	Variable	6000	15000	Registro Mercantil (base + por millar de capital), timbres, publicación de edicto	3 a 6 semanas	Sí	Sí
+Corporativo y societario	Constitución de sociedades	Constitución de sociedad de responsabilidad limitada	MVP	Variable	4000	10000	Registro Mercantil, timbres, publicación	3 a 6 semanas	Sí	Sí
+Corporativo y societario	Constitución de sociedades	Constitución de sociedad emergente o de emprendimiento	Evaluar	Fijo	2500	5000	Tasas registrales	2 a 4 semanas	Por validar	Sí
+Corporativo y societario	Constitución de sociedades	Consulta y reserva de nombre de empresa o sociedad	MVP	Fijo	150	300	Tasa del registro	1 a 3 días hábiles	No	Sí
+Corporativo y societario	Constitución de sociedades	Inscripción de sucursal de sociedad extranjera	Evaluar	Personalizado	8000	20000	Tasas, traducciones, apostillas	1 a 3 meses	Sí	Sí
+Corporativo y societario	Asambleas y actas	Acta de asamblea de accionistas	MVP	Fijo	1000	2500	Ninguno, salvo certificación o inscripción	3 a 5 días hábiles	Depende	Depende
+Corporativo y societario	Asambleas y actas	Resoluciones del órgano de administración	MVP	Fijo	800	2000	Ninguno	2 a 4 días hábiles	Depende	No
+Corporativo y societario	Asambleas y actas	Mantenimiento corporativo anual (asamblea anual, actas, nombramientos)	MVP	Fijo	3000	6000	Según inscripciones	Anual	Depende	Depende
+Corporativo y societario	Representantes, nombramientos y mandatos	Nombramiento o remoción de representante legal	MVP	Fijo	1500	3000	Tasas registrales	1 a 3 semanas	Por validar	Sí
+Corporativo y societario	Representantes, nombramientos y mandatos	Inscripción de auxiliar de comercio (gerente, factor, agente)	Fase 2	Fijo	800	1500	Tasa del registro	1 a 2 semanas	Depende	Sí
+Corporativo y societario	Representantes, nombramientos y mandatos	Mandato especial	MVP	Variable	1500	3000	Timbres, inscripción si aplica	1 a 2 semanas	Sí	Depende
+Corporativo y societario	Representantes, nombramientos y mandatos	Mandato general o judicial con representación	MVP	Variable	2000	4000	Timbres, inscripción	1 a 3 semanas	Sí	Sí
+Corporativo y societario	Representantes, nombramientos y mandatos	Revocatoria de mandato	Fase 2	Fijo	1000	2000	Timbres, inscripción	1 a 2 semanas	Sí	Sí
+Corporativo y societario	Acciones, capital y socios	Transmisión de acciones	Fase 2	Variable	2000	6000	Según estructura; posibles impuestos	1 a 3 semanas	Depende	Depende
+Corporativo y societario	Acciones, capital y socios	Aumento de capital	Fase 2	Variable	4000	10000	Tasas registrales según monto, timbres	3 a 6 semanas	Sí	Sí
+Corporativo y societario	Acciones, capital y socios	Aportación de bienes a una sociedad	MVP	Variable	3500	8000	Tasas registrales, timbres; avalúo si aplica	2 a 4 semanas	Sí	Sí
+Corporativo y societario	Acciones, capital y socios	Reducción de capital	Evaluar	Personalizado	5000	12000	Tasas registrales, publicaciones	6 a 10 semanas	Sí	Sí
+Corporativo y societario	Acciones, capital y socios	Acuerdo de accionistas	Nuevo	Personalizado			Ninguno	A definir con el abogado	No	No
+Corporativo y societario	Acciones, capital y socios	Actualización de datos de accionistas	Nuevo	Personalizado			Aviso al Registro Mercantil (por definir)	A definir con el abogado	Por validar	Sí
+Corporativo y societario	Cambios a la sociedad	Modificación de escritura social (cambio general)	MVP	Variable	3500	8000	Tasas registrales, timbres	2 a 5 semanas	Sí	Sí
+Corporativo y societario	Cambios a la sociedad	Cambio de domicilio o dirección	MVP	Fijo	2500	4000	Tasas registrales, timbres	2 a 4 semanas	Sí	Sí
+Corporativo y societario	Cambios a la sociedad	Cambio de denominación o razón social	Fase 2	Variable	3500	6000	Tasas registrales, timbres, publicación	3 a 6 semanas	Sí	Sí
+Corporativo y societario	Cambios a la sociedad	Ampliación o cambio de objeto social	Fase 2	Variable	3500	6000	Tasas registrales, timbres	3 a 5 semanas	Sí	Sí
+Corporativo y societario	Obligaciones ante el Registro Mercantil	Obligaciones anuales ante el Registro Mercantil	MVP	Fijo	800	1500	Tasas y publicaciones	Anual	No	Sí
+Corporativo y societario	Obligaciones ante el Registro Mercantil	Autorización y registro de libros corporativos	Fase 2	Fijo	800	1500	Tasas	1 a 2 semanas	No	Sí
+Corporativo y societario	Obligaciones ante el Registro Mercantil	Reposición de libros extraviados	Nuevo	Personalizado			Tasas del registro y de la SAT	A definir con el abogado	Por validar	Sí
+Corporativo y societario	Obligaciones ante el Registro Mercantil	Certificaciones y constancias registrales	Fase 2	Fijo	300	800	Tasas del registro	2 a 5 días hábiles	No	Sí
+Corporativo y societario	Obligaciones ante el Registro Mercantil	Certificación o constancia de una empresa o sociedad	Fase 2	Fijo	200	500	Tasa por certificación	1 a 3 días hábiles	No	Sí
+Corporativo y societario	Obligaciones ante el Registro Mercantil	Patente de comercio (gestión separada)	Fase 2	Fijo	800	1500	Tasas y timbres	1 a 3 semanas	No	Sí
+Corporativo y societario	Obligaciones ante el Registro Mercantil	Reposición de patente de comercio	Fase 2	Fijo	500	800	Tasa y timbres	1 a 2 semanas	No	Sí
+Corporativo y societario	Obligaciones ante el Registro Mercantil	Gestión de trámites ante registros	Fase 2	Variable	500	2500	Tasas	Según trámite	No	Sí
+Corporativo y societario	Empresa individual y SAT	Inscripción de comerciante individual y empresa	MVP	Fijo	1500	3000	Tasas registrales	1 a 3 semanas	No	Sí
+Corporativo y societario	Empresa individual y SAT	Cancelación de empresa o comerciante individual	Fase 2	Fijo	1000	2000	Tasa del registro, solvencias	2 a 4 semanas	No	Sí
+Corporativo y societario	Empresa individual y SAT	Inscripción o actualización ante SAT (NIT, RTU)	MVP	Fijo	500	1200	Ninguno	2 a 5 días hábiles	No	Sí
+Corporativo y societario	Empresa individual y SAT	Cambio de domicilio fiscal	Fase 2	Fijo	500	1000	Ninguno	2 a 5 días hábiles	No	Sí
 Corporativo y societario	Reestructuración y cierre	Fusión, escisión o transformación	Evaluar	Personalizado	25000		Variables	Meses	Sí	Sí
 Corporativo y societario	Reestructuración y cierre	Disolución y liquidación	Fase 2	Personalizado	10000	30000	Tasas registrales, publicaciones, gastos fiscales	3 a 9 meses	Sí	Sí
-Corporativo y societario	Mantenimiento corporativo	Mantenimiento corporativo anual (asamblea anual, actas, nombramientos)	MVP	Fijo	3000	6000	Según inscripciones	Anual	Depende	Depende
-Corporativo y societario	Mantenimiento corporativo	Autorización y registro de libros corporativos	Fase 2	Fijo	800	1500	Tasas	1 a 2 semanas	No	Sí
-Corporativo y societario	Mantenimiento corporativo	Certificaciones y constancias registrales	Fase 2	Fijo	300	800	Tasas del registro	2 a 5 días hábiles	No	Sí
-Contratos y documentos	Títulos de crédito y deudas	Pagaré	MVP	Fijo	500	1000	Impuesto o timbre del documento si aplica	1 a 2 días hábiles	No	No
-Contratos y documentos	Títulos de crédito y deudas	Letra de cambio	Fase 2	Fijo	500	1000	Impuesto o timbre si aplica	1 a 2 días hábiles	No	No
-Contratos y documentos	Títulos de crédito y deudas	Contrato de préstamo o mutuo con garantía	Fase 2	Variable	2500	8000	Inscripción de garantía si aplica	3 a 10 días hábiles	Depende	Depende
-Contratos y documentos	Contratos comerciales	Contrato de prestación de servicios	MVP	Variable	1200	3500	Ninguno	3 a 5 días hábiles	No	No
-Contratos y documentos	Contratos comerciales	Contrato de distribución	Fase 2	Variable	3000	8000	Ninguno	1 a 2 semanas	No	No
-Contratos y documentos	Contratos comerciales	Arrendamiento comercial	MVP	Variable	1500	4000	Timbres si va en escritura	3 a 7 días hábiles	Depende	No
-Contratos y documentos	Títulos de crédito y deudas	Reconocimiento de deuda	MVP	Fijo	1000	2500	Timbres	2 a 4 días hábiles	Por validar	No
-Contratos y documentos	Títulos de crédito y deudas	Convenio de reestructuración de deuda	Fase 2	Variable	3000	10000	Timbres	1 a 2 semanas	Depende	Depende
-Contratos y documentos	Contratos comerciales	Acuerdo de confidencialidad	MVP	Fijo	600	1500	Ninguno	1 a 2 días hábiles	No	No
-Contratos y documentos	Títulos de crédito y deudas	Transacción o finiquito	Fase 2	Variable	2000	6000	Timbres	3 a 7 días hábiles	Depende	No
-Contratos y documentos	Contratos laborales	Contrato individual de trabajo	MVP	Fijo	500	1200	Ninguno	1 a 2 días hábiles	No	Por validar
-Contratos y documentos	Contratos comerciales	Compraventa mercantil o suministro	Fase 2	Variable	2000	5000	Ninguno	3 a 7 días hábiles	Depende	No
-Contratos y documentos	Revisión de contratos	Revisión de un contrato existente	MVP	Variable	800	3000	Ninguno	2 a 4 días hábiles	No	No
-Registros, trámites y notariado	Registro mercantil y fiscal	Inscripción de comerciante individual y empresa	MVP	Fijo	1500	3000	Tasas registrales	1 a 3 semanas	No	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Patente de comercio (gestión separada)	Fase 2	Fijo	800	1500	Tasas y timbres	1 a 3 semanas	No	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Inscripción o actualización ante SAT (NIT, RTU)	MVP	Fijo	500	1200	Ninguno	2 a 5 días hábiles	No	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Cambio de domicilio fiscal	Fase 2	Fijo	500	1000	Ninguno	2 a 5 días hábiles	No	Sí
-Registros, trámites y notariado	Mandatos y poderes	Mandato especial	MVP	Variable	1500	3000	Timbres, inscripción si aplica	1 a 2 semanas	Sí	Depende
-Registros, trámites y notariado	Mandatos y poderes	Mandato general o judicial con representación	MVP	Variable	2000	4000	Timbres, inscripción	1 a 3 semanas	Sí	Sí
-Registros, trámites y notariado	Mandatos y poderes	Revocatoria de mandato	Fase 2	Fijo	1000	2000	Timbres, inscripción	1 a 2 semanas	Sí	Sí
-Registros, trámites y notariado	Servicios notariales	Legalización de firmas y actas notariales simples	MVP	Fijo	150	500	Timbres	1 a 2 días hábiles	Sí	No
-Registros, trámites y notariado	Servicios notariales	Protocolización de documentos del extranjero	Fase 2	Variable	1000	3000	Timbres, traducción si aplica	1 a 2 semanas	Sí	No
-Registros, trámites y notariado	Registro mercantil y fiscal	Gestión de trámites ante registros	Fase 2	Variable	500	2500	Tasas	Según trámite	No	Sí
-Registros, trámites y notariado	Propiedad intelectual	Registro de marca	Evaluar	Variable	2500	5000	Tasas del registro de propiedad intelectual, publicación	Varios meses	No	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Consulta y reserva de nombre de empresa o sociedad	MVP	Fijo	150	300	Tasa del registro	1 a 3 días hábiles	No	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Obligaciones anuales ante el Registro Mercantil	MVP	Fijo	800	1500	Tasas y publicaciones	Anual	No	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Inscripción de sucursal de sociedad extranjera	Evaluar	Personalizado	8000	20000	Tasas, traducciones, apostillas	1 a 3 meses	Sí	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Inscripción de auxiliar de comercio (gerente, factor, agente)	Fase 2	Fijo	800	1500	Tasa del registro	1 a 2 semanas	Depende	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Cancelación de empresa o comerciante individual	Fase 2	Fijo	1000	2000	Tasa del registro, solvencias	2 a 4 semanas	No	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Reposición de patente de comercio	Fase 2	Fijo	500	800	Tasa y timbres	1 a 2 semanas	No	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Inscripción de garantía mobiliaria	Fase 2	Variable	1500	4000	Tasas del Registro de Garantías Mobiliarias	1 a 2 semanas	Depende	Sí
-Registros, trámites y notariado	Registro mercantil y fiscal	Certificación o constancia de una empresa o sociedad	Fase 2	Fijo	200	500	Tasa por certificación	1 a 3 días hábiles	No	Sí
-Registros, trámites y notariado	Propiedad intelectual	Búsqueda de antecedentes de marca	MVP	Fijo	400	800	Tasa si aplica	2 a 5 días hábiles	No	No
-Registros, trámites y notariado	Propiedad intelectual	Registro de nombre comercial	Fase 2	Variable	2000	4000	Tasas y publicación	Varios meses	No	Sí
-Registros, trámites y notariado	Propiedad intelectual	Registro de señal o expresión de publicidad	Fase 2	Variable	2000	4000	Tasas y publicación	Varios meses	No	Sí
-Registros, trámites y notariado	Propiedad intelectual	Renovación de marca	Fase 2	Fijo	1500	3000	Tasa de renovación	1 a 2 meses	No	Sí
-Registros, trámites y notariado	Propiedad intelectual	Oposición a registro de marca de un tercero	Evaluar	Personalizado	3000	8000	Tasas	Meses	No	Sí
-Registros, trámites y notariado	Propiedad intelectual	Traspaso o licencia de uso de marca	Fase 2	Variable	2000	5000	Tasas de inscripción	1 a 2 meses	Depende	Sí
-Registros, trámites y notariado	Propiedad intelectual	Registro de derechos de autor (obras y software)	Fase 2	Fijo	1500	3000	Tasa del registro	1 a 2 meses	No	Sí
-Registros, trámites y notariado	Propiedad intelectual	Patentes y diseños industriales	Evaluar	Personalizado			Tasas, peritaje técnico	Años	No	Sí
-Registros, trámites y notariado	Propiedad intelectual	Marca colectiva, de certificación o denominación de origen	Evaluar	Personalizado			Tasas	Meses	No	Sí
-Registros, trámites y notariado	Propiedad intelectual	Vigilancia de marca (monitoreo anual)	Evaluar	Fijo	1500	3000	Ninguno	Anual	No	No
-Litigio y disputas	Todas las áreas	Evaluación inicial de caso	MVP	Fijo	500	1500	Ninguno	2 a 3 días hábiles	No	No
-Litigio y disputas	Cobros	Cobro extrajudicial	MVP	Variable	1000	3000	Ninguno	2 a 6 semanas	No	No
-Litigio y disputas	Cobros	Cobro judicial (juicio ejecutivo)	Evaluar	Personalizado			Gastos judiciales, embargos	Meses	No	No
-Litigio y disputas	Civil y mercantil	Litigio civil y mercantil	Evaluar	Personalizado			Gastos judiciales, peritajes	Meses o años	No	No
-Litigio y disputas	Civil y mercantil	Disputas societarias	Evaluar	Personalizado			Variables	Meses	No	No
-Litigio y disputas	Laboral	Litigio laboral (defensa del empleador)	Evaluar	Personalizado			Gastos judiciales	Meses	No	No
-Litigio y disputas	Penal	Denuncia o querella por delitos contra la empresa (estafa, apropiación, falsedad)	Evaluar	Personalizado			Gastos judiciales	Meses	No	No
-Litigio y disputas	Penal	Defensa penal de empresas y directivos	Evaluar	Personalizado			Gastos judiciales	Meses o años	No	No
-Litigio y disputas	Constitucional	Amparo e inconstitucionalidad	Evaluar	Personalizado	1500		Gastos judiciales	Meses	No	No
-Litigio y disputas	Administrativo	Contencioso administrativo	Evaluar	Personalizado			Gastos judiciales	Meses o años	No	No
-Litigio y disputas	Arbitraje y negociación	Arbitraje	Evaluar	Personalizado			Honorarios del tribunal y del centro	Meses	No	No
-Litigio y disputas	Arbitraje y negociación	Negociación y mediación	Fase 2	Variable			Honorarios del mediador si aplica	Semanas	No	No
-Asesoría	Prevención	Diagnóstico legal de la empresa	MVP	Fijo	1500	3500	Ninguno	1 a 2 semanas	No	No
-Asesoría	Prevención	Carta de abogado (requerimiento o respuesta)	MVP	Fijo	500	1000	Ninguno	1 a 3 días hábiles	No	No
-Asesoría	General	Consulta legal por hora	MVP	Variable	600	1200	Ninguno	Según agenda	No	No
-Corporativo y societario	Acciones y capital	Actualización de datos de accionistas	Nuevo	Personalizado			Aviso al Registro Mercantil (por definir)	A definir con el abogado	Por validar	Sí
-Corporativo y societario	Mantenimiento corporativo	Reposición de libros extraviados	Nuevo	Personalizado			Tasas del registro y de la SAT	A definir con el abogado	Por validar	Sí
-Contratos y documentos	Inversión y negociación	Acuerdo de accionistas	Nuevo	Personalizado			Ninguno	A definir con el abogado	No	No
-Contratos y documentos	Inversión y negociación	Carta de intención (LOI) o term sheet	Nuevo	Personalizado			Ninguno	A definir con el abogado	No	No
-Contratos y documentos	Inversión y negociación	Estructura de inversión para emprendimientos	Nuevo	Personalizado			Según la estructura	A definir con el abogado	Depende	Depende
-Contratos y documentos	Inmuebles	Promesa de compraventa de inmueble	Nuevo	Personalizado			Timbres y gastos notariales	A definir con el abogado	Sí	No
-Contratos y documentos	Inmuebles	Compraventa de inmueble	Nuevo	Personalizado			Impuestos de la venta, timbres, Registro de la Propiedad	A definir con el abogado	Sí	Sí
-Contratos y documentos	Contratos comerciales	Contrato de obra	Nuevo	Personalizado			Ninguno, salvo fianzas	A definir con el abogado	Depende	No
-Contratos y documentos	Títulos de crédito y deudas	Contrato de prenda	Nuevo	Personalizado			Inscripción de la garantía, si aplica	A definir con el abogado	Depende	Depende
+Corporativo transaccional	Inversiones y adquisiciones	Carta de intención (LOI) o term sheet	Nuevo	Personalizado			Ninguno	A definir con el abogado	No	No
+Corporativo transaccional	Inversiones y adquisiciones	Due diligence legal (revisión antes de comprar o invertir)	Fase 2	Personalizado	10000	40000	Certificaciones registrales	2 a 4 semanas	No	No
+Corporativo transaccional	Inversiones y adquisiciones	Contrato de compraventa de acciones o de una empresa	Fase 2	Personalizado	8000	30000	Timbres	2 a 4 semanas	Sí	No
+Corporativo transaccional	Inversiones y adquisiciones	Estructura de inversión para emprendimientos	Nuevo	Personalizado			Según la estructura	A definir con el abogado	Depende	Depende
+Corporativo transaccional	Inversiones y adquisiciones	Joint venture o alianza estratégica	Fase 2	Personalizado	8000	25000		2 a 4 semanas	No	No
+Corporativo transaccional	Asesoría de negocios	Acompañamiento legal en negociaciones	Fase 2	Personalizado	2500	10000		Según la negociación	No	No
+Corporativo transaccional	Asesoría de negocios	Diagnóstico legal de la empresa	MVP	Fijo	1500	3500	Ninguno	1 a 2 semanas	No	No
+Corporativo transaccional	Asesoría de negocios	Consulta legal por hora	MVP	Variable	600	1200	Ninguno	Según agenda	No	No
+Contratos mercantiles	Compraventa, suministro y consignación	Compraventa mercantil o suministro	Fase 2	Variable	2000	5000	Ninguno	3 a 7 días hábiles	Depende	No
+Contratos mercantiles	Compraventa, suministro y consignación	Contrato de suministro	Nuevo	Personalizado			Ninguno	A definir con el abogado	Depende	No
+Contratos mercantiles	Compraventa, suministro y consignación	Contrato de consignación	MVP	Fijo	1500	3500		3 a 5 días	No	No
+Contratos mercantiles	Distribución, franquicia y transporte	Contrato de distribución	Fase 2	Variable	3000	8000	Ninguno	1 a 2 semanas	No	No
+Contratos mercantiles	Distribución, franquicia y transporte	Contrato de franquicia	Nuevo	Personalizado			Registro de la marca, si aplica	A definir con el abogado	Depende	No
+Contratos mercantiles	Distribución, franquicia y transporte	Contrato de transporte	Nuevo	Personalizado			Ninguno	A definir con el abogado	Depende	No
+Contratos mercantiles	Títulos de crédito	Pagaré	MVP	Fijo	500	1000	Impuesto o timbre del documento si aplica	1 a 2 días hábiles	No	No
+Contratos mercantiles	Títulos de crédito	Letra de cambio	Fase 2	Fijo	500	1000	Impuesto o timbre si aplica	1 a 2 días hábiles	No	No
+Contratos mercantiles	Otros contratos mercantiles	Otro contrato mercantil	Nuevo	Personalizado			Según el contrato	A definir con el abogado	Depende	Depende
+Contratos civiles y familia	Inmuebles	Promesa de compraventa de inmueble	Nuevo	Personalizado			Timbres y gastos notariales	A definir con el abogado	Sí	No
+Contratos civiles y familia	Inmuebles	Compraventa de inmueble	Nuevo	Personalizado			Impuestos de la venta, timbres, Registro de la Propiedad	A definir con el abogado	Sí	Sí
+Contratos civiles y familia	Inmuebles	Arrendamiento comercial	MVP	Variable	1500	4000	Timbres si va en escritura	3 a 7 días hábiles	Depende	No
+Contratos civiles y familia	Obras y servicios	Contrato de obra	Nuevo	Personalizado			Ninguno, salvo fianzas	A definir con el abogado	Depende	No
+Contratos civiles y familia	Obras y servicios	Contrato de prestación de servicios	MVP	Variable	1200	3500	Ninguno	3 a 5 días hábiles	No	No
+Contratos civiles y familia	Familia y herencias	Testamento	MVP	Variable	2500	6000	Timbres; aviso al Registro de Testamentos	1 a 2 semanas	Sí	Sí
+Contratos civiles y familia	Familia y herencias	Donación	Fase 2	Variable	3000	8000	Timbres, impuestos y tasas registrales si es inmueble	2 a 4 semanas	Sí	Sí
+Contratos civiles y familia	Otros contratos civiles	Transacción o finiquito	Fase 2	Variable	2000	6000	Timbres	3 a 7 días hábiles	Depende	No
+Contratos civiles y familia	Otros contratos civiles	Otro contrato civil	Nuevo	Personalizado			Según el contrato	A definir con el abogado	Depende	Depende
+Contratos civiles y familia	Otros contratos civiles	Revisión de un contrato existente	MVP	Variable	800	3000	Ninguno	2 a 4 días hábiles	No	No
+Laboral	Contratos y reglamentos	Contrato individual de trabajo	MVP	Fijo	500	1200	Ninguno	1 a 2 días hábiles	No	Por validar
+Laboral	Contratos y reglamentos	Reglamento interior de trabajo	MVP	Variable	4000	10000	Aprobación de la Inspección General de Trabajo	3 a 6 semanas	No	No
+Laboral	Asesoría laboral	Asesoría en terminación laboral y despidos	MVP	Variable	1500	5000		1 a 5 días	No	No
+Marcas y propiedad intelectual	Marcas	Búsqueda de antecedentes de marca	MVP	Fijo	400	800	Tasa si aplica	2 a 5 días hábiles	No	No
+Marcas y propiedad intelectual	Marcas	Registro de marca	Evaluar	Variable	2500	5000	Tasas del registro de propiedad intelectual, publicación	Varios meses	No	Sí
+Marcas y propiedad intelectual	Marcas	Registro de nombre comercial	Fase 2	Variable	2000	4000	Tasas y publicación	Varios meses	No	Sí
+Marcas y propiedad intelectual	Marcas	Registro de señal o expresión de publicidad	Fase 2	Variable	2000	4000	Tasas y publicación	Varios meses	No	Sí
+Marcas y propiedad intelectual	Marcas	Renovación de marca	Fase 2	Fijo	1500	3000	Tasa de renovación	1 a 2 meses	No	Sí
+Marcas y propiedad intelectual	Marcas	Oposición a registro de marca de un tercero	Evaluar	Personalizado	3000	8000	Tasas	Meses	No	Sí
+Marcas y propiedad intelectual	Marcas	Traspaso o licencia de uso de marca	Fase 2	Variable	2000	5000	Tasas de inscripción	1 a 2 meses	Depende	Sí
+Marcas y propiedad intelectual	Marcas	Vigilancia de marca (monitoreo anual)	Evaluar	Fijo	1500	3000	Ninguno	Anual	No	No
+Marcas y propiedad intelectual	Marcas	Marca colectiva, de certificación o denominación de origen	Evaluar	Personalizado			Tasas	Meses	No	Sí
+Marcas y propiedad intelectual	Derechos de autor y patentes	Registro de derechos de autor (obras y software)	Fase 2	Fijo	1500	3000	Tasa del registro	1 a 2 meses	No	Sí
+Marcas y propiedad intelectual	Derechos de autor y patentes	Patentes y diseños industriales	Evaluar	Personalizado			Tasas, peritaje técnico	Años	No	Sí
+Resolución de conflictos	Para empezar	Evaluación inicial de caso	MVP	Fijo	500	1500	Ninguno	2 a 3 días hábiles	No	No
+Resolución de conflictos	Civil y mercantil	Litigio civil y mercantil	Evaluar	Personalizado			Gastos judiciales, peritajes	Meses o años	No	No
+Resolución de conflictos	Civil y mercantil	Cobro extrajudicial	MVP	Variable	1000	3000	Ninguno	2 a 6 semanas	No	No
+Resolución de conflictos	Civil y mercantil	Cobro judicial (juicio ejecutivo)	Evaluar	Personalizado			Gastos judiciales, embargos	Meses	No	No
+Resolución de conflictos	Civil y mercantil	Desocupación de inmueble (inquilino que no se quiere salir)	MVP	Personalizado	5000	15000	Costas judiciales	Depende del juzgado	No	No
+Resolución de conflictos	Civil y mercantil	Disputas societarias	Evaluar	Personalizado			Variables	Meses	No	No
+Resolución de conflictos	Civil y mercantil	Arbitraje	Evaluar	Personalizado			Honorarios del tribunal y del centro	Meses	No	No
+Resolución de conflictos	Civil y mercantil	Negociación y mediación	Fase 2	Variable			Honorarios del mediador si aplica	Semanas	No	No
+Resolución de conflictos	Civil y mercantil	Recurso de casación civil	Nuevo	Personalizado			Gastos judiciales	Meses	No	No
+Resolución de conflictos	Laboral	Litigio laboral (defensa del empleador)	Evaluar	Personalizado			Gastos judiciales	Meses	No	No
+Resolución de conflictos	Constitucional	Amparo e inconstitucionalidad	Evaluar	Personalizado	1500		Gastos judiciales	Meses	No	No
+Resolución de conflictos	Penal (delitos económicos)	Denuncia o querella por delitos contra la empresa (estafa, apropiación, falsedad)	Evaluar	Personalizado			Gastos judiciales	Meses	No	No
+Resolución de conflictos	Penal (delitos económicos)	Defensa penal de empresas y directivos	Evaluar	Personalizado			Gastos judiciales	Meses o años	No	No
+Resolución de conflictos	Administrativo y tributario	Defensa ante la SAT (ajustes, multas y cobros)	Nuevo	Personalizado			Ninguno	Semanas o meses	No	No
+Resolución de conflictos	Administrativo y tributario	Defensa ante instituciones de gobierno (sanciones y resoluciones)	Nuevo	Personalizado			Ninguno	Semanas o meses	No	No
+Resolución de conflictos	Administrativo y tributario	Recurso de revocatoria	Nuevo	Personalizado			Ninguno	Plazos cortos: actúa pronto	No	No
+Resolución de conflictos	Administrativo y tributario	Recurso de reposición	Nuevo	Personalizado			Ninguno	Plazos cortos: actúa pronto	No	No
+Resolución de conflictos	Administrativo y tributario	Contencioso administrativo	Evaluar	Personalizado			Gastos judiciales	Meses o años	No	No
+Resolución de conflictos	Administrativo y tributario	Recurso de casación en lo contencioso administrativo	Nuevo	Personalizado			Gastos judiciales	Meses	No	No
+Bancario y financiero	Créditos y garantías	Contrato de préstamo o mutuo con garantía	Fase 2	Variable	2500	8000	Inscripción de garantía si aplica	3 a 10 días hábiles	Depende	Depende
+Bancario y financiero	Créditos y garantías	Contrato de prenda	Nuevo	Personalizado			Inscripción de la garantía, si aplica	A definir con el abogado	Depende	Depende
+Bancario y financiero	Créditos y garantías	Inscripción de garantía mobiliaria	Fase 2	Variable	1500	4000	Tasas del Registro de Garantías Mobiliarias	1 a 2 semanas	Depende	Sí
+Bancario y financiero	Deudas	Reconocimiento de deuda	MVP	Fijo	1000	2500	Timbres	2 a 4 días hábiles	Por validar	No
+Bancario y financiero	Deudas	Convenio de reestructuración de deuda	Fase 2	Variable	3000	10000	Timbres	1 a 2 semanas	Depende	Depende
+Notarial y general	Trámites notariales más comunes	Legalización de documentos (copias)	Nuevo	Fijo	100	300	Timbres	1 a 2 días hábiles	Sí	No
+Notarial y general	Trámites notariales más comunes	Legalización de firmas y actas notariales simples	MVP	Fijo	150	500	Timbres	1 a 2 días hábiles	Sí	No
+Notarial y general	Trámites notariales más comunes	Declaración jurada	Nuevo	Fijo	300	800	Timbres	1 a 3 días hábiles	Sí	No
+Notarial y general	Trámites notariales más comunes	Acuerdo de confidencialidad	MVP	Fijo	600	1500	Ninguno	1 a 2 días hábiles	No	No
+Notarial y general	Trámites notariales más comunes	Protocolización de documentos del extranjero	Fase 2	Variable	1000	3000	Timbres, traducción si aplica	1 a 2 semanas	Sí	No
+Notarial y general	Trámites notariales más comunes	Carta de abogado (requerimiento o respuesta)	MVP	Fijo	500	1000	Ninguno	1 a 3 días hábiles	No	No

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getActiveSlugs, getService } from "@/lib/catalog";
 import { QuoteForm } from "@/components/quote-form";
+import { TrustNote } from "@/components/trust-note";
 import { formForService } from "@/lib/intake/forms";
 
 export async function generateStaticParams() {
@@ -42,11 +43,11 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
       <nav className="text-sm text-ink-soft">
         <Link href="/servicios" className="hover:text-ink">Servicios</Link>
         <span className="mx-2">/</span>
-        <Link href={`/servicios#${s.category.slug}`} className="hover:text-ink">{s.category.name}</Link>
+        <Link href={`/areas/${s.category.slug}`} className="hover:text-ink">{s.category.name}</Link>
         {s.area && (
           <>
             <span className="mx-2">/</span>
-            <Link href={`/servicios#${s.area.slug}`} className="hover:text-ink">{s.area.name}</Link>
+            <Link href={`/areas/${s.category.slug}#${s.area.slug}`} className="hover:text-ink">{s.area.name}</Link>
           </>
         )}
       </nav>
@@ -54,6 +55,7 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
       <header className="mt-4 max-w-3xl">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{s.name}</h1>
         <p className="mt-3 text-lg leading-relaxed text-ink-soft">{s.description}</p>
+        <TrustNote className="mt-3" />
         <div className="mt-4 flex flex-wrap gap-2">
           <span className="rounded-full bg-paper px-3 py-1 text-xs font-medium ring-1 ring-line">⏱ {s.estimatedTime}</span>
           {flags.map((f) => (

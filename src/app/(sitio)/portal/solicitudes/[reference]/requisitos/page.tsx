@@ -7,6 +7,7 @@ import { db, requestIntakes, serviceRequests, services } from "@/db";
 import { requireUser } from "@/lib/session";
 import { formForService, prefillFor } from "@/lib/intake/forms";
 import { IntakeWizard } from "@/components/intake-wizard";
+import { paymentInfoForRequest } from "@/lib/payments";
 
 export const metadata: Metadata = { title: "Requisitos", robots: { index: false } };
 
@@ -31,6 +32,7 @@ async function Requisitos({ params }: PageProps<"/portal/solicitudes/[reference]
   const form = formForService(row.slug);
   if (!form) notFound();
   const [intake] = await db.select().from(requestIntakes).where(eq(requestIntakes.requestId, row.id)).limit(1);
+  const pay = await paymentInfoForRequest(reference);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -47,6 +49,8 @@ async function Requisitos({ params }: PageProps<"/portal/solicitudes/[reference]
         initial={intake?.answers ?? prefillFor(form, row.slug)}
         initialWantsCall={intake?.wantsCall ?? false}
         submitted={intake?.status === "enviado"}
+        payNext={!!pay?.due && !pay.due.existing}
+        reviewNote={intake?.status === "por_corregir" ? intake.reviewNote : null}
       />
     </div>
   );

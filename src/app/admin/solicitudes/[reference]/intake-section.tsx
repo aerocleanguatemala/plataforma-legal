@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { db, requestIntakes } from "@/db";
 import { formById } from "@/lib/intake/forms";
 import { progress, summarize, unsureLabels, type SummaryItem } from "@/lib/intake/logic";
+import { ActionForm } from "@/components/action-form";
+import { approve, askCorrections } from "./phase-actions";
 
 const fmt = (d: Date) => d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
 
@@ -33,9 +35,35 @@ export async function IntakeSection({ requestId, formId }: { requestId: string; 
             intake.status === "enviado" ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-amber-50 text-amber-900 ring-amber-200"
           }`}
         >
-          {intake.status === "enviado" ? `Enviados ${fmt(intake.submittedAt!)}` : `Borrador · ${prog.done} de ${prog.total} pasos`}
+          {intake.approvedAt
+            ? `Completos · confirmados ${fmt(intake.approvedAt)}`
+            : intake.status === "por_corregir"
+              ? "Esperando correcciones del cliente"
+              : intake.status === "enviado"
+                ? `Enviados ${fmt(intake.submittedAt!)}`
+                : `Borrador · ${prog.done} de ${prog.total} pasos`}
         </span>
       </div>
+      {intake.status === "por_corregir" && intake.reviewNote && (
+        <p className="mt-3 rounded-lg bg-paper p-3 text-sm ring-1 ring-line">
+          <span className="font-medium">Le pediste:</span> {intake.reviewNote}
+        </p>
+      )}
+      {intake.status === "enviado" && !intake.approvedAt && (
+        <div className="mt-3 grid gap-3 rounded-xl bg-paper p-4 ring-1 ring-line sm:grid-cols-2">
+          <ActionForm action={approve} submitLabel="Datos completos ✓" buttonClassName="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">
+            <input type="hidden" name="requestId" value={requestId} />
+            <p className="text-sm text-ink-soft">Revisaste todo y está bien. El trámite pasa a la siguiente fase y el cliente recibe un aviso.</p>
+          </ActionForm>
+          <ActionForm action={askCorrections} submitLabel="Pedir que complete datos" buttonClassName="rounded-lg px-4 py-2 text-sm font-medium text-amber-900 ring-1 ring-amber-300 hover:bg-amber-50">
+            <input type="hidden" name="requestId" value={requestId} />
+            <label className="block text-sm">
+              <span className="text-ink-soft">¿Qué falta o hay que corregir? (lo ve el cliente)</span>
+              <textarea name="note" rows={3} className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand" placeholder="Ej.: Falta la foto del DPI (ambos lados) de Juan Pérez." />
+            </label>
+          </ActionForm>
+        </div>
+      )}
       {intake.consentAt && <p className="mt-1 text-xs text-ink-soft">Autorizó compartir la información el {fmt(intake.consentAt)}.</p>}
       {(intake.wantsCall || unsure.length > 0) && (
         <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950 ring-1 ring-amber-200">

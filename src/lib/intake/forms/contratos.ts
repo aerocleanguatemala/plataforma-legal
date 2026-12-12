@@ -33,12 +33,22 @@ export const contrato: IntakeForm = {
     "acuerdo-de-confidencialidad",
     "contrato-individual-de-trabajo",
     "transaccion-o-finiquito",
+    "contrato-de-franquicia",
+    "contrato-de-transporte",
+    "contrato-de-consignacion",
+    "otro-contrato-mercantil",
+    "otro-contrato-civil",
   ],
   summary: ["Tu papel y quién firma", "Nombre de la otra parte (sin datos personales)", "Qué se acuerda, monto, forma de pago y plazo", "Condiciones especiales y borradores anteriores"],
   prefill: {
     "acuerdo-de-confidencialidad": { contrato: { tipo: "confidencialidad" } },
     "contrato-individual-de-trabajo": { contrato: { tipo: "trabajo" } },
     "transaccion-o-finiquito": { contrato: { tipo: "transaccion" } },
+    "contrato-de-franquicia": { contrato: { tipo: "franquicia" } },
+    "contrato-de-transporte": { contrato: { tipo: "transporte" } },
+    "contrato-de-consignacion": { contrato: { tipo: "consignacion" } },
+    "otro-contrato-mercantil": { contrato: { tipo: "otro" } },
+    "otro-contrato-civil": { contrato: { tipo: "otro" } },
   },
   steps: [
     {
@@ -55,6 +65,9 @@ export const contrato: IntakeForm = {
             { value: "confidencialidad", label: "Confidencialidad" },
             { value: "trabajo", label: "Contrato de trabajo" },
             { value: "transaccion", label: "Transacción o finiquito" },
+            { value: "franquicia", label: "Franquicia" },
+            { value: "transporte", label: "Transporte de mercadería o personas" },
+            { value: "consignacion", label: "Consignación", help: "Entregas mercadería para que otro la venda y te pague lo vendido." },
             { value: "otro", label: "Otro contrato" },
           ],
         },
@@ -226,8 +239,17 @@ export const acuerdoAccionistas: IntakeForm = {
 
 export const cartaIntencion: IntakeForm = {
   id: "carta-intencion",
-  title: "Datos para la carta de intención",
-  services: ["carta-de-intencion-loi-o-term-sheet"],
+  title: "Datos de la operación",
+  services: [
+    "carta-de-intencion-loi-o-term-sheet",
+    "due-diligence-legal-revision-antes-de-comprar-o-invertir",
+    "contrato-de-compraventa-de-acciones-o-de-una-empresa",
+    "joint-venture-o-alianza-estrategica",
+  ],
+  prefill: {
+    "contrato-de-compraventa-de-acciones-o-de-una-empresa": { operacion: { tipo: "acciones" } },
+    "joint-venture-o-alianza-estrategica": { operacion: { tipo: "alianza" } },
+  },
   summary: ["Tipo de operación y partes", "Valor estimado y forma de pago", "Si es vinculante, exclusividad y confidencialidad"],
   steps: [
     {

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { TrustNote } from "@/components/trust-note";
+import { RubroGrid } from "@/components/rubro-grid";
 import { getCatalog, getNeeds } from "@/lib/catalog";
 import { NeedGrid } from "@/components/need-grid";
 import { cacheLife, cacheTag } from "next/cache";
@@ -34,6 +36,7 @@ export default async function Home() {
             Cotiza en minutos, sabe exactamente qué pagas y a quién, y da seguimiento a tu trámite desde un solo lugar.
             Abogados reales revisan cada solicitud.
           </p>
+          <TrustNote className="mt-5" />
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#necesito" className="rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black">
               ¿Qué necesitas?
@@ -59,18 +62,8 @@ export default async function Home() {
             <h2 className="text-2xl font-semibold tracking-tight">Servicios por área</h2>
             <Link href="/servicios" className="text-sm font-medium text-brand">Todos los servicios →</Link>
           </div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {catalog.map((c) => (
-              <Link
-                key={c.id}
-                href={`/servicios#${c.slug}`}
-                className="flex flex-col rounded-2xl border border-line bg-white p-5 transition hover:border-ink/20 hover:shadow-lg hover:shadow-ink/5"
-              >
-                <h3 className="font-semibold">{c.name}</h3>
-                <p className="mt-1 flex-1 text-sm text-ink-soft">{c.description}</p>
-                <p className="mt-4 text-xs font-medium text-ink-soft">{c.count} servicios</p>
-              </Link>
-            ))}
+          <div className="mt-6">
+            <RubroGrid rubros={catalog} />
           </div>
         </div>
       </section>

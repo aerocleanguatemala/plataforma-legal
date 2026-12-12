@@ -14,6 +14,8 @@ import { coveringAllowances, hasBalance } from "@/lib/subscriptions/period";
 import { getCreditForRequest, getOpenSubscriptionForClient, SUBSCRIPTION_STATUS_LABELS } from "@/lib/subscriptions/data";
 import { CaseSection } from "./case-section";
 import { IntakeSection } from "./intake-section";
+import { PaymentSection } from "./payment-section";
+import { PhaseSection } from "./phase-section";
 import { formForService } from "@/lib/intake/forms";
 import { addNote, assignRequest, changeStatus, saveConflictCheck, setDocumentVisibility } from "./actions";
 
@@ -118,6 +120,7 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
             </div>
           </section>
 
+          <PhaseSection requestId={r.id} box={box} />
           <IntakeSection requestId={r.id} formId={formForService(data.serviceSlug)?.id ?? null} />
 
           {isLitigation && (
@@ -284,6 +287,7 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
         </div>
 
         <aside className="min-w-0 space-y-6">
+          <PaymentSection requestId={r.id} serviceName={data.serviceName} box={box} />
           <section className={box}>
             <h2 className="font-semibold">Estado</h2>
             <ActionForm action={changeStatus} submitLabel="Guardar estado" className="mt-3 text-sm">
@@ -365,6 +369,15 @@ function describe(type: string, d: Record<string, unknown>) {
   const st = (s: unknown) => STATUS_LABELS[s as keyof typeof STATUS_LABELS] ?? String(s);
   switch (type) {
     case "creada": return "Solicitud recibida";
+    case "pago_recibido": return `${d.parte === "anticipo" ? "Anticipo (50 %)" : d.parte === "saldo" ? "Saldo" : "Pago con tarjeta"} recibido: ${formatMoney(Number(d.amount), String(d.currency ?? "GTQ"))}${d.cuotas ? ` en ${d.cuotas} cuotas` : ""}`;
+    case "fase": return d.accion === "hecha" ? `Fase completada: ${d.fase}` : `Empezó la fase: ${d.fase}`;
+    case "retraso": return `Aviso de retraso (${d.fase}): ${d.motivo}`;
+    case "firma_agendada": return `Firma agendada: ${new Date(String(d.fecha)).toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" })} · ${d.forma}`;
+    case "comprobante": return `Comprobante compartido (${d.fase}): ${d.fileName}`;
+    case "faltan_datos": return `Se pidió completar datos: ${d.nota}`;
+    case "datos_aprobados": return "Datos confirmados como completos";
+    case "cobro_enviado": return `Cobro enviado al cliente: ${formatMoney(Number(d.amount), String(d.currency ?? "GTQ"))}`;
+    case "cobro_cancelado": return "Cobro pendiente cancelado";
     case "estado_cambiado": return `Estado: ${st(d.de)} → ${st(d.a)}`;
     case "documento": return `Documento en el portal: ${d.fileName}`;
     case "documento_generado": return `Documento generado: ${d.fileName}${d.borrador ? " (borrador)" : ""}`;

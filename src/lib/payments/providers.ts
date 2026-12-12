@@ -1,0 +1,92 @@
+/**
+ * Pasarelas de pago. Se elige con PAYMENT_PROVIDER:
+ * - vacío o "prueba": pago simulado dentro del sitio, no cobra nada (para demostraciones).
+ * - "recurrente": Recurrente (Guatemala). Requiere RECURRENTE_SECRET_KEY y, para los avisos, RECURRENTE_WEBHOOK_SECRET.
+ * Para agregar otra pasarela (p. ej. la de un banco): implementar PaymentProvider y registrarla en providerFor().
+ */
+export type CheckoutStatus = "paid" | "unpaid" | "in_progress" | "expired";
+
+export type CheckoutInput = {
+  paymentId: string;
+  description: string;
+  amountCents: number;
+  currency: string;
+  successUrl: string;
+  cancelUrl: string;
+  /** Cobro mensual automático (planes). */
+  recurringMonthly?: boolean;
+};
+
+export interface PaymentProvider {
+  name: "prueba" | "recurrente";
+  /** Texto para el cliente junto al botón de pago. */
+  label: string;
+  createCheckout(input: CheckoutInput): Promise<{ checkoutId: string; url: string }>;
+  getCheckoutStatus(checkoutId: string): Promise<CheckoutStatus>;
+}
+
+/** Monto mínimo que aceptan las pasarelas en quetzales (Q 5.00). */
+export const MIN_CENTS = 500;
+
+const prueba: PaymentProvider = {
+  name: "prueba",
+  label: "Modo de prueba: no se hace ningún cobro real.",
+  async createCheckout({ paymentId }) {
+    return { checkoutId: `prueba_${paymentId}`, url: `/pagar/prueba/${paymentId}` };
+  },
+  // En modo de prueba el pago se marca al confirmar la pantalla simulada; aquí no hay nada que consultar.
+  async getCheckoutStatus() {
+    return "unpaid";
+  },
+};
+
+const RECURRENTE_API = "https://app.recurrente.com/api";
+
+function recurrenteKey() {
+  const key = process.env.RECURRENTE_SECRET_KEY;
+  if (!key) throw new Error("Falta RECURRENTE_SECRET_KEY");
+  return key;
+}
+
+const recurrente: PaymentProvider = {
+  name: "recurrente",
+  label: "Pago seguro con tarjeta a través de Recurrente.",
+  async createCheckout(i) {
+    const item: Record<string, unknown> = {
+      name: i.description.slice(0, 120),
+      amount_in_cents: i.amountCents,
+      currency: i.currency,
+      quantity: 1,
+    };
+    if (i.recurringMonthly) Object.assign(item, { charge_type: "recurring", billing_interval: "month", billing_interval_count: 1 });
+    const res = await fetch(`${RECURRENTE_API}/checkouts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-SECRET-KEY": recurrenteKey(), "Idempotency-Key": i.paymentId },
+      body: JSON.stringify({ items: [item], success_url: i.successUrl, cancel_url: i.cancelUrl, metadata: i.paymentId }),
+    });
+    if (!res.ok) throw new Error(`Recurrente respondió ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const data = (await res.json()) as { id?: string; checkout_url?: string };
+    if (!data.id || !data.checkout_url) throw new Error("Recurrente no devolvió el enlace de pago");
+    return { checkoutId: data.id, url: data.checkout_url };
+  },
+  async getCheckoutStatus(checkoutId) {
+    const res = await fetch(`${RECURRENTE_API}/checkouts/${encodeURIComponent(checkoutId)}`, {
+      headers: { "X-SECRET-KEY": recurrenteKey() },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Recurrente respondió ${res.status}`);
+    const { status } = (await res.json()) as { status?: string };
+    if (status === "paid") return "paid";
+    if (status === "payment_in_progress") return "in_progress";
+    if (status === "expired") return "expired";
+    return "unpaid";
+  },
+};
+
+export function providerName(): PaymentProvider["name"] {
+  return process.env.PAYMENT_PROVIDER === "recurrente" ? "recurrente" : "prueba";
+}
+
+export function providerFor(name: string = providerName()): PaymentProvider {
+  return name === "recurrente" ? recurrente : prueba;
+}
