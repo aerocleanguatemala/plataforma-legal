@@ -34,7 +34,16 @@ async function Subscribe({ params }: PageProps<"/planes/[slug]">) {
       </p>
       <ul className="mt-5 space-y-1 text-sm">
         {plan.allowances.map((a) => <li key={a.id}>• {a.quantity ?? "Sin límite"} al mes: {a.name}</li>)}
+        {plan.features.map((f) => <li key={f}>✓ {f}</li>)}
       </ul>
+      {plan.restrictions.length > 0 && (
+        <div className="mt-4 rounded-xl bg-paper p-3 text-sm text-ink-soft ring-1 ring-line">
+          <p className="font-medium text-ink">Aplican restricciones</p>
+          <ul className="mt-1 list-inside list-disc space-y-1">
+            {plan.restrictions.map((r) => <li key={r}>{r}</li>)}
+          </ul>
+        </div>
+      )}
       <SubscribeForm planId={plan.id} name={user.name} email={user.email} />
     </>
   );

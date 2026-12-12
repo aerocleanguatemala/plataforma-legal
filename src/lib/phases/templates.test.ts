@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { phasesFor } from "./templates";
+import { isNotarialService, phasesFor } from "./templates";
 
 describe("fases por servicio", () => {
   it("sociedad: datos, revisión, escritura, firma, Registro y entrega", () => {
@@ -20,5 +20,15 @@ describe("fases por servicio", () => {
       expect(list.at(-1)!.kind).toBe("entrega");
       expect(new Set(list.map((p) => p.key)).size).toBe(list.length);
     }
+  });
+
+  it("documentos notariales: firma ante notario; con registro, comprobante e inscripción", () => {
+    const mandato = phasesFor("mandato-especial", "corporativo", false).map((p) => p.key);
+    expect(mandato).toEqual(["datos", "revision", "redaccion", "firma", "ingreso", "inscripcion", "entrega"]);
+    const decl = phasesFor("declaracion-jurada", "notarial", false);
+    expect(decl.map((p) => p.key)).toEqual(["datos", "revision", "redaccion", "firma", "entrega"]);
+    expect(phasesFor("contrato-de-distribucion", "contratos-mercantiles", false).some((p) => p.kind === "firma")).toBe(false);
+    expect(isNotarialService("constitucion-de-sociedad-anonima")).toBe(true);
+    expect(isNotarialService("acuerdo-de-confidencialidad")).toBe(false);
   });
 });

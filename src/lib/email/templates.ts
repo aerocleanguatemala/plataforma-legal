@@ -132,4 +132,12 @@ export const templates = {
       [`Un cliente de "${p.serviceName}" pidió que un abogado lo llame para ayudarle con sus requisitos.`],
       { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}#requisitos` },
     ),
+
+  firmaPropuesta: (p: { reference: string }) =>
+    compose(
+      `Cliente propuso fechas de firma: ${p.reference}`,
+      "Hola:",
+      ["El cliente eligió cuándo y dónde le queda bien firmar. Confirma la fecha en el panel para que le llegue el aviso."],
+      { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}#fases` },
+    ),
 };

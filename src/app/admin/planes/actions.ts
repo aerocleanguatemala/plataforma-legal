@@ -27,6 +27,7 @@ const schema = z.object({
     .regex(/^(\d{1,6}(\.\d{1,2})?)?$/, "Precio inválido: usa números, por ejemplo 1500 o 1500.50.")
     .transform((v) => (v ? Math.round(Number(v) * 100) : null)),
   features: z.string().max(3000).transform((v) => v.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 20)),
+  restrictions: z.string().max(3000).optional().default("").transform((v) => v.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 20)),
   isDraft: z.literal("on").optional().transform(Boolean),
   active: z.literal("on").optional().transform(Boolean),
   sortOrder: z.coerce.number().int().min(0).max(999),
@@ -60,7 +61,7 @@ export async function savePlan(_prev: PlanState, fd: FormData): Promise<PlanStat
     if (exists) return { error: "Ya existe un plan con ese nombre." };
     const [created] = await db
       .insert(subscriptionPlans)
-      .values({ slug, name: data.name, description: data.description, priceMonthly: data.price, features: data.features, isDraft: data.isDraft, active: data.active, sortOrder: data.sortOrder })
+      .values({ slug, name: data.name, description: data.description, priceMonthly: data.price, features: data.features, restrictions: data.restrictions, isDraft: data.isDraft, active: data.active, sortOrder: data.sortOrder })
       .returning({ id: subscriptionPlans.id });
     planId = created.id;
   } else {
@@ -83,7 +84,7 @@ export async function savePlan(_prev: PlanState, fd: FormData): Promise<PlanStat
     if (id !== "nuevo") {
       await tx
         .update(subscriptionPlans)
-        .set({ name: data.name, description: data.description, priceMonthly: data.price, features: data.features, isDraft: data.isDraft, active: data.active, sortOrder: data.sortOrder, updatedAt: new Date() })
+        .set({ name: data.name, description: data.description, priceMonthly: data.price, features: data.features, restrictions: data.restrictions, isDraft: data.isDraft, active: data.active, sortOrder: data.sortOrder, updatedAt: new Date() })
         .where(eq(subscriptionPlans.id, planId));
     }
     if (removed.length) await tx.delete(planAllowances).where(inArray(planAllowances.id, removed.map((r) => r.id)));

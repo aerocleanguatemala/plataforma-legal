@@ -6,6 +6,9 @@ import Link from "next/link";
 import { caseDeadlines, caseFiles, db, documents, requestEvents, requestIntakes, requestNotes, serviceRequests, services, user as users } from "@/db";
 import { getPhases } from "@/lib/phases";
 import { PhaseTracker } from "@/components/phase-tracker";
+import { SigningCoordinator } from "@/components/signing-coordinator";
+import { paymentInfoForRequest } from "@/lib/payments";
+import { proposeSigningAction } from "./actions";
 import { formForService } from "@/lib/intake/forms";
 import { progress } from "@/lib/intake/logic";
 import { formatDue, KIND_LABELS } from "@/lib/cases/format";
@@ -27,7 +30,7 @@ export default function Page(props: PageProps<"/portal/solicitudes/[reference]">
   );
 }
 
-const CLIENT_EVENTS = ["fase", "retraso", "firma_agendada", "comprobante", "faltan_datos", "datos_aprobados", "pago_recibido", "cobro_enviado", "creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa", "requisitos", "llamada_pedida"];
+const CLIENT_EVENTS = ["listo_para_firma", "firma_propuesta", "fase", "retraso", "firma_agendada", "comprobante", "faltan_datos", "datos_aprobados", "pago_recibido", "cobro_enviado", "creada", "estado_cambiado", "documento", "credito_usado", "credito_devuelto", "etapa", "requisitos", "llamada_pedida"];
 
 const fmtDate = (d: Date) =>
   d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" });
@@ -51,10 +54,12 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
 
   // El cliente solo ve eventos pensados para él; asignaciones y revisiones de conflictos son internas.
   const form = formForService(row.serviceSlug);
-  const [phases, lawyer] = await Promise.all([
+  const [phases, lawyer, payInfo] = await Promise.all([
     getPhases(r.id),
     r.assignedTo ? db.select({ name: users.name }).from(users).where(eq(users.id, r.assignedTo)).limit(1).then((x) => x[0] ?? null) : null,
+    paymentInfoForRequest(r.reference),
   ]);
+  const firmaPhase = phases.find((p) => p.kind === "firma" && p.status === "en_curso") ?? null;
   const [events, docs, messages, caseFile, upcoming, intake] = await Promise.all([
     db
       .select()
@@ -120,7 +125,23 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
         </section>
       )}
       <RequestPaymentBox reference={r.reference} />
-      <PhaseTracker phases={phases} lawyer={lawyer} docHref={(id) => `/portal/documentos/${id}`} docNames={docNames} />
+      <PhaseTracker
+        phases={phases}
+        lawyer={lawyer}
+        docHref={(id) => `/portal/documentos/${id}`}
+        docNames={docNames}
+        signingSlot={
+          firmaPhase ? (
+            <SigningCoordinator
+              reference={r.reference}
+              action={proposeSigningAction}
+              sent={firmaPhase.signingRequest ?? null}
+              scheduled={!!firmaPhase.scheduledAt}
+              payFirstHref={payInfo?.due ? `/pagar/${r.reference}` : null}
+            />
+          ) : null
+        }
+      />
       {(caseFile?.stageVisibleToClient && caseFile.stage) || upcoming.length > 0 ? (
         <section className="mt-6 rounded-2xl border border-line p-5 text-sm" id="avance">
           {caseFile?.stageVisibleToClient && caseFile.stage && (
@@ -239,8 +260,10 @@ function describe(type: string, data: Record<string, unknown>) {
   if (type === "creada") return "Solicitud recibida";
   if (type === "fase") return data.accion === "hecha" ? `Fase completada: ${data.fase}` : `Empezó la fase: ${data.fase}`;
   if (type === "retraso") return `Aviso sobre los tiempos (${data.fase}): ${data.motivo}`;
+  if (type === "listo_para_firma") return "Tu documento ya está listo para firma";
+  if (type === "firma_propuesta") return `Enviaste tus opciones para la firma: ${data.opciones}`;
   if (type === "firma_agendada")
-    return `Firma agendada: ${new Date(String(data.fecha)).toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" })}${data.forma ? ` · ${data.forma}` : ""}`;
+    return `Firma confirmada: ${new Date(String(data.fecha)).toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" })}${data.forma ? ` · ${data.forma}` : ""}`;
   if (type === "comprobante") return `Comprobante disponible: ${data.fileName}`;
   if (type === "faltan_datos") return "Tu abogado pidió completar o corregir datos";
   if (type === "datos_aprobados") return "Tus datos están completos";

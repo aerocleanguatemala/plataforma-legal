@@ -372,6 +372,8 @@ function describe(type: string, d: Record<string, unknown>) {
     case "pago_recibido": return `${d.parte === "anticipo" ? "Anticipo (50 %)" : d.parte === "saldo" ? "Saldo" : "Pago con tarjeta"} recibido: ${formatMoney(Number(d.amount), String(d.currency ?? "GTQ"))}${d.cuotas ? ` en ${d.cuotas} cuotas` : ""}`;
     case "fase": return d.accion === "hecha" ? `Fase completada: ${d.fase}` : `Empezó la fase: ${d.fase}`;
     case "retraso": return `Aviso de retraso (${d.fase}): ${d.motivo}`;
+    case "listo_para_firma": return "Aviso al cliente: documento listo para firma";
+    case "firma_propuesta": return `El cliente propuso para la firma: ${d.opciones} (${d.forma === "visita" ? "visita del notario" : "en la oficina"})`;
     case "firma_agendada": return `Firma agendada: ${new Date(String(d.fecha)).toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium", timeStyle: "short" })} · ${d.forma}`;
     case "comprobante": return `Comprobante compartido (${d.fase}): ${d.fileName}`;
     case "faltan_datos": return `Se pidió completar datos: ${d.nota}`;

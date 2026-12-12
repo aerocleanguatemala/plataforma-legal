@@ -14,6 +14,7 @@ export function PlanEditor(props: {
   description: string;
   price: string;
   features: string;
+  restrictions: string;
   isDraft: boolean;
   active: boolean;
   sortOrder: number;
@@ -50,6 +51,10 @@ export function PlanEditor(props: {
         <label className="block sm:col-span-2">
           Otros beneficios (uno por línea)
           <textarea name="features" rows={3} defaultValue={props.features} className={field} placeholder="Respuesta en 24 horas hábiles" />
+        </label>
+        <label className="block sm:col-span-2">
+          Aplican restricciones (una por línea, se muestran al cliente)
+          <textarea name="restrictions" rows={3} defaultValue={props.restrictions} className={field} placeholder="En conflictos, el plan cubre la evaluación inicial; el juicio se cotiza aparte." />
         </label>
         <div className="flex flex-wrap gap-5 sm:col-span-2">
           <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={props.active} /> Visible en la página de planes</label>

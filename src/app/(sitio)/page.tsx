@@ -87,6 +87,7 @@ export default async function Home() {
                       <li key={a.id}>{a.quantity == null ? "Sin límite" : a.quantity} · {a.name}</li>
                     ))}
                   </ul>
+                  {p.restrictions.length > 0 && <p className="mt-3 text-xs text-white/60">Aplican restricciones.</p>}
                   <div className="mt-auto pt-6">
                     <Link href={`/planes/${p.slug}`} className="block rounded-xl bg-white px-5 py-3 text-center font-medium text-ink hover:bg-white/90">
                       Ver el plan

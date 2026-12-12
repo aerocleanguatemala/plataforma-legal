@@ -6,6 +6,7 @@ import { getActiveSlugs, getService } from "@/lib/catalog";
 import { QuoteForm } from "@/components/quote-form";
 import { TrustNote } from "@/components/trust-note";
 import { formForService } from "@/lib/intake/forms";
+import { isNotarialService } from "@/lib/phases/templates";
 
 export async function generateStaticParams() {
   const slugs = await getActiveSlugs();
@@ -58,6 +59,14 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
         <TrustNote className="mt-3" />
         <div className="mt-4 flex flex-wrap gap-2">
           <span className="rounded-full bg-paper px-3 py-1 text-xs font-medium ring-1 ring-line">⏱ {s.estimatedTime}</span>
+          {isNotarialService(s.slug) && (
+            <span
+              className="rounded-full bg-paper px-3 py-1 text-xs font-medium ring-1 ring-line"
+              title="Cuando el documento esté listo te avisamos y eliges cuándo y dónde firmar."
+            >
+              ✍️ Se firma en persona ante notario
+            </span>
+          )}
           {flags.map((f) => (
             <span key={f} className="rounded-full bg-paper px-3 py-1 text-xs font-medium ring-1 ring-line">{f}</span>
           ))}

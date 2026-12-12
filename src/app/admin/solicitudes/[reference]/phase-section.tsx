@@ -67,6 +67,27 @@ export async function PhaseSection({ requestId, box }: { requestId: string; box:
       {firma && firma.status !== "hecha" && (
         <div className="mt-4 border-t border-line pt-4">
           <h3 className="text-sm font-semibold">Coordinar la firma</h3>
+          {firma.status === "pendiente" && (
+            <p className="mt-1 text-xs text-ink-soft">Cuando completes la fase anterior, al cliente le llega &quot;Tu documento ya está listo para firma&quot; y puede proponer fechas.</p>
+          )}
+          {firma.status === "en_curso" && !firma.signingRequest && !firma.scheduledAt && (
+            <p className="mt-1 text-xs text-ink-soft">Avisamos al cliente que el documento está listo. Esperando que proponga fechas (o agéndala tú directamente).</p>
+          )}
+          {firma.signingRequest && (
+            <div className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950 ring-1 ring-emerald-200">
+              <p className="font-medium">Lo que propuso el cliente</p>
+              <ul className="mt-1 list-inside list-disc">
+                {firma.signingRequest.options.map((o) => (
+                  <li key={o}>{o}</li>
+                ))}
+              </ul>
+              <p className="mt-1">
+                {firma.signingRequest.mode === "oficina" ? "En nuestra oficina" : `Visita del notario: ${firma.signingRequest.address ?? ""}`}
+                {" · "}Firman: {firma.signingRequest.signers}
+              </p>
+              {firma.signingRequest.note && <p className="mt-1 text-emerald-900/80">Nota: {firma.signingRequest.note}</p>}
+            </div>
+          )}
           <ActionForm action={signing} submitLabel={firma.scheduledAt ? "Cambiar fecha de firma" : "Agendar firma"} className="mt-2 grid gap-3 sm:grid-cols-3">
             <input type="hidden" name="requestId" value={requestId} />
             <label className="text-sm">
@@ -75,7 +96,7 @@ export async function PhaseSection({ requestId, box }: { requestId: string; box:
             </label>
             <label className="text-sm">
               <span className="text-ink-soft">Forma</span>
-              <select name="mode" className={field} defaultValue="oficina">
+              <select name="mode" className={field} defaultValue={firma.signingRequest?.mode === "visita" ? "domicilio" : "oficina"}>
                 <option value="oficina">En nuestra oficina</option>
                 <option value="envio">Envío a firma</option>
                 <option value="domicilio">A domicilio u oficina del cliente</option>

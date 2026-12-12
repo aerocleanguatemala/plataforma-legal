@@ -48,6 +48,14 @@ export default async function Page() {
                 ))}
                 {p.features.map((f) => <li key={f}>✓ {f}</li>)}
               </ul>
+              {p.restrictions.length > 0 && (
+                <details className="mt-4 rounded-xl bg-paper p-3 text-xs text-ink-soft ring-1 ring-line">
+                  <summary className="cursor-pointer font-medium text-ink">Aplican restricciones</summary>
+                  <ul className="mt-2 list-inside list-disc space-y-1">
+                    {p.restrictions.map((r) => <li key={r}>{r}</li>)}
+                  </ul>
+                </details>
+              )}
               <div className="mt-auto pt-6">
                 <Link href={`/planes/${p.slug}`} className="block rounded-xl bg-ink px-5 py-3 text-center font-medium text-white hover:bg-black">
                   Quiero este plan

@@ -320,6 +320,8 @@ export const subscriptionPlans = pgTable("subscription_plans", {
   currency: varchar("currency", { length: 3 }).notNull().default("GTQ"),
   /** Beneficios que no son créditos (p. ej. "Respuesta en 24 h hábiles"). */
   features: text("features").array().notNull().default([]),
+  /** "Aplican restricciones": lo que el plan no cubre o cubre con límites (se muestra en /planes). */
+  restrictions: text("restrictions").array().notNull().default([]),
   isDraft: boolean("is_draft").notNull().default(true),
   /** Visible en /planes. */
   active: boolean("active").notNull().default(false),
@@ -547,6 +549,17 @@ export type Payment = typeof payments.$inferSelect;
  * Se copian de la plantilla del servicio (src/lib/phases) al crear la solicitud; el abogado las avanza.
  */
 export const phaseStatusEnum = pgEnum("phase_status", ["pendiente", "en_curso", "hecha"]);
+export type SigningRequest = {
+  /** "oficina" = en la oficina de la firma; "visita" = el notario va al lugar del cliente. */
+  mode: "oficina" | "visita";
+  address?: string;
+  /** Opciones de fecha y franja que propone el cliente ("2026-12-17 mañana"). */
+  options: string[];
+  signers: string;
+  note?: string;
+  sentAt: string;
+};
+
 export const requestPhases = pgTable(
   "request_phases",
   {
@@ -570,6 +583,8 @@ export const requestPhases = pgTable(
     /** Firma: fecha y forma (en la oficina, a domicilio, envío a firma). */
     scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
     scheduleDetail: text("schedule_detail"),
+    /** Firma: lo que propuso el cliente desde su portal (forma, lugar, fechas, quiénes firman). */
+    signingRequest: jsonb("signing_request").$type<SigningRequest>(),
     /** Comprobante adjunto (p. ej. el de ingreso al Registro Mercantil), compartido con el cliente. */
     documentId: uuid("document_id").references(() => documents.id, { onDelete: "set null" }),
   },

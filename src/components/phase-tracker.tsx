@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { RequestPhase } from "@/db";
 
 const fmtDateTime = (d: Date) => d.toLocaleString("es-GT", { timeZone: "America/Guatemala", dateStyle: "full", timeStyle: "short" });
@@ -9,11 +10,14 @@ export function PhaseTracker({
   lawyer,
   docHref,
   docNames,
+  signingSlot,
 }: {
   phases: RequestPhase[];
   lawyer: { name: string } | null;
   docHref: (id: string) => string;
   docNames: Record<string, string>;
+  /** Bloque para coordinar la firma, debajo de la fase de firma cuando está en curso. */
+  signingSlot?: ReactNode;
 }) {
   if (!phases.length) return null;
   const done = phases.filter((p) => p.status === "hecha").length;
@@ -66,10 +70,11 @@ export function PhaseTracker({
                 </p>
                 {p.scheduledAt && (
                   <p className="mt-2 rounded-lg bg-paper p-2.5 ring-1 ring-line">
-                    <span className="font-medium">Firma agendada:</span> {fmtDateTime(p.scheduledAt)}
+                    <span className="font-medium">Firma confirmada:</span> {fmtDateTime(p.scheduledAt)}
                     {p.scheduleDetail && <span className="block text-ink-soft">{p.scheduleDetail}</span>}
                   </p>
                 )}
+                {p.kind === "firma" && p.status === "en_curso" && signingSlot}
                 {p.documentId && (
                   <a href={docHref(p.documentId)} className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 font-medium text-emerald-900 ring-1 ring-emerald-200 hover:underline">
                     📄 {docNames[p.documentId] ?? "Ver comprobante"}

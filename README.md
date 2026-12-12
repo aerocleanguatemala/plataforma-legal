@@ -126,3 +126,11 @@ npx vitest run                    # pruebas del motor de cotización
 4. Registrarse con el correo de `ADMIN_INICIAL`: esa cuenta nace como admin y se le pide activar la verificación en dos pasos.
 
 `vercel.json` programa el resumen diario de agenda (7:00 a. m. de Guatemala). Sin proveedor de correo, los avisos quedan en `/admin/correos` y la recuperación de contraseña no llega.
+
+## Entrega 17: lista para firma y planes con precio
+
+- **Documentos notariales** (`src/lib/phases/templates.ts`, lista BORRADOR por validar): constituciones, modificaciones, mandatos, compraventa de inmueble, préstamo con garantía, prenda, donación, testamento, reconocimiento de deuda, declaración jurada, legalización de firmas, etc. Tienen fase "Firma ante notario" (y, si se inscriben, ingreso al registro e inscripción). En su ficha del catálogo dice "Se firma en persona ante notario".
+- Al empezar la fase de firma, al cliente le llega **"Tu documento ya está listo para firma"**. En su portal propone dónde (oficina o visita del notario), hasta 3 días con mañana/tarde, quiénes firman y una nota. Si tiene un pago pendiente, primero paga.
+- El abogado asignado (o los admin) recibe un correo, ve las opciones en la ficha y confirma la fecha con "Agendar firma"; el cliente ve "Firma confirmada".
+- **Planes**: Arranque Q1,500, Pyme Q4,500, Empresa Q7,000 al mes. Reuniones virtuales (en Pyme y Empresa pueden ser presenciales según disponibilidad). Nuevo campo "Aplican restricciones" (editable en /admin/planes). En litigio el plan cubre solo la evaluación inicial (y en Empresa la demanda inicial). `npm run planes-ejemplo -- --actualizar` aplica precios y textos a planes existentes.
+- Migración `0014_firma_y_restricciones`.

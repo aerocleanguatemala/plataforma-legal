@@ -51,6 +51,7 @@ async function Editor({ params }: PageProps<"/admin/planes/[id]">) {
         description={plan?.description ?? ""}
         price={plan?.priceMonthly == null ? "" : String(plan.priceMonthly / 100)}
         features={plan?.features.join("\n") ?? ""}
+        restrictions={plan?.restrictions.join("\n") ?? ""}
         isDraft={plan?.isDraft ?? true}
         active={plan?.active ?? false}
         sortOrder={plan?.sortOrder ?? 0}

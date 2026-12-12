@@ -10,11 +10,13 @@ import {
   serviceCategories,
   serviceRequests,
   services,
+  user as users,
   type RequestPhase,
+  type SigningRequest,
 } from "@/db";
 import { isLitigationCategory } from "@/db/data/rubros";
 import { formForService } from "@/lib/intake/forms";
-import { queueEmails } from "@/lib/email/send";
+import { adminEmails, queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
 import { phasesFor } from "./templates";
 
@@ -98,7 +100,15 @@ export async function advancePhase(requestId: string, actor: string, opts: { not
   });
   if (!out) return null;
   if (out.next?.kind === "entrega") await chargeBalanceIfNeeded(requestId, actor);
-  if (opts.notifyClient !== false)
+  if (out.next?.kind === "firma") {
+    // Aviso especial: el documento notarial ya está listo y el cliente coordina la firma desde su portal.
+    await db.insert(requestEvents).values({ requestId, type: "listo_para_firma", actor, data: { fase: out.next.label } });
+    await notify(
+      requestId,
+      "listo_para_firma",
+      "Tu documento ya está listo para firma. Entra a tu portal y dinos qué días te quedan bien y dónde prefieres firmar.",
+    );
+  } else if (opts.notifyClient !== false)
     await notify(requestId, "fase", out.next ? `Tu trámite avanzó a la fase "${out.next.label}".` : "Tu trámite quedó completado.");
   return out;
 }
@@ -189,7 +199,30 @@ export async function scheduleSigning(requestId: string, actor: string, at: Date
   if (!phase) return null;
   await db.update(requestPhases).set({ scheduledAt: at, scheduleDetail: detail }).where(eq(requestPhases.id, phase.id));
   await db.insert(requestEvents).values({ requestId, type: "firma_agendada", actor, data: { fecha: at.toISOString(), forma: detail } });
-  await notify(requestId, "firma_agendada", "Agendamos la firma de tu escritura. Revisa la fecha en tu portal.");
+  await notify(requestId, "firma_agendada", "Confirmamos la fecha de firma de tu documento. Revisa el día, la hora y el lugar en tu portal.");
+  return phase;
+}
+
+/**
+ * El cliente propone desde su portal cuándo y dónde firmar (solo con la fase de firma en curso).
+ * Se avisa al abogado asignado (o a los administradores) para que confirme la fecha.
+ */
+export async function proposeSigning(requestId: string, actor: string, req: Omit<SigningRequest, "sentAt">) {
+  const list = await getPhases(requestId);
+  const phase = list.find((p) => p.kind === "firma");
+  if (!phase || phase.status !== "en_curso") return null;
+  const value: SigningRequest = { ...req, sentAt: new Date().toISOString() };
+  await db.update(requestPhases).set({ signingRequest: value }).where(eq(requestPhases.id, phase.id));
+  await db.insert(requestEvents).values({ requestId, type: "firma_propuesta", actor, data: { opciones: req.options.join(" / "), forma: req.mode } });
+  const r = await clientOf(requestId);
+  if (r) {
+    const to = r.assignedTo
+      ? (await db.select({ email: users.email }).from(users).where(eq(users.id, r.assignedTo)).limit(1)).map((x) => x.email)
+      : await adminEmails();
+    await queueEmails(to.map((email) => ({ kind: "firma_propuesta", to: email, requestId, ...templates.firmaPropuesta({ reference: r.reference }) }))).catch((e) =>
+      console.error("aviso de firma", e),
+    );
+  }
   return phase;
 }
 

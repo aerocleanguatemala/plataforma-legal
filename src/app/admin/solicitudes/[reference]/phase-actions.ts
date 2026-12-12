@@ -67,7 +67,7 @@ export async function signing(_prev: FormState, fd: FormData): Promise<FormState
   const { requestId, when, mode, detail } = parsed.data;
   // La hora se escribe en hora de Guatemala (UTC-6, sin horario de verano).
   const at = new Date(`${when}:00-06:00`);
-  const label = { oficina: "En nuestra oficina", envio: "Te enviamos la escritura a firma", domicilio: "Vamos a tu oficina o domicilio" }[mode];
+  const label = { oficina: "En nuestra oficina", envio: "Te enviamos el documento a firma", domicilio: "Vamos a tu oficina o domicilio" }[mode];
   const out = await scheduleSigning(requestId, actorOf(staff), at, [label, detail].filter(Boolean).join(" · "));
   if (!out) return { error: "Este trámite no tiene fase de firma." };
   refresh();
