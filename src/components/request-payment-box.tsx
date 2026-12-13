@@ -18,7 +18,7 @@ export async function RequestPaymentBox({ reference }: { reference: string }) {
           </p>
           {info.paidTotal > 0 && <p className="mt-0.5 text-xs text-ink-soft">Ya pagaste {formatMoney(info.paidTotal, "GTQ")}.</p>}
         </div>
-        <Link href={`/pagar/${reference}`} className="rounded-xl bg-ink px-5 py-2.5 font-medium text-white hover:bg-black">
+        <Link href={`/pagar/${reference}`} className="rounded-sm bg-ink px-5 py-2.5 font-medium text-white hover:bg-black">
           Pagar con tarjeta
         </Link>
       </section>

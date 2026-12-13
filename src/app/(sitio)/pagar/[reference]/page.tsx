@@ -53,7 +53,7 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/[reference]">) {
           <p className="mt-1 text-ink-soft">
             Antes de pagar, completa los datos que necesita el abogado. Así empezamos a trabajar en cuanto pagues, sin idas y vueltas.
           </p>
-          <Link href={`/portal/solicitudes/${reference}/requisitos`} className="mt-3 inline-block rounded-xl bg-ink px-4 py-2 font-medium text-white">
+          <Link href={`/portal/solicitudes/${reference}/requisitos`} className="mt-3 inline-block rounded-sm bg-ink px-4 py-2 font-medium text-white">
             Completar mis datos
           </Link>
         </div>

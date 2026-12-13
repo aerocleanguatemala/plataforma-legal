@@ -49,7 +49,7 @@ export function PayChoice({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-xl bg-ink px-5 py-3.5 font-medium text-white hover:bg-black disabled:opacity-50"
+        className="w-full rounded-sm bg-ink px-5 py-3.5 font-medium text-white hover:bg-black disabled:opacity-50"
       >
         {pending ? "Abriendo el pago…" : `Pagar ${formatMoney(plan === "mitad" ? first : total, "GTQ")} con tarjeta`}
       </button>

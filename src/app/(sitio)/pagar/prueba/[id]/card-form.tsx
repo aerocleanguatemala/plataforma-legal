@@ -36,7 +36,7 @@ export function SimulatedCardForm({ paymentId }: { paymentId: string }) {
         </select>
       </label>
       {state.error && <p className="rounded-lg bg-red-50 p-3 text-red-800 ring-1 ring-red-200">{state.error}</p>}
-      <button type="submit" disabled={pending} className="w-full rounded-xl bg-ink px-5 py-3.5 font-medium text-white hover:bg-black disabled:opacity-50">
+      <button type="submit" disabled={pending} className="w-full rounded-sm bg-ink px-5 py-3.5 font-medium text-white hover:bg-black disabled:opacity-50">
         {pending ? "Procesando…" : "Pagar (prueba)"}
       </button>
       <p className="text-center text-xs text-ink-soft">4242 4242 4242 4242 aprueba · 4000 0000 0000 0002 rechaza</p>
