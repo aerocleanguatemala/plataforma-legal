@@ -148,3 +148,10 @@ npx vitest run                    # pruebas del motor de cotización
 - **Plan a la medida** y **/contacto**: formulario (se guarda en `contact_messages` y avisa a los admin), enlaces a WhatsApp y correo con `NEXT_PUBLIC_CONTACT_WHATSAPP` y `NEXT_PUBLIC_CONTACT_EMAIL` (PENDIENTE que la firma los dé). Bandeja en /admin/mensajes.
 - **Bancario**: cancelación de hipoteca o prenda, leasing, factoraje, fideicomiso de garantía, cesión de créditos (borrador). Ejecución de garantía en la vía de apremio va en Resolución de conflictos y se muestra también en Bancario ("Cobros y ejecuciones", `RELATED_SERVICES`).
 - Migración `0016_creditos_anuales_y_contacto`.
+
+## Entrega 20: revisión del catálogo (13 dic 2026)
+
+- Cada servicio tiene una explicación sencilla (`src/db/data/resumenes.ts`) y una tabla de **costos oficiales** separada de los honorarios (`src/db/data/costos-oficiales.ts`, con fuente por línea y marca "por confirmar").
+- Resolución de conflictos en ramas amplias: civil y mercantil, penal, administrativo, constitucional, laboral y fiscal. Los recursos sueltos se retiraron (`src/db/data/cambios-catalogo.ts`; se desactivan, no se borran).
+- 8 trámites nuevos en borrador; acuerdo de confidencialidad y carta de abogado cambiados de área; un duplicado retirado.
+- `npm run servicios-nuevos` aplica cambios de nombre, retiros, textos (solo en borradores) y entradas "¿Qué necesitas?".

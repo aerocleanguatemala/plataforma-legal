@@ -25,17 +25,17 @@ export const RUBROS: Record<string, Rubro> = {
   },
   "Contratos mercantiles": {
     slug: "contratos-mercantiles",
-    description: "Los contratos de tu negocio (Código de Comercio): suministro, distribución, consignación, pagarés y más.",
+    description: "Los contratos entre empresas: compraventa, suministro, distribución, franquicia, confidencialidad, pagarés y más.",
     summary: "Redactado a la medida de tu operación y revisado por un abogado.",
   },
   "Contratos civiles y familia": {
     slug: "contratos-civiles",
-    description: "Inmuebles, arrendamientos, obras y servicios (Código Civil), testamentos y donaciones.",
+    description: "Comprar, vender o alquilar inmuebles, contratos de obra y de servicios, testamentos y donaciones.",
     summary: "Redactado a la medida de tu caso y revisado por un abogado.",
   },
   Laboral: {
     slug: "laboral",
-    description: "Contratos de trabajo, reglamento interior y asesoría en despidos.",
+    description: "Contratos de trabajo, reglamento interior, llamadas de atención, despidos e inscripción en el IGSS.",
     summary: "Lo preparamos con base en tu operación y la ley laboral vigente.",
   },
   "Marcas y propiedad intelectual": {
@@ -45,7 +45,7 @@ export const RUBROS: Record<string, Rubro> = {
   },
   "Resolución de conflictos": {
     slug: "resolucion-de-conflictos",
-    description: "Cuéntanos qué conflicto tienes: civil y mercantil, laboral, constitucional, penal económico o con la SAT y el Estado.",
+    description: "Juicios y defensas en seis ramas: civil y mercantil, penal, administrativo, constitucional, laboral y fiscal.",
     summary: "Un abogado evalúa tu caso y te envía una propuesta de honorarios.",
     litigation: true,
   },
@@ -54,9 +54,9 @@ export const RUBROS: Record<string, Rubro> = {
     description: "Préstamos, garantías, leasing, factoraje, fideicomisos, arreglos de deudas y cobros.",
     summary: "Documentamos el crédito o la deuda con sus garantías.",
   },
-  "Notarial y general": {
+  "Notarial": {
     slug: "notarial",
-    description: "Legalizaciones, declaraciones juradas, confidencialidad y cartas de abogado.",
+    description: "Legalizaciones de firmas y copias, actas notariales, declaraciones juradas, protocolizaciones y apostillas.",
     summary: "Lo preparamos y un notario lo autoriza.",
   },
 };

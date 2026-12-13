@@ -16,8 +16,8 @@ const db = drizzle(sql, { schema });
 
 const ASESORIA = ["consulta-legal-por-hora"];
 const CONTRATOS_SIMPLES = [
-  "acuerdo-de-confidencialidad", "contrato-individual-de-trabajo", "contrato-de-prestacion-de-servicios", "arrendamiento-comercial",
-  "compraventa-mercantil-o-suministro", "contrato-de-consignacion", "pagare", "letra-de-cambio", "reconocimiento-de-deuda",
+  "acuerdo-de-confidencialidad", "contrato-individual-de-trabajo", "contrato-de-prestacion-de-servicios", "contrato-de-arrendamiento-local-oficina-o-vivienda",
+  "compraventa-mercantil", "contrato-de-consignacion", "pagare", "letra-de-cambio", "reconocimiento-de-deuda",
 ];
 const ANALISIS = ["revision-de-un-contrato-existente", "carta-de-abogado-requerimiento-o-respuesta"];
 const LEGALIZACIONES = ["legalizacion-de-firmas-y-actas-notariales-simples", "legalizacion-de-documentos-copias"];
@@ -25,7 +25,7 @@ const CORPORATIVOS = ["acta-de-asamblea-de-accionistas", "resoluciones-del-organ
 const ANALISIS_CASO = ["evaluacion-inicial-de-caso"];
 const LITIGIO = [
   "litigio-civil-y-mercantil", "cobro-judicial-juicio-ejecutivo", "ejecucion-de-garantia-en-la-via-de-apremio-hipoteca-o-prenda",
-  "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir", "litigio-laboral-defensa-del-empleador",
+  "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir", "litigio-laboral-para-empresas-y-empleadores",
 ];
 
 // Planes según lo que pidió la firma (12 dic). Donde dio rangos, el valor es una propuesta por validar:

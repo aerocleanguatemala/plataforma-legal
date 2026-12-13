@@ -17,6 +17,8 @@ import { slugify } from "../src/lib/slug";
 import { RUBROS } from "../src/db/data/rubros";
 import { LITIGATION_INTAKE } from "../src/db/data/litigation-intake";
 import { NEEDS } from "../src/db/data/needs";
+import { RENAMED_SERVICES, RETIRED_SERVICES } from "../src/db/data/cambios-catalogo";
+import { RESUMENES } from "../src/db/data/resumenes";
 
 const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
 const [header, ...lines] = readFileSync("src/db/data/catalogo-propuesto.tsv", "utf8").trim().split("\n");
@@ -48,7 +50,13 @@ for (const r of rows) {
   areaIds.set(key, a.id);
 }
 
-// 3. Servicios
+// 3. Servicios (antes, los cambios de nombre y los retirados)
+for (const [oldSlug, name] of Object.entries(RENAMED_SERVICES)) {
+  const newSlug = slugify(name).slice(0, 120);
+  await sql`update services set slug = ${newSlug}, name = ${name}
+    where slug = ${oldSlug} and not exists (select 1 from services where slug = ${newSlug})`;
+}
+await sql`update services set active = false where slug = any(${RETIRED_SERVICES}) and active`;
 const existing = new Set((await sql<{ slug: string }[]>`select slug from services`).map((r) => r.slug));
 let added = 0;
 let moved = 0;
@@ -93,6 +101,14 @@ await sql`delete from service_categories c where c.id <> all(${keepCats})
   and not exists (select 1 from services s where s.category_id = c.id)
   and not exists (select 1 from service_areas a where a.category_id = c.id)`;
 
+// 4b. Textos sencillos de cada servicio: solo en los que siguen en borrador, para no pisar lo que la firma aprobó
+let textos = 0;
+for (const [slug, texto] of Object.entries(RESUMENES)) {
+  const res = await sql`update services set summary = ${texto}, description = ${texto}
+    where slug = ${slug} and is_draft and (summary <> ${texto} or description <> ${texto})`;
+  textos += res.count;
+}
+
 // 5. Entradas "¿Qué necesitas?"
 for (const [i, n] of NEEDS.entries()) {
   const [need] = await sql<{ id: string }[]>`
@@ -108,5 +124,5 @@ for (const [i, n] of NEEDS.entries()) {
   }
 }
 
-console.log(`Catálogo al día: ${added} servicios nuevos, ${moved} reacomodados, ${NEEDS.length} entradas por necesidad.`);
+console.log(`Catálogo al día: ${added} servicios nuevos, ${moved} reacomodados, ${NEEDS.length} entradas por necesidad, ${textos} textos actualizados.`);
 await sql.end();

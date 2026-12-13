@@ -53,11 +53,18 @@ export const familia: IntakeForm = {
 export const laboral: IntakeForm = {
   id: "laboral",
   title: "Datos para tu asesoría laboral",
-  services: ["reglamento-interior-de-trabajo", "asesoria-en-terminacion-laboral-y-despidos"],
+  services: [
+    "reglamento-interior-de-trabajo",
+    "asesoria-en-terminacion-laboral-y-despidos",
+    "acta-administrativa-laboral-llamada-de-atencion-o-sancion",
+    "inscripcion-patronal-en-el-igss",
+  ],
   summary: ["Datos de la empresa", "Cuántos trabajadores tiene y en qué trabajan", "Para un despido: la situación del trabajador, sin datos sensibles", "Contratos y reglamentos que ya tengas"],
   prefill: {
     "reglamento-interior-de-trabajo": { asunto: { tipo: "reglamento" } },
     "asesoria-en-terminacion-laboral-y-despidos": { asunto: { tipo: "despido" } },
+    "acta-administrativa-laboral-llamada-de-atencion-o-sancion": { asunto: { tipo: "acta" } },
+    "inscripcion-patronal-en-el-igss": { asunto: { tipo: "igss" } },
   },
   steps: [
     empresaStep(),
@@ -73,6 +80,8 @@ export const laboral: IntakeForm = {
           options: [
             { value: "reglamento", label: "Un reglamento interior de trabajo" },
             { value: "despido", label: "Terminar la relación con un trabajador" },
+            { value: "acta", label: "Documentar una llamada de atención o una sanción" },
+            { value: "igss", label: "Inscribir a la empresa como patrono en el IGSS" },
           ],
         },
         { kind: "number", key: "trabajadores", label: "¿Cuántos trabajadores tiene la empresa?", min: 1, required: true, unsure: true },
