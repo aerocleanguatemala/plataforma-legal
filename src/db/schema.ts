@@ -294,6 +294,8 @@ export const needServices = pgTable(
       .notNull()
       .references(() => services.id, { onDelete: "cascade" }),
     sortOrder: integer("sort_order").notNull().default(0),
+    /** true = servicio adicional ("También te puede servir"), no lo principal. */
+    extra: boolean("extra").notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.needId, t.serviceId] })],
 );

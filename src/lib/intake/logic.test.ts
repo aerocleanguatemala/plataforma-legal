@@ -12,6 +12,7 @@ const complete = {
     direccion: "6a avenida 1-23, zona 10, Guatemala",
     capital_autorizado: 499999.99,
     capital_pagado: 5000,
+    tipo_aportacion: "dineraria",
   },
   socios: {
     socios: [
@@ -41,6 +42,12 @@ describe("formulario de constitución", () => {
     const e = validateStep(form.steps[1], { socios: [{ tipo: "sociedad" }] });
     expect(e["socios.0.representante_dpi"]).toBeDefined();
     expect(e["socios.0.dpi"]).toBeUndefined();
+  });
+
+  it("pide describir los bienes si la aportación no es dineraria", () => {
+    const sociedad = { ...complete.sociedad, tipo_aportacion: "ambas" };
+    expect(validateStep(form.steps[0], sociedad as never)).toHaveProperty("bienes_aportados");
+    expect(validateStep(form.steps[0], { ...sociedad, bienes_aportados: "Un camión" } as never)).toEqual({});
   });
 
   it("'No sé' quita la obligación y queda registrado", () => {

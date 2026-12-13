@@ -5,6 +5,7 @@
  * 3. Mueve cada servicio existente a su rubro y área (por slug) y agrega los servicios nuevos
  *    como borrador y con "precio por confirmar". No toca precios, textos ni estado de los existentes.
  * 4. Borra rubros y áreas que quedaron vacíos y ya no están en la hoja.
+ * 5. Pone al día las entradas "¿Qué necesitas?" según src/db/data/needs.ts.
  * Se corre en la nube antes de compilar. Uso: npx tsx scripts/servicios-nuevos.mts
  */
 import { config } from "dotenv";
@@ -15,6 +16,7 @@ import postgres from "postgres";
 import { slugify } from "../src/lib/slug";
 import { RUBROS } from "../src/db/data/rubros";
 import { LITIGATION_INTAKE } from "../src/db/data/litigation-intake";
+import { NEEDS } from "../src/db/data/needs";
 
 const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
 const [header, ...lines] = readFileSync("src/db/data/catalogo-propuesto.tsv", "utf8").trim().split("\n");
@@ -91,5 +93,20 @@ await sql`delete from service_categories c where c.id <> all(${keepCats})
   and not exists (select 1 from services s where s.category_id = c.id)
   and not exists (select 1 from service_areas a where a.category_id = c.id)`;
 
-console.log(`Catálogo al día: ${added} servicios nuevos, ${moved} reacomodados.`);
+// 5. Entradas "¿Qué necesitas?"
+for (const [i, n] of NEEDS.entries()) {
+  const [need] = await sql<{ id: string }[]>`
+    insert into client_needs (slug, title, description, sort_order) values (${n.slug}, ${n.title}, ${n.description}, ${i + 1})
+    on conflict (slug) do update set title = excluded.title, description = excluded.description, sort_order = excluded.sort_order
+    returning id`;
+  await sql`delete from need_services where need_id = ${need.id}`;
+  const all = [...n.services.map((name) => ({ name, extra: false })), ...(n.extras ?? []).map((name) => ({ name, extra: true }))];
+  for (const [j, { name, extra }] of all.entries()) {
+    const [svc] = await sql<{ id: string }[]>`select id from services where slug = ${slugify(name)}`;
+    if (!svc) throw new Error(`Servicio no encontrado para "${n.title}": ${name}`);
+    await sql`insert into need_services (need_id, service_id, sort_order, extra) values (${need.id}, ${svc.id}, ${j + 1}, ${extra})`;
+  }
+}
+
+console.log(`Catálogo al día: ${added} servicios nuevos, ${moved} reacomodados, ${NEEDS.length} entradas por necesidad.`);
 await sql.end();

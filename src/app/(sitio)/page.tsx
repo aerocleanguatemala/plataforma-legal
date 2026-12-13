@@ -30,7 +30,7 @@ export default async function Home() {
             Servicios legales para empresas en Guatemala
           </p>
           <h1 className="max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
-            Resuelve lo legal de tu empresa, <span className="text-brand">sin vueltas.</span>
+            La solución de tus asuntos legales, <span className="text-brand">en un mismo lugar.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">
             Cotiza en minutos, sabe exactamente qué pagas y a quién, y da seguimiento a tu trámite desde un solo lugar.

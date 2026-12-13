@@ -63,12 +63,16 @@ export async function getNeed(slug: string) {
   const [need] = await db.select().from(clientNeeds).where(eq(clientNeeds.slug, slug)).limit(1);
   if (!need) return null;
   const rows = await db
-    .select({ s: services })
+    .select({ s: services, extra: needServices.extra })
     .from(needServices)
     .innerJoin(services, eq(needServices.serviceId, services.id))
     .where(and(eq(needServices.needId, need.id), eq(services.active, true)))
     .orderBy(asc(needServices.sortOrder));
-  return { ...need, services: rows.map((r) => toCard(r.s)) };
+  return {
+    ...need,
+    services: rows.filter((r) => !r.extra).map((r) => toCard(r.s)),
+    extras: rows.filter((r) => r.extra).map((r) => toCard(r.s)),
+  };
 }
 
 export async function getNeedSlugs() {
