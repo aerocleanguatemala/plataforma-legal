@@ -1,6 +1,6 @@
 /**
  * Isotipo provisional de ARCO: un arco tipo puente, con la forma de un arcoíris sin colores.
- * Une dos extremos (de la A a la Z) y cubre lo que queda debajo.
+ * Une dos extremos y cubre lo que queda debajo.
  */
 export function ArcoMark({ className = "h-7 w-7", stroke = 3.4 }: { className?: string; stroke?: number }) {
   return (
