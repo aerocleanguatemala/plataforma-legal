@@ -156,9 +156,9 @@ export default async function Home() {
           <h2 className="mt-5 text-4xl leading-tight sm:text-5xl">
             Todos tus asuntos legales, <span className="text-gold">bajo un mismo arco.</span>
           </h2>
-          <a href="#necesito" className="mt-9 inline-block rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-ink hover:brightness-110">
-            Empezar ahora
-          </a>
+          <Link href="/contacto" className="mt-9 inline-block rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-ink hover:brightness-110">
+            Contáctanos
+          </Link>
         </div>
       </section>
     </>
