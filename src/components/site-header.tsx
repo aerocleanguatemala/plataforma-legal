@@ -37,7 +37,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 text-sm text-white/65 sm:grid-cols-[1fr_auto]">
         <div>
           <p className="flex items-center gap-2 text-white"><ArcoMark className="h-6 w-6 text-gold" /><span className="font-display text-lg tracking-[0.22em]">{BRAND}</span></p>
-          <p className="mt-3 max-w-md">De la A a la Z, todo lo legal de tu empresa. Los precios mostrados son indicativos: un abogado revisa cada solicitud antes de iniciar.</p>
+          <p className="mt-3 max-w-md">Todo lo legal de tu empresa, en un solo lugar. Los precios mostrados son indicativos: un abogado revisa cada solicitud antes de iniciar.</p>
         </div>
         <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Pie de página">
           <Link href="/servicios" className="hover:text-gold">Servicios</Link>

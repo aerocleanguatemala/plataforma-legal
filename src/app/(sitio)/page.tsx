@@ -53,7 +53,7 @@ export default async function Home() {
       <section className="tx-travertino">
         <div className="mx-auto max-w-6xl px-5 py-20">
           <div>
-            <p className={`${eyebrow} text-brand`}>De la A a la Z, todo lo legal de tu empresa</p>
+            <p className={`${eyebrow} text-brand`}>Todo lo legal de tu empresa</p>
             <h2 className="mt-5 text-5xl leading-[1.05] text-ink sm:text-6xl">
               Todos tus requisitos legales, <span className="text-brand">en un mismo sitio.</span>
             </h2>
