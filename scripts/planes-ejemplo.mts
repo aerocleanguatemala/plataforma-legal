@@ -24,8 +24,8 @@ const LEGALIZACIONES = ["legalizacion-de-firmas-y-actas-notariales-simples", "le
 const CORPORATIVOS = ["acta-de-asamblea-de-accionistas", "resoluciones-del-organo-de-administracion", "nombramiento-o-remocion-de-representante-legal", "certificaciones-y-constancias-registrales"];
 const ANALISIS_CASO = ["evaluacion-inicial-de-caso"];
 const LITIGIO = [
-  "litigio-civil-y-mercantil", "cobro-judicial-juicio-ejecutivo", "ejecucion-de-garantia-en-la-via-de-apremio-hipoteca-o-prenda",
-  "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir", "litigio-laboral-para-empresas-y-empleadores",
+  "litigio-civil", "cobro-judicial-juicio-ejecutivo", "ejecucion-de-garantia-en-la-via-de-apremio-hipoteca-o-prenda",
+  "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir", "litigio-laboral",
 ];
 
 // Planes según lo que pidió la firma (12 dic). Donde dio rangos, el valor es una propuesta por validar:

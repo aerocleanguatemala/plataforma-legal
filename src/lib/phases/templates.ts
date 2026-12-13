@@ -155,7 +155,7 @@ export const NOTARIAL_SIN_REGISTRO = new Set([
   "reconocimiento-de-deuda",
   "declaracion-jurada",
   "legalizacion-de-firmas-y-actas-notariales-simples",
-  "fideicomiso-de-garantia",
+  "contrato-de-fideicomiso",
 ]);
 const CONSTITUCION = new Set([
   "constitucion-de-sociedad-anonima",

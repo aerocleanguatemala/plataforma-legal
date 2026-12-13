@@ -25,12 +25,12 @@ export const RUBROS: Record<string, Rubro> = {
   },
   "Contratos mercantiles": {
     slug: "contratos-mercantiles",
-    description: "Los contratos entre empresas: compraventa, suministro, distribución, franquicia, confidencialidad, pagarés y más.",
+    description: "Los contratos entre empresas (Código de Comercio): compraventa, suministro, distribución, agencia, franquicia, transporte, tecnología, pagarés y más.",
     summary: "Redactado a la medida de tu operación y revisado por un abogado.",
   },
   "Contratos civiles y familia": {
     slug: "contratos-civiles",
-    description: "Comprar, vender o alquilar inmuebles, contratos de obra y de servicios, testamentos y donaciones.",
+    description: "Los contratos entre personas (Código Civil): inmuebles, vehículos, obras y servicios, mandatos, testamentos, donaciones y capitulaciones.",
     summary: "Redactado a la medida de tu caso y revisado por un abogado.",
   },
   Laboral: {
@@ -45,13 +45,13 @@ export const RUBROS: Record<string, Rubro> = {
   },
   "Resolución de conflictos": {
     slug: "resolucion-de-conflictos",
-    description: "Juicios y defensas en seis ramas: civil y mercantil, penal, administrativo, constitucional, laboral y fiscal.",
+    description: "Litigio civil, mercantil, penal, administrativo, constitucional, laboral y fiscal, además de arbitraje y mediación.",
     summary: "Un abogado evalúa tu caso y te envía una propuesta de honorarios.",
     litigation: true,
   },
   "Bancario y financiero": {
     slug: "bancario",
-    description: "Préstamos, garantías, leasing, factoraje, fideicomisos, arreglos de deudas y cobros.",
+    description: "Préstamos y créditos, hipotecas, prendas, fianzas, leasing, factoraje, fideicomisos, cartas de crédito y arreglos de deudas.",
     summary: "Documentamos el crédito o la deuda con sus garantías.",
   },
   "Notarial": {

@@ -395,7 +395,7 @@ export const SERVICE_COSTS: Record<string, ServiceCosts> = {
   "evaluacion-inicial-de-caso": sinCostos("No tiene costos oficiales."),
   "carta-de-abogado-requerimiento-o-respuesta": sinCostos("No tiene costos oficiales."),
   "negociacion-y-mediacion": sinCostos("Si se usa un centro de mediación, este cobra su propia tarifa."),
-  "litigio-civil-y-mercantil": litigio,
+  "litigio-civil": litigio,
   "cobro-extrajudicial": sinCostos("No tiene costos oficiales."),
   "cobro-judicial-juicio-ejecutivo": litigio,
   "ejecucion-de-garantia-en-la-via-de-apremio-hipoteca-o-prenda": {
@@ -405,11 +405,11 @@ export const SERVICE_COSTS: Record<string, ServiceCosts> = {
   "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir": litigio,
   "disputas-societarias": litigio,
   arbitraje: sinCostos("El centro de arbitraje y los árbitros cobran sus propias tarifas, según el monto en disputa."),
-  "litigio-penal-delitos-economicos": litigio,
-  "litigio-administrativo-gobierno-ministerios-y-municipalidades": litigio,
-  "litigio-constitucional-amparo-e-inconstitucionalidad": litigio,
-  "litigio-laboral-para-empresas-y-empleadores": litigio,
-  "litigio-fiscal-sat-y-aduanas": litigio,
+  "litigio-penal": litigio,
+  "litigio-administrativo": litigio,
+  "litigio-constitucional": litigio,
+  "litigio-laboral": litigio,
+  "litigio-fiscal": litigio,
 
   // Bancario
   "contrato-de-prestamo-o-mutuo-con-garantia": {
@@ -434,7 +434,7 @@ export const SERVICE_COSTS: Record<string, ServiceCosts> = {
   "convenio-de-reestructuracion-de-deuda": contratoPrivado(),
   "contrato-de-leasing-arrendamiento-financiero": contratoPrivado(),
   "contrato-de-factoraje": contratoPrivado(),
-  "fideicomiso-de-garantia": { lineas: [...escritura("determinado"), impuestoContrato] },
+  "contrato-de-fideicomiso": { lineas: [...escritura("determinado"), impuestoContrato] },
   "cesion-de-creditos": contratoPrivado(),
 
   // Notarial
@@ -452,6 +452,45 @@ export const SERVICE_COSTS: Record<string, ServiceCosts> = {
     nota: "Aparte: apostilla del país de origen y traducción jurada, si el documento no está en español.",
   },
   "apostilla-de-documentos": { lineas: [porConfirmar("Apostilla por documento", "Ministerio de Relaciones Exteriores", "firma")] },
+  // ---- 13 dic (noche): contratos por área y litigio mercantil. BORRADOR por validar con la firma. ----
+  "contrato-de-agencia-o-representacion-comercial": contratoPrivado(),
+  "contrato-de-deposito-mercantil-o-almacenaje": contratoPrivado(),
+  "contrato-de-desarrollo-de-software-o-servicios-tecnologicos": contratoPrivado(),
+  "terminos-y-condiciones-para-venta-en-linea": sinCostos("No tiene costos oficiales: es un documento para tu sitio web o tu tienda en línea."),
+  "contrato-de-participacion-cuentas-en-participacion": contratoPrivado(),
+  "permuta-de-inmueble": {
+    lineas: [
+      ...escritura("determinado"),
+      { ...impuestoContrato, concepto: "Impuesto de timbres fiscales sobre cada inmueble" },
+      { concepto: "Inscripción en el registro de cada inmueble", monto: "Q 160 + Q 1.50 por cada millar arriba de Q 10,000", paga: RGP, fuente: "rgp" },
+    ],
+  },
+  "contrato-de-opcion-de-compra": { lineas: [...escritura("determinado"), porConfirmar("Anotación de la opción, si se inscribe", RGP, "rgp")] },
+  "usufructo-uso-o-habitacion": { lineas: [...escritura("determinado"), impuestoContrato, porConfirmar("Inscripción del derecho", RGP, "rgp")] },
+  "constitucion-de-servidumbre": { lineas: [...escritura("indeterminado"), porConfirmar("Inscripción de la servidumbre en cada finca", RGP, "rgp")] },
+  "compraventa-de-vehiculo": {
+    lineas: [...legalizacionFirmas, porConfirmar("Impuesto de la compraventa de vehículos usados y traspaso", "SAT", "firma")],
+    nota: "Si el vehículo es nuevo, el traspaso lo hace la agencia con la factura.",
+  },
+  "comodato-prestamo-de-uso-de-un-bien": { lineas: legalizacionFirmas, nota: "Si el bien es un inmueble y se hace en escritura pública, se suman el papel de protocolo y el timbre notarial." },
+  "capitulaciones-matrimoniales": { lineas: [...escritura("indeterminado"), porConfirmar("Anotación en el Registro Civil", "RENAP", "firma")] },
+  "cesion-de-derechos-hereditarios-posesorios-o-litigiosos": { lineas: [...escritura("determinado"), impuestoContrato] },
+  "finiquito-laboral": { lineas: legalizacionFirmas, nota: "Solo si se legalizan las firmas, que es lo recomendable." },
+  "contrato-de-apertura-de-credito": {
+    lineas: [...escritura("determinado"), impuestoContrato, porConfirmar("Inscripción de la garantía, si la hay", RGP, "rgp")],
+  },
+  "contrato-de-hipoteca": {
+    lineas: [
+      ...escritura("determinado"),
+      { concepto: "Inscripción de la hipoteca", monto: "Q 160 + Q 1.50 por cada millar arriba de Q 10,000", paga: RGP, fuente: "rgp" },
+    ],
+  },
+  "contrato-de-fianza": contratoPrivado(),
+  "carta-de-credito-importacion-o-exportacion": sinCostos("No hay costos oficiales. El banco cobra sus comisiones, que cambian según el banco."),
+  "contrato-de-licencia-o-cesion-de-derechos-de-autor-y-software": {
+    lineas: [...legalizacionFirmas, impuestoContrato, porConfirmar("Inscripción en el registro, si se inscribe", RPI, "rpi")],
+  },
+  "litigio-mercantil": litigio,
 };
 
 export function costsFor(slug: string): ServiceCosts | null {

@@ -6,26 +6,29 @@ export type ConflictChoice = { icon: string; title: string; help: string; servic
 
 export const CONFLICT_CHOICES: ConflictChoice[] = [
   { icon: "dinero", title: "Me deben dinero", help: "Facturas, préstamos, cheques o pagarés sin pagar.", service: "cobro-extrajudicial" },
-  { icon: "contrato-roto", title: "No cumplieron un contrato", help: "Un cliente, proveedor o socio comercial no cumplió lo acordado.", service: "litigio-civil-y-mercantil" },
+  { icon: "contrato-roto", title: "Un cliente o proveedor no cumplió", help: "Un contrato comercial que no se cumplió: entregas, pagos, calidad o exclusividad.", service: "litigio-mercantil" },
+  { icon: "casa", title: "Un problema con un inmueble, una herencia o un contrato entre personas", help: "Compraventas, arrendamientos, daños, propiedad o herencias.", service: "litigio-civil" },
   { icon: "casa", title: "Un inquilino no se quiere salir", help: "No paga la renta o ya terminó el contrato y sigue en el inmueble.", service: "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir" },
-  { icon: "laboral", title: "Un problema con un trabajador", help: "Demandas, reclamos o conflictos con trabajadores o extrabajadores.", service: "litigio-laboral-para-empresas-y-empleadores" },
+  { icon: "laboral", title: "Un problema con un trabajador", help: "Demandas, reclamos o conflictos con trabajadores o extrabajadores.", service: "litigio-laboral" },
   { icon: "socios", title: "Un conflicto entre socios", help: "Desacuerdos sobre la sociedad, sus decisiones o sus acciones.", service: "disputas-societarias" },
-  { icon: "alerta", title: "Me estafaron o se apropiaron de algo", help: "Estafa, apropiación indebida, falsificación de documentos.", service: "litigio-penal-delitos-economicos" },
-  { icon: "acusado", title: "Me acusan de un delito económico", help: "A ti o a tu empresa, por temas de negocio (delitos de cuello blanco).", service: "litigio-penal-delitos-economicos" },
-  { icon: "impuestos", title: "La SAT me hizo un ajuste o una multa", help: "Ajustes, multas, cobros o requerimientos de la SAT.", service: "litigio-fiscal-sat-y-aduanas" },
-  { icon: "gobierno", title: "Una entidad de gobierno me sancionó", help: "Una municipalidad, un ministerio u otra institución pública.", service: "litigio-administrativo-gobierno-ministerios-y-municipalidades" },
-  { icon: "derechos", title: "Una autoridad violó mis derechos", help: "Amparo o inconstitucionalidad ante la Corte de Constitucionalidad.", service: "litigio-constitucional-amparo-e-inconstitucionalidad" },
+  { icon: "alerta", title: "Me estafaron o se apropiaron de algo", help: "Estafa, apropiación indebida, falsificación de documentos.", service: "litigio-penal" },
+  { icon: "acusado", title: "Me acusan de un delito económico", help: "A ti o a tu empresa, por temas de negocio (delitos de cuello blanco).", service: "litigio-penal" },
+  { icon: "impuestos", title: "La SAT me hizo un ajuste o una multa", help: "Ajustes, multas, cobros o requerimientos de la SAT.", service: "litigio-fiscal" },
+  { icon: "gobierno", title: "Una entidad pública me sancionó o resolvió en mi contra", help: "Una municipalidad, un ministerio u otra institución pública.", service: "litigio-administrativo" },
+  { icon: "derechos", title: "Una autoridad violó mis derechos", help: "Amparo o inconstitucionalidad ante la Corte de Constitucionalidad.", service: "litigio-constitucional" },
   { icon: "pregunta", title: "Otro problema o no sé qué es", help: "Cuéntanos qué pasa y un abogado te orienta.", service: "evaluacion-inicial-de-caso" },
 ];
 
 /** Ramas que atiende la firma, para explicarlas en la página. */
 export const CONFLICT_BRANCHES = [
-  "Civil y mercantil: contratos, deudas, socios e inmuebles",
+  "Civil: inmuebles, herencias, daños y contratos entre personas",
+  "Mercantil: contratos comerciales, cobros y conflictos entre socios",
   "Penal: solo delitos económicos o de cuello blanco",
-  "Administrativo: municipalidades, ministerios y otras entidades públicas",
+  "Administrativo: sanciones y resoluciones de entidades públicas",
   "Constitucional: amparos e inconstitucionalidades",
   "Laboral: conflictos con trabajadores",
   "Fiscal: SAT y aduanas",
+  "Arbitraje y mediación: resolver sin ir a juicio",
 ];
 
 /**

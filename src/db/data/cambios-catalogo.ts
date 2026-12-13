@@ -8,11 +8,19 @@ export const RENAMED_SERVICES: Record<string, string> = {
   "compraventa-mercantil-o-suministro": "Compraventa mercantil",
   "patente-de-comercio-gestion-separada": "Modificación de patente de comercio",
   "arrendamiento-comercial": "Contrato de arrendamiento (local, oficina o vivienda)",
-  "litigio-laboral-defensa-del-empleador": "Litigio laboral (para empresas y empleadores)",
-  "amparo-e-inconstitucionalidad": "Litigio constitucional (amparo e inconstitucionalidad)",
-  "defensa-penal-de-empresas-y-directivos": "Litigio penal (delitos económicos)",
-  "defensa-ante-la-sat-ajustes-multas-y-cobros": "Litigio fiscal (SAT y aduanas)",
-  "defensa-ante-instituciones-de-gobierno-sanciones-y-resoluciones": "Litigio administrativo (gobierno, ministerios y municipalidades)",
+  "litigio-laboral-defensa-del-empleador": "Litigio laboral",
+  "amparo-e-inconstitucionalidad": "Litigio constitucional",
+  "defensa-penal-de-empresas-y-directivos": "Litigio penal",
+  "defensa-ante-la-sat-ajustes-multas-y-cobros": "Litigio fiscal",
+  "defensa-ante-instituciones-de-gobierno-sanciones-y-resoluciones": "Litigio administrativo",
+  // 13 dic (noche), pedido del fundador: nombres generales para los litigios y fideicomiso amplio.
+  "litigio-civil-y-mercantil": "Litigio civil",
+  "litigio-laboral-para-empresas-y-empleadores": "Litigio laboral",
+  "litigio-constitucional-amparo-e-inconstitucionalidad": "Litigio constitucional",
+  "litigio-penal-delitos-economicos": "Litigio penal",
+  "litigio-fiscal-sat-y-aduanas": "Litigio fiscal",
+  "litigio-administrativo-gobierno-ministerios-y-municipalidades": "Litigio administrativo",
+  "fideicomiso-de-garantia": "Contrato de fideicomiso",
 };
 
 /**
