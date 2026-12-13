@@ -62,7 +62,7 @@ export default async function Home() {
               Te respondemos en menos de 24 horas.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <a href="#necesito" className={dark}>¿Qué necesitas?</a>
+              <a href="#necesito" className={dark}>Empezar</a>
               <Link href="/servicios" className={darkLine}>Ver servicios</Link>
             </div>
           </div>
@@ -157,7 +157,7 @@ export default async function Home() {
             Todos tus asuntos legales, <span className="text-gold">bajo un mismo arco.</span>
           </h2>
           <a href="#necesito" className="mt-9 inline-block rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-ink hover:brightness-110">
-            ¿Qué necesitas?
+            Empezar ahora
           </a>
         </div>
       </section>
