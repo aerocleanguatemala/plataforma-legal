@@ -58,7 +58,7 @@ export default async function Page() {
                 </details>
               )}
               <div className="mt-auto pt-6">
-                <Link href={`/planes/${p.slug}`} className="block rounded-xl bg-ink px-5 py-3 text-center font-medium text-white hover:bg-black">
+                <Link href={`/planes/${p.slug}`} className="block rounded-full bg-ink px-5 py-3 text-center font-medium text-white hover:bg-black">
                   Quiero este plan
                 </Link>
               </div>

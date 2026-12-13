@@ -31,7 +31,7 @@ export function UploadForm({ reference }: { reference: string }) {
         />
       </label>
       {tooBig && <p role="alert" className="mt-2 text-sm text-red-700">El archivo pesa más de 10 MB.</p>}
-      <button disabled={pending || !file || tooBig} className="mt-4 rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+      <button disabled={pending || !file || tooBig} className="mt-4 rounded-full bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
         {pending ? "Subiendo…" : "Subir"}
       </button>
       {state.error && <p role="alert" className="mt-3 text-sm text-red-700">{state.error}</p>}

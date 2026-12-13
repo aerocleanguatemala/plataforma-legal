@@ -48,7 +48,7 @@ export function AuthForm({ mode, next }: { mode: "ingresar" | "registro"; next: 
       {state.error && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>
       )}
-      <button disabled={pending} className="w-full rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
+      <button disabled={pending} className="w-full rounded-full bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
         {pending ? "Un momento…" : mode === "ingresar" ? "Ingresar" : "Crear cuenta"}
       </button>
       <p className="text-center text-sm text-ink-soft">

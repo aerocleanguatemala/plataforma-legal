@@ -21,7 +21,7 @@ export function TwoFactorSetup({ next }: { next: string }) {
           <input name="password" type="password" required autoComplete="current-password" className={input} />
         </label>
         {state.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
-        <button disabled={pending} className="rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
+        <button disabled={pending} className="rounded-full bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
           {pending ? "Un momento…" : "Continuar"}
         </button>
       </form>
@@ -61,7 +61,7 @@ export function TwoFactorSetup({ next }: { next: string }) {
         </li>
       </ol>
       {state.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
-      <button disabled={pending} className="rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
+      <button disabled={pending} className="rounded-full bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
         {pending ? "Verificando…" : "Activar verificación en dos pasos"}
       </button>
     </form>

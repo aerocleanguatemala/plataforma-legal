@@ -14,7 +14,7 @@ export function RubroGrid({ rubros }: { rubros: RubroTile[] }) {
             className="group flex w-full flex-col rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg hover:shadow-ink/5"
           >
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white">
                 <RubroIcon slug={c.slug} />
               </span>
               <h3 className="font-semibold leading-snug tracking-tight">{c.name}</h3>

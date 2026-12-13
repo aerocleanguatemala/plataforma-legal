@@ -58,7 +58,7 @@ export function ContactForm({ topic }: { topic: "plan_medida" | "consulta" | "ot
       </label>
       {state.error && <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700 sm:col-span-2">{state.error}</p>}
       <div className="sm:col-span-2">
-        <button disabled={pending} className="rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
+        <button disabled={pending} className="rounded-full bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
           {pending ? "Enviando…" : "Enviar mensaje"}
         </button>
       </div>
