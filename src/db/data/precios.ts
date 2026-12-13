@@ -115,6 +115,75 @@ export const PRECIOS: Record<string, Precio> = {
   "finiquito-laboral": 3500,
 };
 
+/**
+ * Ajuste del 13 dic (noche): el fundador pidió precios rentables pero atractivos.
+ * Criterio: horas de abogado estimadas × Q 775 (su hora), redondeado. Los trámites simples bajan para
+ * atraer volumen; los que llevan escritura, registro o negociación quedan arriba. PROPUESTA por validar.
+ */
+const AJUSTES: Record<string, Precio> = {
+  // Corporativo
+  "inscripcion-de-sucursal-de-sociedad-extranjera": R(9500),
+  "mantenimiento-corporativo-anual-asamblea-anual-actas-nombramientos": 3500,
+  "cambio-de-denominacion-o-razon-social": 4500,
+  // Transaccional
+  "contrato-de-compraventa-de-acciones-o-de-una-empresa": R(6500),
+  "joint-venture-o-alianza-estrategica": R(8500),
+  // Contratos civiles de mucho volumen
+  "contrato-de-arrendamiento-local-oficina-o-vivienda": R(3500),
+  "contrato-de-prestacion-de-servicios": 3500,
+  "mandato-especial": 2500,
+  "mandato-general-o-judicial-con-representacion": 3500,
+  "revocatoria-de-mandato": 1500,
+  testamento: 3500,
+  donacion: 4500,
+  "compraventa-de-vehiculo": 1200,
+  "comodato-prestamo-de-uso-de-un-bien": 2000,
+  "cesion-de-derechos-hereditarios-posesorios-o-litigiosos": R(4500),
+  "revision-de-un-contrato-existente": 1500,
+  // Laboral
+  "contrato-individual-de-trabajo": 1200,
+  "reglamento-interior-de-trabajo": R(7500),
+  "acta-administrativa-laboral-llamada-de-atencion-o-sancion": 1000,
+  "asesoria-en-terminacion-laboral-y-despidos": 1500,
+  "inscripcion-patronal-en-el-igss": 1500,
+  "finiquito-laboral": 1200,
+  // Marcas y propiedad intelectual
+  "busqueda-de-antecedentes-de-marca": 750,
+  "registro-de-marca": 3500,
+  "registro-de-nombre-comercial": 3500,
+  "registro-de-senal-o-expresion-de-publicidad": 3500,
+  "renovacion-de-marca": 2000,
+  "oposicion-a-registro-de-marca-de-un-tercero": R(6000),
+  "traspaso-o-licencia-de-uso-de-marca": 2500,
+  "vigilancia-de-marca-monitoreo-anual": 2500,
+  "marca-colectiva-de-certificacion-o-denominacion-de-origen": R(6000),
+  "registro-de-derechos-de-autor-obras-y-software": 2500,
+  "patentes-y-disenos-industriales": { cotizar: true },
+  // Bancario
+  "contrato-de-prestamo-o-mutuo-con-garantia": R(5500),
+  "contrato-de-apertura-de-credito": R(6000),
+  "contrato-de-hipoteca": 4500,
+  "contrato-de-prenda": 3500,
+  "contrato-de-fianza": 2500,
+  "inscripcion-de-garantia-mobiliaria": 1200,
+  "cancelacion-o-liberacion-de-hipoteca-o-prenda": 2000,
+  "reconocimiento-de-deuda": 2500,
+  "convenio-de-reestructuracion-de-deuda": R(4500),
+  "cesion-de-creditos": 3500,
+  "contrato-de-leasing-arrendamiento-financiero": R(6500),
+  "contrato-de-factoraje": R(6000),
+  "contrato-de-fideicomiso": { cotizar: true },
+  "carta-de-credito-importacion-o-exportacion": R(3500),
+  // Notarial
+  "legalizacion-de-documentos-copias": 350,
+  "legalizacion-de-firmas-y-actas-notariales-simples": 450,
+  "acta-notarial-de-hechos-presencia-notificacion-o-sobrevivencia": 1200,
+  "declaracion-jurada": 650,
+  "protocolizacion-de-documentos-del-extranjero": 1500,
+  "apostilla-de-documentos": 750,
+};
+Object.assign(PRECIOS, AJUSTES);
+
 /** Precio de un servicio que no es litigio: el detallado o el general. */
 export function precioDe(slug: string): Exclude<Precio, number> {
   const p = PRECIOS[slug] ?? PRECIO_GENERAL;
