@@ -134,7 +134,7 @@ describe("startingPrice", () => {
         },
       ],
     });
-    expect(startingPrice(c)).toBe(112000);
+    expect(startingPrice(c)).toBe(100000);
   });
 });
 

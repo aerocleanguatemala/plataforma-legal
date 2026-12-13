@@ -89,7 +89,7 @@ export function QuoteForm({
           href="#cotizacion"
           className="fixed inset-x-3 bottom-3 z-10 flex items-center justify-between rounded-2xl bg-ink px-5 py-3.5 text-white shadow-xl lg:hidden"
         >
-          <span className="text-sm">{quote.status === "custom" ? "Cotización personalizada" : "Total estimado"}</span>
+          <span className="text-sm">{quote.status === "custom" ? "Cotización personalizada" : "Total de honorarios"}</span>
           <span className="font-semibold tabular-nums">
             {quote.status === "priced" ? formatMoney(quote.total, quote.currency) : "Ver →"}
           </span>
@@ -99,7 +99,7 @@ export function QuoteForm({
         <div className="rounded-2xl border border-line bg-paper p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Tu cotización</h2>
-            {isDraft && priceConfirmed && (
+            {isDraft && !priceConfirmed && (
               <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
                 Precio de ejemplo
               </span>
@@ -147,7 +147,7 @@ export function QuoteForm({
                 )}
               </dl>
               <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-                <span className="font-medium">Total estimado</span>
+                <span className="font-medium">Total de honorarios</span>
                 <span className="text-2xl font-semibold tabular-nums">
                   {quote.status === "incomplete" ? "—" : formatMoney(quote.total, quote.currency)}
                 </span>
@@ -156,7 +156,7 @@ export function QuoteForm({
                 <p className="mt-2 text-xs text-ink-soft">Responde las preguntas para ver tu precio.</p>
               )}
               <p className="mt-3 text-xs leading-relaxed text-ink-soft">
-                Tasas, gastos e impuestos de terceros son estimados y se cobran al costo.
+                Los costos oficiales (timbres, registros, tasas) se pagan aparte, al costo. Están en la sección "Lo que pagas".
               </p>
               {pricing.indicativeNote && (
                 <p className="mt-2 rounded-lg bg-white px-3 py-2 text-xs leading-relaxed text-ink ring-1 ring-line">{pricing.indicativeNote}</p>

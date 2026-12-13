@@ -122,7 +122,7 @@ export function ServiceEditor({ service, areas }: Props) {
           </label>
           <div className={`rounded-xl px-4 py-2.5 text-sm ${preview.ok ? "bg-paper" : "bg-red-50 text-red-700"}`}>
             Precio que verá el cliente: <b className="tabular-nums">{preview.text}</b>
-            {preview.ok && pricingType !== "custom" && <span className="text-ink-soft"> (IVA incl.)</span>}
+            {preview.ok && pricingType !== "custom" && <span className="text-ink-soft"> + IVA</span>}
           </div>
         </div>
 
