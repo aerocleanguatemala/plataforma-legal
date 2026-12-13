@@ -184,7 +184,7 @@ export function QuoteForm({
           <button
             type="submit"
             disabled={pending || quote.status === "incomplete"}
-            className="mt-5 w-full rounded-full bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-5 w-full rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
           >
             {pending
               ? "Enviando…"

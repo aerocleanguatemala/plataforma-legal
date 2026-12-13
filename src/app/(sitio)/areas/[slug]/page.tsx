@@ -53,7 +53,7 @@ async function AreaDetail({ params }: { params: PageProps<"/areas/[slug]">["para
                   href={`/servicios/${ch.service}`}
                   className="flex h-full items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-line transition hover:ring-brand/50 hover:shadow-sm"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
                     <RubroIcon slug={ch.icon} className="h-5 w-5" />
                   </span>
                   <span>

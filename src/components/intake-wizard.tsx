@@ -285,7 +285,7 @@ export function IntakeWizard({
               type="button"
               disabled={pending}
               onClick={next}
-              className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              className="rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
               {pending ? "Guardando…" : "Guardar y continuar"}
             </button>
@@ -294,7 +294,7 @@ export function IntakeWizard({
               type="button"
               disabled={pending || !consent}
               onClick={() => save({ submit: true })}
-              className="rounded-full bg-brand px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
+              className="rounded-xl bg-brand px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
               {pending
                 ? "Enviando…"

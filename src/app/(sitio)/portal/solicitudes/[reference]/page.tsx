@@ -119,7 +119,7 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
         <section className="mt-6 rounded-2xl bg-amber-50 p-5 text-sm text-amber-950 ring-1 ring-amber-200">
           <p className="font-semibold">Te faltan algunos datos</p>
           {intake.reviewNote && <p className="mt-1 whitespace-pre-wrap">{intake.reviewNote}</p>}
-          <Link href={`/portal/solicitudes/${r.reference}/requisitos`} className="mt-3 inline-block rounded-full bg-ink px-4 py-2 font-medium text-white">
+          <Link href={`/portal/solicitudes/${r.reference}/requisitos`} className="mt-3 inline-block rounded-xl bg-ink px-4 py-2 font-medium text-white">
             Completar mis datos
           </Link>
         </section>
@@ -181,7 +181,7 @@ async function Detail({ params, searchParams }: PageProps<"/portal/solicitudes/[
               </div>
             ) : null}
           </div>
-          <Link href={`/portal/solicitudes/${r.reference}/requisitos`} className="rounded-full bg-ink px-4 py-2 font-medium text-white">
+          <Link href={`/portal/solicitudes/${r.reference}/requisitos`} className="rounded-xl bg-ink px-4 py-2 font-medium text-white">
             {intake?.status === "enviado" ? "Ver o corregir" : intake ? "Continuar" : "Completar requisitos"}
           </Link>
         </section>

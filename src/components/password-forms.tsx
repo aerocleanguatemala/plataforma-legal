@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { changePassword, requestReset, resetPassword, type PwState } from "@/app/(sitio)/cuenta/password-actions";
 
 const input = "mt-1.5 w-full rounded-xl border border-line px-3 py-2.5 outline-none focus:border-brand";
-const button = "w-full rounded-full bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50";
+const button = "w-full rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50";
 
 function ErrorBox({ text }: { text?: string }) {
   return text ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{text}</p> : null;
@@ -90,7 +90,7 @@ export function ChangePasswordForm() {
           Contraseña actualizada. Cerramos tu sesión en los demás dispositivos.
         </p>
       )}
-      <button disabled={pending} className="rounded-full bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
+      <button disabled={pending} className="rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
         {pending ? "Un momento…" : "Cambiar contraseña"}
       </button>
     </form>

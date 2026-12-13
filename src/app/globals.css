@@ -1,17 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  /* Dirección "Arcilla" (elegida por Pablo, 13 dic 2026): crema, terracota y café espresso. */
-  --font-sans: var(--font-cuerpo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-display: var(--font-titulo), ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #221b17;
-  --color-ink-soft: #6b5f57;
-  --color-line: #e7dccf;
-  --color-paper: #f4ede3;
-  --color-brand: #b8461f;
-  --color-brand-dark: #923515;
-  --color-brand-soft: #f8e5da;
-  --color-gold: #d9a441;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-ink: #0f1729;
+  --color-ink-soft: #475069;
+  --color-line: #e4e7ee;
+  --color-paper: #f7f8fb;
+  --color-brand: #1d3fd8;
+  --color-brand-dark: #142c9c;
+  --color-brand-soft: #eef1fe;
+  --color-gold: #b08a3e;
 }
 
 html {
@@ -29,8 +27,49 @@ body {
   outline-offset: 2px;
 }
 
-/* Títulos con la letra de marca en todo el sitio. */
-h1, h2, h3 {
+/* ── Propuestas de diseño (vista previa en /propuesta/a, /b, /c) ──────────────
+   Cada dirección redefine los mismos tokens, así los componentes existentes
+   (tarjetas, botones, enlaces) toman los colores nuevos sin tocar su código. */
+[data-tema="a"] {
+  --color-ink: #0b1626;
+  --color-ink-soft: #5a6172;
+  --color-line: #e6e0d3;
+  --color-paper: #f6f3ec;
+  --color-brand: #9a7130;
+  --color-brand-dark: #7a5720;
+  --color-brand-soft: #f3ebdb;
+  --color-gold: #c9a15a;
+  --font-sans: var(--font-cuerpo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-titulo), Georgia, serif;
+}
+[data-tema="b"] {
+  --color-ink: #221b17;
+  --color-ink-soft: #6b5f57;
+  --color-line: #e7dccf;
+  --color-paper: #f4ede3;
+  --color-brand: #b8461f;
+  --color-brand-dark: #923515;
+  --color-brand-soft: #f8e5da;
+  --color-gold: #d9a441;
+  --font-sans: var(--font-cuerpo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-titulo), ui-sans-serif, system-ui, sans-serif;
+}
+[data-tema="c"] {
+  --color-ink: #0c2d33;
+  --color-ink-soft: #4f6468;
+  --color-line: #dce5e4;
+  --color-paper: #f1f5f4;
+  --color-brand: #c9442a;
+  --color-brand-dark: #a2331c;
+  --color-brand-soft: #fde9e3;
+  --color-gold: #ff8a6b;
+  --font-sans: var(--font-cuerpo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-titulo), ui-sans-serif, system-ui, sans-serif;
+}
+[data-tema] {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+}
+.font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
 }
