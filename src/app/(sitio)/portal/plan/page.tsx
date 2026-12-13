@@ -1,3 +1,4 @@
+import { PlanGastosAviso } from "@/components/plan-aviso";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -38,6 +39,7 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
       <h1 className="mt-4 text-3xl font-semibold tracking-tight">Mi plan</h1>
       {sp.pago === "ok" && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Recibimos tu pago. Tu plan ya está activo.</p>}
       {sp.nuevo === "1" && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Recibimos tu solicitud. Te contactaremos para acordar el pago y activar el plan.</p>}
+      <PlanGastosAviso className="mt-4" />
       <section className="mt-6 rounded-2xl border border-line p-6">
         {v.sub.status === "solicitada" &&
           (pay?.due ? (

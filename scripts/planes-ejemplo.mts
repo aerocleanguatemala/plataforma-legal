@@ -29,14 +29,21 @@ const LITIGIO = [
 ];
 
 // Planes según lo que pidió la firma (12 dic). Donde dio rangos, el valor es una propuesta por validar:
-// Arranque Q990 (13 dic, Pablo aprobó bajarlo para competir; antes Q1,500), Pyme Q5,000, Empresa Q9,000 (dijo 8,000 a 10,000).
+// 13 dic: Pablo aprobó Arranque Q990, Pyme Q2,500 y Empresa Q4,500 (sin IVA), con litigio incluido en Pyme y Empresa.
+// Los cupos se bajaron en proporción al precio: PROPUESTA por validar.
 const COMUNES = [
   "Contratos simples: hasta 10 páginas, dos partes y términos estándar. Los contratos largos, con varias partes o complejos tienen costo adicional.",
   "Cada asesoría equivale a 1 hora.",
   "Legalizaciones de documentos de hasta 10 páginas; si es más largo, tiene costo adicional.",
   "No trabajamos por recuperación ni por porcentaje de éxito: todo se cubre con el plan o con honorarios fijos.",
-  "Gastos de registro, aranceles, timbres, impuestos y gastos judiciales se pagan aparte.",
+  "El plan cubre solo honorarios y asesoría. Los gastos (registros, timbres, publicaciones, aranceles, notificaciones, impuestos y pagos a terceros) nunca están incluidos y se pagan aparte.",
+  "Permanencia mínima de 3 meses. Después puedes cancelar cuando quieras, con aviso antes de tu siguiente cobro.",
+  "Si un pago no pasa, te avisamos y tienes 5 días para ponerte al día. Si no, se suspenden los servicios del plan hasta que pagues.",
   "Lo que no uses en el mes no se acumula.",
+];
+const LITIGIO_CANCELACION = [
+  "El litigio incluido se atiende mientras tu plan esté al día. Si cancelas o dejas de pagar con un juicio en curso, puedes seguir con nosotros pagando ese juicio aparte, con los honorarios normales; si no, dejamos el caso con aviso a ti y al tribunal, dentro de los plazos de ley.",
+  "Si cancelas antes de 12 meses y ya usaste un litigio del plan, pagas la diferencia entre el precio normal de ese litigio y lo que pagaste de plan.",
 ];
 const LITIGIOS_GRANDES = "Los litigios de gran envergadura, montos muy altos o gran complejidad se cotizan aparte.";
 type A = readonly [string, number, string[], "mes" | "año"];
@@ -55,33 +62,33 @@ const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: num
     ],
   },
   {
-    slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 500_000,
+    slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 250_000,
     description: "Para pequeñas y medianas empresas con contratos y trámites todos los meses.",
     features: ["Asesorías virtuales; pueden ser presenciales según disponibilidad", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
-    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye 1 litigio al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, ...COMUNES],
+    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye 1 litigio al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, ...LITIGIO_CANCELACION, ...COMUNES],
     allowances: [
-      ["Asesorías (1 hora)", 6, ASESORIA, "mes"],
-      ["Contratos simples", 4, CONTRATOS_SIMPLES, "mes"],
-      ["Análisis o revisión de documentos", 3, ANALISIS, "mes"],
-      ["Legalizaciones de firmas o documentos", 8, LEGALIZACIONES, "mes"],
+      ["Asesorías (1 hora)", 3, ASESORIA, "mes"],
+      ["Contratos simples", 2, CONTRATOS_SIMPLES, "mes"],
+      ["Análisis o revisión de documentos", 2, ANALISIS, "mes"],
+      ["Legalizaciones de firmas o documentos", 5, LEGALIZACIONES, "mes"],
       ["Documentos corporativos (actas, nombramientos)", 1, CORPORATIVOS, "mes"],
       ["Análisis de un conflicto", 1, ANALISIS_CASO, "mes"],
       ["Litigio", 1, LITIGIO, "año"],
     ],
   },
   {
-    slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 900_000,
+    slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 450_000,
     description: "Para empresas con operación constante que quieren un departamento legal externo.",
-    features: ["6 asesorías al mes, presenciales o virtuales", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
-    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye hasta 3 litigios al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, ...COMUNES],
+    features: ["5 asesorías al mes, presenciales o virtuales", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
+    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye hasta 2 litigios al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, ...LITIGIO_CANCELACION, ...COMUNES],
     allowances: [
-      ["Asesorías (1 hora)", 6, ASESORIA, "mes"],
-      ["Contratos simples", 8, CONTRATOS_SIMPLES, "mes"],
-      ["Análisis o revisión de documentos", 4, ANALISIS, "mes"],
-      ["Legalizaciones de firmas o documentos", 10, LEGALIZACIONES, "mes"],
+      ["Asesorías (1 hora)", 5, ASESORIA, "mes"],
+      ["Contratos simples", 4, CONTRATOS_SIMPLES, "mes"],
+      ["Análisis o revisión de documentos", 3, ANALISIS, "mes"],
+      ["Legalizaciones de firmas o documentos", 8, LEGALIZACIONES, "mes"],
       ["Documentos corporativos (actas, nombramientos)", 2, CORPORATIVOS, "mes"],
       ["Asesoría o análisis de un conflicto", 2, ANALISIS_CASO, "mes"],
-      ["Litigios", 3, LITIGIO, "año"],
+      ["Litigios", 2, LITIGIO, "año"],
     ],
   },
 ];
