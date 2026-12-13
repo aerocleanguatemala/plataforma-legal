@@ -63,7 +63,7 @@ export default async function Home() {
           <div>
             <p className={`${eyebrow} text-brand`}>De la A a la Z, todo lo legal de tu empresa</p>
             <h2 className="mt-5 text-5xl leading-[1.05] text-ink sm:text-6xl">
-              Todos tus asuntos legales, <span className="text-brand">bajo un mismo arco.</span>
+              Todos tus requisitos legales, <span className="text-brand">en un mismo sitio.</span>
             </h2>
             <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-ink-soft">
               Precio claro desde el inicio, un abogado a cargo y el avance de tu caso en tu portal, de primera mano.
@@ -157,6 +157,21 @@ export default async function Home() {
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.d}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Cierre (Pablo, 13 dic): la frase del arco va al final de la página. */}
+      <section className="tx-madera text-white">
+        <div className="mx-auto max-w-4xl px-5 py-20 text-center">
+          <svg viewBox="0 0 32 20" className="mx-auto h-10 w-16 text-gold" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+            <path d="M3 18a13 13 0 0 1 26 0" />
+          </svg>
+          <h2 className="mt-5 text-4xl leading-tight sm:text-5xl">
+            Todos tus asuntos legales, <span className="text-gold">bajo un mismo arco.</span>
+          </h2>
+          <a href="#necesito" className="mt-9 inline-block rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-ink hover:brightness-110">
+            ¿Qué necesitas?
+          </a>
         </div>
       </section>
     </>
