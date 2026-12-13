@@ -1,4 +1,5 @@
 import { PlanGastosAviso } from "@/components/plan-aviso";
+import { PlanCancelacionAviso } from "@/components/plan-cancelacion";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -49,6 +50,7 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/plan/[id]">) {
             Pagas el primer mes ahora y tu plan se activa de inmediato. Después se cobra el mismo monto cada mes a la misma tarjeta; puedes cancelar según las reglas de cancelación del plan.
           </p>
           <PlanGastosAviso />
+          <PlanCancelacionAviso />
           <PaymentSummary lines={info.due.breakdown} total={info.due.amountCents} currency="GTQ" />
           <PayButton action={payPlan} hidden={{ subscriptionId: id }} label={`Pagar ${formatMoney(info.due.amountCents, "GTQ")} y activar`} />
           <CardLogos />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { PlanGastosAviso } from "@/components/plan-aviso";
+import { PlanCancelacionAviso } from "@/components/plan-cancelacion";
 import { formatMoney } from "@/lib/quote/engine";
 import { getPublicPlans } from "@/lib/subscriptions/data";
 
@@ -26,6 +27,7 @@ export default async function Page() {
         Para empresas que necesitan a su abogado todos los meses. Cada plan incluye créditos por tipo de servicio: sabes de antemano qué está cubierto y qué se cotiza aparte.
       </p>
       <PlanGastosAviso className="mt-6 max-w-3xl" />
+      <PlanCancelacionAviso className="mt-3 max-w-3xl" />
       {list.length === 0 ? (
         <p className="mt-10 rounded-2xl border border-dashed border-line p-10 text-center text-ink-soft">Pronto publicaremos los planes.</p>
       ) : (

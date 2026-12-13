@@ -10,7 +10,7 @@
  */
 
 export const LEGAL_DRAFT = true;
-export const TERMS_VERSION = "borrador-2026-12-13";
+export const TERMS_VERSION = "borrador-2026-12-13b";
 export const PRIVACY_VERSION = "borrador-2026-12-13";
 export const LEGAL_UPDATED = "13 de diciembre de 2026";
 
@@ -113,19 +113,33 @@ export const TERMINOS: LegalDoc = {
       title: "8. Planes mensuales",
       list: [
         "Cada plan incluye una cantidad de servicios por mes o por año (créditos), descritos en la página del plan junto con sus restricciones.",
+        "Los planes cubren solo honorarios y asesoría. Los gastos (registros, timbres, publicaciones, aranceles, notificaciones, impuestos y pagos a terceros) nunca están incluidos y se pagan aparte, al costo.",
         "Lo que no uses en el período no se acumula ni se reembolsa.",
         "Lo que el plan no incluye se cotiza aparte, con los precios del catálogo o los que acordemos.",
         "Las reuniones son virtuales. En los planes que lo indican, pueden ser presenciales según disponibilidad.",
-        "En litigio, el plan cubre lo que indica su página (por ejemplo, la evaluación inicial del caso o la demanda inicial). El resto del proceso se cotiza aparte.",
-        "El plan se cobra cada mes a la misma tarjeta. Puedes cancelarlo cuando quieras y sigue activo hasta el final del período pagado.",
+        "En litigio, el plan cubre lo que indica su página. El resto del proceso se cotiza aparte.",
+        "El plan se cobra cada mes a la misma tarjeta.",
+      ],
+      body: [],
+      pending: "Confirmar si habrá pago anual con descuento.",
+    },
+    {
+      id: "cancelacion-planes",
+      title: "9. Permanencia, cancelación y pagos atrasados de los planes",
+      list: [
+        "Los planes que incluyen litigio tienen una permanencia mínima de 12 meses.",
+        "Si cancelas un plan con litigio antes de los 12 meses, o dejas de pagarlo, pagas lo que sea menor: el litigio ya trabajado, según la etapa en que vaya, o las mensualidades que faltan para completar los 12 meses.",
+        "Si ese monto no se paga, la firma renuncia al patrocinio del caso y te entrega el expediente, avisándote a ti y al tribunal.",
+        "Si un cobro mensual no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan hasta que pagues. Mientras tanto cuidamos los plazos de tus procesos, para no dejarte sin defensa de un día para otro.",
+        "Los planes sin litigio tienen la permanencia mínima que indica su página. Después puedes cancelar cuando quieras, con aviso antes del siguiente cobro, y el plan sigue activo hasta el final del período ya pagado.",
       ],
       body: [],
       pending:
-        "Confirmar el precio del plan premium (Q6,500 o Q7,000), si hay permanencia mínima (se sugirió 3 meses), si habrá pago anual con descuento y qué pasa con un trámite en curso al cancelar.",
+        "Confirmar los 10 días de gracia, la permanencia de los planes sin litigio (propuesta: 3 meses en Arranque) y cómo se valora el litigio ya trabajado en cada etapa.",
     },
     {
       id: "tu-parte",
-      title: "9. Lo que necesitamos de ti",
+      title: "10. Lo que necesitamos de ti",
       list: [
         "Entregar información y documentos ciertos, completos y a tiempo.",
         "Revisar los borradores que te enviamos y avisarnos si algo no es correcto.",
@@ -138,7 +152,7 @@ export const TERMINOS: LegalDoc = {
     },
     {
       id: "documentos-automaticos",
-      title: "10. Documentos que preparamos con ayuda de herramientas",
+      title: "11. Documentos que preparamos con ayuda de herramientas",
       body: [
         "Para trabajar más rápido, algunos borradores se generan con plantillas de la firma y herramientas automatizadas a partir de los datos que nos das. Ningún documento se te entrega sin que un abogado lo haya revisado.",
         "Te entregamos los documentos finales en PDF o imagen. Las plantillas, formatos y editables de la firma son de su propiedad y no se entregan.",
@@ -148,7 +162,7 @@ export const TERMINOS: LegalDoc = {
     },
     {
       id: "confidencialidad",
-      title: "11. Confidencialidad",
+      title: "12. Confidencialidad",
       body: [
         "Todo lo que nos cuentas es confidencial. Solo lo conocen el abogado asignado a tu caso y el personal que lo apoya, y solo lo usamos para prestarte el servicio. Antes de aceptar un caso revisamos que no tengamos un conflicto de interés.",
         "La confidencialidad no impide que entreguemos información cuando la ley o una autoridad competente lo exijan.",
@@ -158,7 +172,7 @@ export const TERMINOS: LegalDoc = {
     },
     {
       id: "responsabilidad",
-      title: "12. Alcance y límites de responsabilidad",
+      title: "13. Alcance y límites de responsabilidad",
       list: [
         "Cada servicio cubre lo que describe su ficha y lo que confirme el abogado. Lo que no está incluido se cotiza aparte.",
         "Ningún abogado puede garantizar el resultado de un juicio, de una inscripción o de una resolución de una autoridad. Nuestro compromiso es trabajar con diligencia y mantenerte informado.",
@@ -171,7 +185,7 @@ export const TERMINOS: LegalDoc = {
     },
     {
       id: "terminacion",
-      title: "13. Cuándo podemos no aceptar o terminar un servicio",
+      title: "14. Cuándo podemos no aceptar o terminar un servicio",
       body: [
         "Podemos no aceptar una solicitud o terminar un servicio si hay conflicto de interés, si la información es falsa, si el trámite busca un fin ilícito, si no se cumplen los requisitos de identificación y debida diligencia, o si no se pagan los montos acordados. Si no aceptamos tu solicitud antes de empezar, te devolvemos lo pagado.",
       ],
@@ -180,21 +194,21 @@ export const TERMINOS: LegalDoc = {
     },
     {
       id: "propiedad",
-      title: "14. Propiedad del contenido",
+      title: "15. Propiedad del contenido",
       body: [
         "La marca ARCO, el diseño del sitio, los textos y las plantillas son de sus titulares. Los documentos que preparamos para ti puedes usarlos para el fin para el que se contrataron.",
       ],
     },
     {
       id: "cambios",
-      title: "15. Cambios a estos términos",
+      title: "16. Cambios a estos términos",
       body: [
         "Podemos actualizar estos términos. Publicamos la fecha de la última versión arriba y, si el cambio es importante, te avisamos por correo o en tu portal. Los servicios ya contratados siguen con los términos que aceptaste al contratarlos.",
       ],
     },
     {
       id: "ley",
-      title: "16. Ley aplicable y solución de controversias",
+      title: "17. Ley aplicable y solución de controversias",
       body: [
         "Estos términos se rigen por las leyes de la República de Guatemala. Si surge un desacuerdo, primero buscaremos resolverlo de forma directa contigo.",
       ],
@@ -203,7 +217,7 @@ export const TERMINOS: LegalDoc = {
     },
     {
       id: "contacto",
-      title: "17. Contacto",
+      title: "18. Contacto",
       body: ["Si tienes dudas sobre estos términos, escríbenos desde la página de contacto o desde tu portal."],
       pending: "Agregar el correo y el teléfono oficiales.",
     },
