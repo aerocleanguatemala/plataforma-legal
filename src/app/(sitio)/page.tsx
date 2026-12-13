@@ -17,7 +17,7 @@ async function plans() {
 const steps = [
   { n: "01", t: "Cuéntanos qué necesitas", d: "Elige tu situación o busca el servicio. Cada uno explica qué incluye y cuánto tarda." },
   { n: "02", t: "Recibe tu cotización", d: "Con cada costo separado: honorarios, tasas e impuestos. Sin sorpresas." },
-  { n: "03", t: "Un abogado lo lleva", d: "Revisamos tu caso, te confirmamos y das seguimiento desde un solo lugar." },
+  { n: "03", t: "Nos encargamos de todo", d: "Te asignamos un abogado que lleva tu caso de principio a fin, y tú das seguimiento desde un solo lugar." },
 ];
 
 const gold = "rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.15em] text-ink hover:bg-[#dbb977]";
@@ -99,7 +99,7 @@ export default async function Home() {
           <div className="mx-auto max-w-6xl px-5 py-20">
             <p className={`${eyebrow} text-gold`}>Planes mensuales</p>
             <h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Tu departamento legal, por una cuota fija al mes.</h2>
-            <p className="mt-4 max-w-2xl font-light text-white/70">Cada plan trae créditos por tipo de servicio. Pides desde tu portal y un abogado lo lleva.</p>
+            <p className="mt-4 max-w-2xl font-light text-white/70">Cada plan trae créditos por tipo de servicio. Pides desde tu portal, te asignamos un abogado y nos encargamos de todo.</p>
             <ul className="mt-12 grid gap-4 md:grid-cols-3">
               {planList.slice(0, 3).map((p, i) => (
                 <li key={p.id} className={`relative flex flex-col rounded-sm border border-gold/30 bg-black/30 p-7 backdrop-blur ${i === 1 ? "md:-translate-y-3" : ""}`}>
