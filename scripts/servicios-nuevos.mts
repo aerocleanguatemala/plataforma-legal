@@ -17,6 +17,7 @@ import { slugify } from "../src/lib/slug";
 import { RUBROS } from "../src/db/data/rubros";
 import { LITIGATION_INTAKE } from "../src/db/data/litigation-intake";
 import { NEEDS } from "../src/db/data/needs";
+import { NOTA_HORA, NOTA_RESTRICCIONES, precioDe } from "../src/db/data/precios";
 import { RENAMED_SERVICES, RETIRED_SERVICES } from "../src/db/data/cambios-catalogo";
 import { RESUMENES } from "../src/db/data/resumenes";
 
@@ -124,5 +125,29 @@ for (const [i, n] of NEEDS.entries()) {
   }
 }
 
-console.log(`Catálogo al día: ${added} servicios nuevos, ${moved} reacomodados, ${NEEDS.length} entradas por necesidad, ${textos} textos actualizados.`);
+// 6. Honorarios que dio el fundador (13 dic). Solo servicios en borrador y que no son litigio.
+let precios = 0;
+for (const r of rows) {
+  if (RUBROS[r.rubro]?.litigation) continue;
+  const slug = slugify(r.servicio).slice(0, 120);
+  const p = precioDe(slug);
+  const notas = [p.porHora ? NOTA_HORA : null, p.restricciones ? NOTA_RESTRICCIONES : null].filter(Boolean).join(" ");
+  const fixed = !p.cotizar && p.q != null;
+  const pricing = {
+    type: fixed ? "fixed" : "custom",
+    currency: "GTQ",
+    taxLabel: "IVA",
+    taxRate: 0.12,
+    base: fixed
+      ? [{ key: "honorarios", kind: "honorarios", label: p.porHora ? "Honorarios (1 hora)" : "Honorarios profesionales", amount: p.q! * 100, taxable: true }]
+      : [],
+    questions: [],
+    ...(notas ? { indicativeNote: notas } : {}),
+  };
+  const res = await sql`update services set pricing = ${sql.json(pricing)}, pricing_type = ${pricing.type}, price_confirmed = true, updated_at = now()
+    where slug = ${slug} and is_draft and (pricing is distinct from ${sql.json(pricing)} or not price_confirmed)`;
+  precios += res.count;
+}
+
+console.log(`Catálogo al día: ${added} servicios nuevos, ${moved} reacomodados, ${NEEDS.length} entradas por necesidad, ${textos} textos actualizados, ${precios} precios.`);
 await sql.end();

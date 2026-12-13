@@ -119,6 +119,7 @@ export function QuoteForm({
               <p className="mt-1 text-ink-soft">
                 Por las características de tu caso, un abogado preparará una propuesta a la medida.
               </p>
+              {pricing.indicativeNote && <p className="mt-2 text-ink-soft">{pricing.indicativeNote}</p>}
               {quote.customReasons.length > 0 && pricing.type !== "custom" && (
                 <ul className="mt-2 list-disc pl-5 text-ink-soft">
                   {quote.customReasons.map((r) => (
@@ -157,6 +158,9 @@ export function QuoteForm({
               <p className="mt-3 text-xs leading-relaxed text-ink-soft">
                 Tasas, gastos e impuestos de terceros son estimados y se cobran al costo.
               </p>
+              {pricing.indicativeNote && (
+                <p className="mt-2 rounded-lg bg-white px-3 py-2 text-xs leading-relaxed text-ink ring-1 ring-line">{pricing.indicativeNote}</p>
+              )}
             </>
           )}
 

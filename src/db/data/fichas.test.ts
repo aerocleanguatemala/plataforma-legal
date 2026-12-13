@@ -6,6 +6,7 @@ import { SERVICE_COSTS } from "./costos-oficiales";
 import { RESUMENES } from "./resumenes";
 import { NEEDS } from "./needs";
 import { CONFLICT_CHOICES } from "./conflictos";
+import { PRECIOS } from "./precios";
 
 const tsv = readFileSync(path.join(__dirname, "catalogo-propuesto.tsv"), "utf8").trim().split("\n").slice(1);
 const rows = tsv.map((l) => l.split("\t"));
@@ -28,5 +29,12 @@ describe("fichas del catálogo", () => {
   it("cada costo tiene monto y a quién se paga", () => {
     for (const [slug, c] of Object.entries(SERVICE_COSTS))
       for (const l of c.lineas) expect(l.monto && l.paga && l.concepto, slug).toBeTruthy();
+  });
+  it("los precios del fundador son de servicios del catálogo que no son litigio", () => {
+    const lit = new Set(rows.filter((r) => r[0] === "Resolución de conflictos").map((r) => slugify(r[2])));
+    for (const slug of Object.keys(PRECIOS)) {
+      expect(catalog, slug).toContain(slug);
+      expect(lit.has(slug), slug).toBe(false);
+    }
   });
 });
