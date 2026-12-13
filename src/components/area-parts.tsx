@@ -22,35 +22,41 @@ export function AreaHeader({ slug, name, description, small = false }: { slug: s
   );
 }
 
-type Group = { id: string; slug: string; name: string; services: { slug: string; name: string }[] };
+type Group = { id: string; slug: string; name: string; services: { slug: string; name: string; summary?: string }[] };
 
 /** Cuadros de los temas de un área: cada uno abre solo sus servicios (en vez de una lista larga). */
 export function GroupGrid({ rubroSlug, groups }: { rubroSlug: string; groups: Group[] }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {groups.map((g) => (
-        <li key={g.id} className="flex">
-          <Link
-            href={`/areas/${rubroSlug}/${groupSlug(rubroSlug, g.slug)}`}
-            className="group flex w-full flex-col rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg hover:shadow-ink/5"
-          >
-            <h3 className="font-semibold leading-snug tracking-tight">{g.name}</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
-              {g.services
-                .slice(0, 3)
-                .map((s) => s.name)
-                .join(" · ")}
-              {g.services.length > 3 && " · y más"}
-            </p>
-            <div className="mt-4 flex items-center justify-between text-sm">
-              <span className="text-xs font-medium text-ink-soft">
-                {g.services.length} {g.services.length === 1 ? "servicio" : "servicios"}
-              </span>
-              <span className="font-medium text-brand transition group-hover:translate-x-0.5">Ver →</span>
-            </div>
-          </Link>
-        </li>
-      ))}
+      {groups.map((g) => {
+        // Un tema con un solo servicio lleva directo a ese servicio.
+        const only = g.services.length === 1 ? g.services[0] : null;
+        return (
+          <li key={g.id} className="flex">
+            <Link
+              href={only ? `/servicios/${only.slug}` : `/areas/${rubroSlug}/${groupSlug(rubroSlug, g.slug)}`}
+              className="group flex w-full flex-col rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg hover:shadow-ink/5"
+            >
+              <h3 className="font-semibold leading-snug tracking-tight">{g.name}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
+                {only
+                  ? only.summary
+                  : g.services
+                      .slice(0, 3)
+                      .map((s) => s.name)
+                      .join(" · ")}
+                {g.services.length > 3 && " · y más"}
+              </p>
+              <div className="mt-4 flex items-center justify-between text-sm">
+                <span className="text-xs font-medium text-ink-soft">
+                  {only ? only.name : `${g.services.length} servicios`}
+                </span>
+                <span className="font-medium text-brand transition group-hover:translate-x-0.5">Ver →</span>
+              </div>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

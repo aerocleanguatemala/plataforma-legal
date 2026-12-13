@@ -39,7 +39,7 @@ export const tramiteEmpresa: IntakeForm = {
   id: "tramite-empresa",
   title: "Datos para el trámite de tu empresa",
   services: [
-    "patente-de-comercio-gestion-separada",
+    "modificacion-de-patente-de-comercio",
     "reposicion-de-patente-de-comercio",
     "cancelacion-de-empresa-o-comerciante-individual",
     "cambio-de-domicilio-fiscal",
@@ -47,7 +47,7 @@ export const tramiteEmpresa: IntakeForm = {
   ],
   summary: ["Datos de la empresa y su patente", "Quién lo pide", "Qué trámite necesitas y los datos nuevos"],
   prefill: {
-    "patente-de-comercio-gestion-separada": { tramite: { que: "patente" } },
+    "modificacion-de-patente-de-comercio": { tramite: { que: "patente" } },
     "reposicion-de-patente-de-comercio": { tramite: { que: "reposicion" } },
     "cancelacion-de-empresa-o-comerciante-individual": { tramite: { que: "cancelacion" } },
     "cambio-de-domicilio-fiscal": { tramite: { que: "domicilio_fiscal" } },

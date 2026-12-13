@@ -8,23 +8,24 @@ export const CONFLICT_CHOICES: ConflictChoice[] = [
   { icon: "dinero", title: "Me deben dinero", help: "Facturas, préstamos, cheques o pagarés sin pagar.", service: "cobro-extrajudicial" },
   { icon: "contrato-roto", title: "No cumplieron un contrato", help: "Un cliente, proveedor o socio comercial no cumplió lo acordado.", service: "litigio-civil-y-mercantil" },
   { icon: "casa", title: "Un inquilino no se quiere salir", help: "No paga la renta o ya terminó el contrato y sigue en el inmueble.", service: "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir" },
-  { icon: "laboral", title: "Un problema con un trabajador", help: "Demandas, reclamos o conflictos con trabajadores o extrabajadores.", service: "litigio-laboral-defensa-del-empleador" },
+  { icon: "laboral", title: "Un problema con un trabajador", help: "Demandas, reclamos o conflictos con trabajadores o extrabajadores.", service: "litigio-laboral-para-empresas-y-empleadores" },
   { icon: "socios", title: "Un conflicto entre socios", help: "Desacuerdos sobre la sociedad, sus decisiones o sus acciones.", service: "disputas-societarias" },
-  { icon: "alerta", title: "Me estafaron o se apropiaron de algo", help: "Estafa, apropiación indebida, falsificación de documentos.", service: "denuncia-o-querella-por-delitos-contra-la-empresa-estafa-apropiacion-falsedad" },
-  { icon: "acusado", title: "Me acusan de un delito económico", help: "A ti o a tu empresa, por temas de negocio (delitos de cuello blanco).", service: "defensa-penal-de-empresas-y-directivos" },
-  { icon: "impuestos", title: "La SAT me hizo un ajuste o una multa", help: "Ajustes, multas, cobros o requerimientos de la SAT.", service: "defensa-ante-la-sat-ajustes-multas-y-cobros" },
-  { icon: "gobierno", title: "Una entidad de gobierno me sancionó", help: "Municipalidad, ministerio u otra institución pública.", service: "defensa-ante-instituciones-de-gobierno-sanciones-y-resoluciones" },
-  { icon: "derechos", title: "Una autoridad violó mis derechos", help: "Amparo o inconstitucionalidad ante la Corte de Constitucionalidad.", service: "amparo-e-inconstitucionalidad" },
+  { icon: "alerta", title: "Me estafaron o se apropiaron de algo", help: "Estafa, apropiación indebida, falsificación de documentos.", service: "litigio-penal-delitos-economicos" },
+  { icon: "acusado", title: "Me acusan de un delito económico", help: "A ti o a tu empresa, por temas de negocio (delitos de cuello blanco).", service: "litigio-penal-delitos-economicos" },
+  { icon: "impuestos", title: "La SAT me hizo un ajuste o una multa", help: "Ajustes, multas, cobros o requerimientos de la SAT.", service: "litigio-fiscal-sat-y-aduanas" },
+  { icon: "gobierno", title: "Una entidad de gobierno me sancionó", help: "Una municipalidad, un ministerio u otra institución pública.", service: "litigio-administrativo-gobierno-ministerios-y-municipalidades" },
+  { icon: "derechos", title: "Una autoridad violó mis derechos", help: "Amparo o inconstitucionalidad ante la Corte de Constitucionalidad.", service: "litigio-constitucional-amparo-e-inconstitucionalidad" },
   { icon: "pregunta", title: "Otro problema o no sé qué es", help: "Cuéntanos qué pasa y un abogado te orienta.", service: "evaluacion-inicial-de-caso" },
 ];
 
 /** Ramas que atiende la firma, para explicarlas en la página. */
 export const CONFLICT_BRANCHES = [
-  "Civil y mercantil",
-  "Laboral",
-  "Constitucional (amparos e inconstitucionalidades)",
+  "Civil y mercantil: contratos, deudas, socios e inmuebles",
   "Penal: solo delitos económicos o de cuello blanco",
-  "Administrativo y tributario: SAT y entidades del Estado",
+  "Administrativo: municipalidades, ministerios y otras entidades públicas",
+  "Constitucional: amparos e inconstitucionalidades",
+  "Laboral: conflictos con trabajadores",
+  "Fiscal: SAT y aduanas",
 ];
 
 /**

@@ -122,7 +122,7 @@ export const compraventaInmueble: IntakeForm = {
 export const arrendamiento: IntakeForm = {
   id: "arrendamiento",
   title: "Datos para el contrato de arrendamiento",
-  services: ["arrendamiento-comercial"],
+  services: ["contrato-de-arrendamiento-local-oficina-o-vivienda"],
   summary: ["Si arrendas o alquilas y el nombre de la otra parte", "Inmueble: tipo, ubicación, destino y finca, folio y libro", "Plazo fijo o prorrogable", "Renta, incremento, depósito y gastos"],
   steps: [
     {
@@ -331,10 +331,10 @@ export const servicios: IntakeForm = {
 export const mercantil: IntakeForm = {
   id: "mercantil",
   title: "Datos para el contrato mercantil",
-  services: ["compraventa-mercantil-o-suministro", "contrato-de-suministro", "contrato-de-distribucion"],
+  services: ["compraventa-mercantil", "contrato-de-suministro", "contrato-de-distribucion"],
   summary: ["Tu papel y la otra parte", "Productos, precio y volumen", "Entrega, plazo y territorio", "Exclusividad y metas"],
   prefill: {
-    "compraventa-mercantil-o-suministro": { operacion: { tipo: "compraventa" } },
+    "compraventa-mercantil": { operacion: { tipo: "compraventa" } },
     "contrato-de-suministro": { operacion: { tipo: "suministro" } },
     "contrato-de-distribucion": { operacion: { tipo: "distribucion" } },
   },

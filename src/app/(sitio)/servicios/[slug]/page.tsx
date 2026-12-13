@@ -1,3 +1,5 @@
+import { costsFor } from "@/db/data/costos-oficiales";
+import { OfficialCosts } from "@/components/official-costs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,6 +34,7 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
   const s = await getService(slug);
   if (!s) notFound();
   const intakeForm = formForService(s.slug);
+  const costs = costsFor(s.slug);
 
   const flags = [
     s.requiresLawyerReview && "Revisión de abogado incluida",
@@ -103,6 +106,19 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
       )}
 
       <div className="mt-10">
+        <h2 className="text-xl font-semibold tracking-tight">Lo que pagas</h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          Separamos nuestros <strong className="font-medium text-ink">honorarios</strong> (el trabajo del abogado) de los{" "}
+          <strong className="font-medium text-ink">costos oficiales</strong> (lo que cobra el Estado o el registro).
+        </p>
+      </div>
+      {costs && (
+        <div className="mt-5">
+          <OfficialCosts costs={costs} />
+        </div>
+      )}
+
+      <div className="mt-6">
         <QuoteForm slug={s.slug} pricing={s.pricing} isDraft={s.isDraft} priceConfirmed={s.priceConfirmed} />
       </div>
 

@@ -456,17 +456,23 @@ export const tramiteRegistral: IntakeForm = {
   title: "Datos para el trámite",
   services: [
     "certificaciones-y-constancias-registrales",
-    "certificacion-o-constancia-de-una-empresa-o-sociedad",
     "consulta-y-reserva-de-nombre-de-empresa-o-sociedad",
     "gestion-de-tramites-ante-registros",
     "obligaciones-anuales-ante-el-registro-mercantil",
+    "emision-de-titulos-de-acciones",
+    "modificacion-o-traspaso-de-empresa-mercantil",
+    "habilitacion-de-libros-contables-en-la-sat",
+    "desmembracion-o-unificacion-de-finca",
   ],
   summary: ["Qué necesitas y ante qué registro", "Nombre y registro de la sociedad o empresa", "Para qué lo vas a usar", "Nombres propuestos, si es una reserva"],
   prefill: {
     "consulta-y-reserva-de-nombre-de-empresa-o-sociedad": { tramite: { que: "reserva" } },
     "certificaciones-y-constancias-registrales": { tramite: { que: "certificacion" } },
-    "certificacion-o-constancia-de-una-empresa-o-sociedad": { tramite: { que: "certificacion", registro: "mercantil" } },
     "obligaciones-anuales-ante-el-registro-mercantil": { tramite: { que: "otro", registro: "mercantil" } },
+    "emision-de-titulos-de-acciones": { tramite: { que: "otro", registro: "mercantil" } },
+    "modificacion-o-traspaso-de-empresa-mercantil": { tramite: { que: "otro", registro: "mercantil" } },
+    "habilitacion-de-libros-contables-en-la-sat": { tramite: { que: "otro", registro: "sat" } },
+    "desmembracion-o-unificacion-de-finca": { tramite: { que: "otro", registro: "propiedad" } },
   },
   steps: [
     {
