@@ -14,14 +14,6 @@ async function plans() {
   return getPublicPlans();
 }
 
-/** Mensaje de marca (Pablo, 13 dic 2026): todo bajo un mismo sitio, sin el dolor de buscar abogado. */
-const DOLORES = [
-  "Sin perder tu tiempo buscando abogados",
-  "Sin tener que pedir propuestas ni cotizaciones",
-  "Con precios y trámites claros",
-  "Con procesos rápidos y transparentes",
-];
-
 const steps = [
   { n: "01", t: "Cuéntanos qué necesitas", d: "Elige tu situación o busca el servicio. Cada uno explica qué incluye y cuánto tarda." },
   { n: "02", t: "Recibe tu cotización", d: "Con cada costo separado: honorarios, tasas e impuestos. Sin sorpresas." },
@@ -59,7 +51,7 @@ export default async function Home() {
 
       {/* El mensaje, debajo de la portada */}
       <section className="tx-travertino">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1.4fr_1fr]">
+        <div className="mx-auto max-w-6xl px-5 py-20">
           <div>
             <p className={`${eyebrow} text-brand`}>De la A a la Z, todo lo legal de tu empresa</p>
             <h2 className="mt-5 text-5xl leading-[1.05] text-ink sm:text-6xl">
@@ -74,11 +66,6 @@ export default async function Home() {
               <Link href="/servicios" className={darkLine}>Ver servicios</Link>
             </div>
           </div>
-          <ul className="space-y-4 border-l border-gold/60 pl-8 text-ink">
-            {DOLORES.map((d) => (
-              <li key={d} className="font-display text-2xl">{d}</li>
-            ))}
-          </ul>
         </div>
       </section>
       <section id="necesito" className="scroll-mt-20 border-t border-line bg-white">
