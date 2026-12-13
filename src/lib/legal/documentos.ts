@@ -1,0 +1,315 @@
+/**
+ * Términos y condiciones y Política de privacidad de ARCO.
+ *
+ * BORRADOR redactado a partir de lo que hace hoy la plataforma. Pablo (abogado de la firma) valida
+ * todo el contenido legal. Los puntos marcados con `pendiente` son decisiones suyas y se muestran
+ * en la página con un recuadro "Por decidir" mientras LEGAL_DRAFT sea true.
+ *
+ * Al cambiar el texto de forma relevante, sube la versión: las aceptaciones guardan la versión
+ * que el cliente aceptó (tabla legal_acceptances).
+ */
+
+export const LEGAL_DRAFT = true;
+export const TERMS_VERSION = "borrador-2026-12-13";
+export const PRIVACY_VERSION = "borrador-2026-12-13";
+export const LEGAL_UPDATED = "13 de diciembre de 2026";
+
+export type LegalSection = {
+  id: string;
+  title: string;
+  body: string[];
+  list?: string[];
+  /** Decisión pendiente de la firma; se muestra solo en borrador. */
+  pending?: string;
+};
+
+export type LegalDoc = { title: string; intro: string[]; sections: LegalSection[] };
+
+export const TERMINOS: LegalDoc = {
+  title: "Términos y condiciones",
+  intro: [
+    "Estos términos explican cómo funciona ARCO, qué puedes esperar de nosotros y qué esperamos de ti. Al crear tu cuenta, pedir un servicio, pagar o contratar un plan, aceptas estos términos y la Política de privacidad.",
+    "Los escribimos en lenguaje sencillo. Si algo no queda claro, escríbenos antes de contratar.",
+  ],
+  sections: [
+    {
+      id: "quienes-somos",
+      title: "1. Quiénes somos",
+      body: [
+        "ARCO es una plataforma en línea para pedir y dar seguimiento a servicios legales en Guatemala. Los servicios los prestan abogados y notarios colegiados activos, que revisan cada solicitud antes de iniciar.",
+      ],
+      pending:
+        "Definir quién presta el servicio y factura: la firma, una sociedad operadora de la marca o ambas. Agregar razón social, NIT, domicilio y correo oficial.",
+    },
+    {
+      id: "plataforma",
+      title: "2. Qué es y qué no es la plataforma",
+      body: [
+        "La plataforma te permite ver el catálogo de servicios con sus precios, cotizar, crear tu cuenta, entregar los datos que necesitamos, pagar con tarjeta y seguir el avance de tu trámite desde tu portal.",
+        "La información general del sitio (descripciones, guías, preguntas frecuentes, el buscador \"¿Qué necesitas?\") es orientativa y no es asesoría legal para tu caso. La asesoría empieza cuando un abogado revisa tu solicitud y la acepta.",
+      ],
+    },
+    {
+      id: "cuenta",
+      title: "3. Tu cuenta",
+      list: [
+        "Debes ser mayor de edad y tener capacidad para contratar. Si actúas por una empresa, declaras que tienes facultades para representarla.",
+        "Los datos que nos des deben ser ciertos, completos y actuales. Un dato incorrecto puede retrasar o invalidar un trámite.",
+        "Cuida tu contraseña. Puedes activar la verificación en dos pasos. Lo que se haga desde tu cuenta se entiende hecho por ti, salvo que nos avises de un uso no autorizado.",
+      ],
+      body: [],
+    },
+    {
+      id: "como-contratas",
+      title: "4. Cómo contratas un servicio",
+      list: [
+        "Eliges el servicio y respondes las preguntas del cotizador. El precio que ves es indicativo.",
+        "Un abogado revisa tu solicitud y la acepta, te pide información adicional o te propone un ajuste si el caso es distinto de lo que muestra la cotización.",
+        "Completas el formulario de requisitos y pagas. El trabajo inicia cuando tenemos tus datos completos y el pago (o el anticipo).",
+        "Sigues el avance por fases en tu portal y recibes avisos por correo.",
+      ],
+      body: [
+        "Te respondemos en menos de 24 horas. Ese plazo es para la primera respuesta, no para terminar el trámite.",
+      ],
+      pending:
+        "Confirmar si las 24 horas son hábiles o corridas, y si aplican fines de semana y feriados.",
+    },
+    {
+      id: "precios",
+      title: "5. Precios, honorarios y costos oficiales",
+      body: [
+        "Cada servicio muestra los honorarios de la firma más IVA. Los costos oficiales (aranceles de registros, timbres fiscales y notariales, impuestos, publicaciones, gastos judiciales y similares) no son honorarios: se pagan aparte, según las tarifas vigentes de cada entidad.",
+        "En la ficha de cada servicio mostramos una estimación de esos costos oficiales y su fuente. Los que no estén incluidos en tu pago se cobran al costo, con su comprobante. Si una entidad cambia sus tarifas, pagas la tarifa vigente el día del trámite.",
+        "Si al revisar tu caso resulta más complejo que lo que indicaste (más partes, más páginas, más bienes, urgencia), te avisamos y te pedimos autorización antes de cobrar cualquier diferencia.",
+      ],
+      pending:
+        "Confirmar cómo se cobran los costos oficiales: hoy el sitio dice \"al costo, con su comprobante\". Definir si la firma los adelanta o si se pide un depósito antes de pagarlos.",
+    },
+    {
+      id: "pagos",
+      title: "6. Pagos",
+      list: [
+        "Pagas con tarjeta a través de una pasarela de pago. ARCO no guarda el número de tu tarjeta.",
+        "Puedes pagar todo de una vez (con cuotas si tu banco las ofrece) o, cuando el servicio lo permite, 50 % de anticipo al empezar y 50 % cuando el trámite está listo para entregar.",
+        "Si eliges 50 % y 50 %, el saldo se cobra al llegar a la fase de entrega. Entregamos el documento o la constancia final cuando el saldo está pagado.",
+        "Te enviamos la factura electrónica por el monto de los honorarios.",
+      ],
+      body: [],
+      pending:
+        "Confirmar la pasarela (recomendada: Recurrente), cómo se emite la factura (FEL) y si se aceptan transferencias o depósitos.",
+    },
+    {
+      id: "reembolsos",
+      title: "7. Cancelaciones y reembolsos",
+      body: [
+        "Puedes cancelar una solicitud antes de que el abogado empiece a trabajar en ella y te devolvemos lo pagado.",
+        "Una vez iniciado el trabajo, lo ya realizado y los costos oficiales ya pagados a terceros no son reembolsables.",
+      ],
+      pending:
+        "Definir la política de reembolso: porcentaje que se devuelve por fase (por ejemplo, antes de redactar, después del borrador, después de la firma), plazo para pedirlo y forma de devolución.",
+    },
+    {
+      id: "planes",
+      title: "8. Planes mensuales",
+      list: [
+        "Cada plan incluye una cantidad de servicios por mes o por año (créditos), descritos en la página del plan junto con sus restricciones.",
+        "Lo que no uses en el período no se acumula ni se reembolsa.",
+        "Lo que el plan no incluye se cotiza aparte, con los precios del catálogo o los que acordemos.",
+        "Las reuniones son virtuales. En los planes que lo indican, pueden ser presenciales según disponibilidad.",
+        "En litigio, el plan cubre lo que indica su página (por ejemplo, la evaluación inicial del caso o la demanda inicial). El resto del proceso se cotiza aparte.",
+        "El plan se cobra cada mes a la misma tarjeta. Puedes cancelarlo cuando quieras y sigue activo hasta el final del período pagado.",
+      ],
+      body: [],
+      pending:
+        "Confirmar el precio del plan premium (Q6,500 o Q7,000), si hay permanencia mínima (se sugirió 3 meses), si habrá pago anual con descuento y qué pasa con un trámite en curso al cancelar.",
+    },
+    {
+      id: "tu-parte",
+      title: "9. Lo que necesitamos de ti",
+      list: [
+        "Entregar información y documentos ciertos, completos y a tiempo.",
+        "Revisar los borradores que te enviamos y avisarnos si algo no es correcto.",
+        "Firmar en la fecha y el lugar acordados. En documentos notariales te avisamos cuando estén \"listos para firma\" y coordinamos contigo lugar, fecha y quiénes firman. Lleva tu DPI o pasaporte vigente.",
+        "Pagar los honorarios y los costos oficiales en los plazos acordados.",
+      ],
+      body: [
+        "Los retrasos que dependan de ti o de una entidad pública (registros, SAT, juzgados) mueven las fechas estimadas. Te avisamos cuando haya un retraso.",
+      ],
+    },
+    {
+      id: "documentos-automaticos",
+      title: "10. Documentos que preparamos con ayuda de herramientas",
+      body: [
+        "Para trabajar más rápido, algunos borradores se generan con plantillas de la firma y herramientas automatizadas a partir de los datos que nos das. Ningún documento se te entrega sin que un abogado lo haya revisado.",
+        "Te entregamos los documentos finales en PDF o imagen. Las plantillas, formatos y editables de la firma son de su propiedad y no se entregan.",
+      ],
+      pending:
+        "Confirmar si se informará expresamente cuando se use inteligencia artificial para redactar y con qué proveedor.",
+    },
+    {
+      id: "confidencialidad",
+      title: "11. Confidencialidad",
+      body: [
+        "Todo lo que nos cuentas es confidencial. Solo lo conocen el abogado asignado a tu caso y el personal que lo apoya, y solo lo usamos para prestarte el servicio. Antes de aceptar un caso revisamos que no tengamos un conflicto de interés.",
+        "La confidencialidad no impide que entreguemos información cuando la ley o una autoridad competente lo exijan.",
+      ],
+      pending:
+        "Revisar el alcance del secreto profesional y las excepciones legales aplicables.",
+    },
+    {
+      id: "responsabilidad",
+      title: "12. Alcance y límites de responsabilidad",
+      list: [
+        "Cada servicio cubre lo que describe su ficha y lo que confirme el abogado. Lo que no está incluido se cotiza aparte.",
+        "Ningún abogado puede garantizar el resultado de un juicio, de una inscripción o de una resolución de una autoridad. Nuestro compromiso es trabajar con diligencia y mantenerte informado.",
+        "No respondemos por retrasos o rechazos que vengan de información incorrecta que nos diste, ni por decisiones o demoras de entidades públicas.",
+        "La plataforma puede tener interrupciones por mantenimiento o fallas técnicas. Hacemos lo razonable para resolverlas pronto.",
+      ],
+      body: [],
+      pending:
+        "Definir si se pone un tope a la responsabilidad (por ejemplo, el monto de honorarios pagados por ese servicio) y validar que sea válido para servicios profesionales.",
+    },
+    {
+      id: "terminacion",
+      title: "13. Cuándo podemos no aceptar o terminar un servicio",
+      body: [
+        "Podemos no aceptar una solicitud o terminar un servicio si hay conflicto de interés, si la información es falsa, si el trámite busca un fin ilícito, si no se cumplen los requisitos de identificación y debida diligencia, o si no se pagan los montos acordados. Si no aceptamos tu solicitud antes de empezar, te devolvemos lo pagado.",
+      ],
+      pending:
+        "Confirmar las obligaciones de debida diligencia (conoce a tu cliente) que aplican a la firma.",
+    },
+    {
+      id: "propiedad",
+      title: "14. Propiedad del contenido",
+      body: [
+        "La marca ARCO, el diseño del sitio, los textos y las plantillas son de sus titulares. Los documentos que preparamos para ti puedes usarlos para el fin para el que se contrataron.",
+      ],
+    },
+    {
+      id: "cambios",
+      title: "15. Cambios a estos términos",
+      body: [
+        "Podemos actualizar estos términos. Publicamos la fecha de la última versión arriba y, si el cambio es importante, te avisamos por correo o en tu portal. Los servicios ya contratados siguen con los términos que aceptaste al contratarlos.",
+      ],
+    },
+    {
+      id: "ley",
+      title: "16. Ley aplicable y solución de controversias",
+      body: [
+        "Estos términos se rigen por las leyes de la República de Guatemala. Si surge un desacuerdo, primero buscaremos resolverlo de forma directa contigo.",
+      ],
+      pending:
+        "Definir el mecanismo si no hay acuerdo: tribunales de la ciudad de Guatemala, arbitraje (y ante qué centro) o conciliación previa. Revisar si aplican reglas de protección al consumidor.",
+    },
+    {
+      id: "contacto",
+      title: "17. Contacto",
+      body: ["Si tienes dudas sobre estos términos, escríbenos desde la página de contacto o desde tu portal."],
+      pending: "Agregar el correo y el teléfono oficiales.",
+    },
+  ],
+};
+
+export const PRIVACIDAD: LegalDoc = {
+  title: "Política de privacidad",
+  intro: [
+    "Esta política explica qué datos personales recogemos en ARCO, para qué los usamos, con quién los compartimos y cómo puedes pedir que los corrijamos o eliminemos.",
+  ],
+  sections: [
+    {
+      id: "responsable",
+      title: "1. Quién es responsable de tus datos",
+      body: ["El responsable de tus datos es quien opera ARCO y presta los servicios legales."],
+      pending: "Agregar razón social, NIT, domicilio y un correo para temas de privacidad.",
+    },
+    {
+      id: "que-datos",
+      title: "2. Qué datos recogemos",
+      list: [
+        "Datos de cuenta: nombre, correo, teléfono y contraseña (guardada cifrada; nunca la vemos).",
+        "Datos del servicio: lo que respondes en el cotizador y en los formularios de requisitos, por ejemplo DPI, NIT, direcciones, datos de socios, representantes, bienes, contratos o del conflicto.",
+        "Documentos que subes: copias de DPI, escrituras, contratos, comprobantes y otros.",
+        "Datos de terceros que nos das (socios, contrapartes, trabajadores, testigos). Al dárnoslos confirmas que puedes compartirlos con nosotros para este fin.",
+        "Datos de pago: la pasarela procesa tu tarjeta. Nosotros solo vemos el resultado, el monto, la fecha y, a veces, los últimos 4 dígitos.",
+        "Datos técnicos: registros de acceso, dirección IP, tipo de navegador y la fecha en que aceptaste estos documentos, para la seguridad de tu cuenta.",
+      ],
+      body: [],
+    },
+    {
+      id: "para-que",
+      title: "3. Para qué los usamos",
+      list: [
+        "Prestarte el servicio que pediste: revisar tu caso, preparar documentos, hacer trámites y representarte.",
+        "Revisar que no tengamos conflicto de interés antes de aceptar tu caso.",
+        "Cobrar, emitir facturas y llevar la contabilidad.",
+        "Enviarte avisos sobre tu trámite, tu plan y tu cuenta.",
+        "Cumplir obligaciones legales, incluidas las de identificación del cliente.",
+        "Mejorar la plataforma con datos agregados que no te identifican.",
+      ],
+      body: ["No vendemos tus datos. No te enviaremos publicidad sin tu permiso."],
+    },
+    {
+      id: "con-quien",
+      title: "4. Con quién los compartimos",
+      list: [
+        "Con el abogado asignado a tu caso y el personal que lo apoya. Cada abogado solo ve los casos que tiene asignados.",
+        "Con las entidades ante las que hacemos tu trámite (por ejemplo, Registro Mercantil, Registro de la Propiedad, Registro de la Propiedad Intelectual, SAT, IGSS o juzgados), solo con lo que el trámite requiere.",
+        "Con proveedores que nos ayudan a operar: alojamiento del sitio y la base de datos, almacenamiento de documentos, envío de correos y pasarela de pago. Solo reciben lo necesario para su función.",
+        "Con autoridades, cuando la ley o una orden competente lo exijan.",
+      ],
+      body: [],
+      pending:
+        "Confirmar la lista de proveedores (previstos: Vercel, Neon, Resend y Recurrente) e indicar que algunos guardan datos fuera de Guatemala.",
+    },
+    {
+      id: "seguridad",
+      title: "5. Cómo los protegemos",
+      list: [
+        "Conexión cifrada (HTTPS) en todo el sitio.",
+        "Contraseñas cifradas y verificación en dos pasos opcional para clientes y obligatoria para el equipo de la firma.",
+        "Acceso por roles: cada abogado ve solo sus casos, y los cambios importantes quedan registrados con el nombre de quien los hizo.",
+        "Los documentos se guardan en almacenamiento privado y solo se descargan con tu sesión.",
+      ],
+      body: [],
+    },
+    {
+      id: "plazos",
+      title: "6. Cuánto tiempo los guardamos",
+      body: [
+        "Guardamos tus datos mientras tengas la cuenta activa y, después, el tiempo que exijan las obligaciones legales, fiscales y profesionales de la firma.",
+      ],
+      pending:
+        "Definir los plazos de conservación (por ejemplo, de expedientes, documentos notariales y facturación).",
+    },
+    {
+      id: "derechos",
+      title: "7. Tus derechos",
+      body: [
+        "Puedes pedirnos ver tus datos, corregirlos, actualizarlos o eliminarlos, y retirar tu consentimiento para usos que no sean necesarios para el servicio. Atendemos tu pedido en un plazo razonable.",
+        "Algunos datos no se pueden eliminar mientras haya un trámite en curso o mientras la ley nos obligue a guardarlos. Si es así, te lo explicamos.",
+      ],
+      pending: "Definir el plazo de respuesta y el canal para estos pedidos, y validar el marco legal aplicable en Guatemala.",
+    },
+    {
+      id: "cookies",
+      title: "8. Cookies",
+      body: [
+        "Usamos solo las cookies necesarias para mantener tu sesión iniciada y proteger tu cuenta. Hoy no usamos cookies de publicidad ni de seguimiento de terceros.",
+      ],
+    },
+    {
+      id: "menores",
+      title: "9. Menores de edad",
+      body: [
+        "La plataforma es para mayores de edad. Si un trámite involucra a un menor (por ejemplo, en temas de familia), sus datos los da su padre, madre o representante legal.",
+      ],
+    },
+    {
+      id: "cambios-privacidad",
+      title: "10. Cambios a esta política",
+      body: [
+        "Si cambiamos esta política, publicamos la nueva fecha arriba y te avisamos si el cambio es importante.",
+      ],
+    },
+  ],
+};

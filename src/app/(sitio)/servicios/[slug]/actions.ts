@@ -9,6 +9,7 @@ import { and, eq } from "drizzle-orm";
 import { computeQuote } from "@/lib/quote/engine";
 import { pricingConfigSchema, type Answers } from "@/lib/quote/types";
 import { newReference } from "@/lib/requests/reference";
+import { recordAcceptance } from "@/lib/legal/acceptance";
 import { getSession } from "@/lib/session";
 import { resolveClient } from "@/lib/clients";
 import { isLitigationCategory } from "@/db/data/rubros";
@@ -37,7 +38,7 @@ const contactSchema = z.object({
   companyName: z.string().trim().max(200).optional(),
   message: z.string().trim().max(4000).optional(),
   acceptTerms: z.literal("on", { error: "Debes aceptar los términos" }),
-  acceptPrivacy: z.literal("on", { error: "Debes aceptar el aviso de privacidad" }),
+  acceptPrivacy: z.literal("on", { error: "Debes aceptar los Términos y condiciones y la Política de privacidad" }),
 });
 
 const answersSchema = z.record(z.string().max(60), z.union([z.string().max(4000), z.number(), z.boolean()]));
@@ -163,6 +164,7 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
     console.error("avisos de nueva solicitud", e); // un fallo de aviso no debe perder la solicitud
   }
 
+  await recordAcceptance({ context: "solicitud", userId: session?.user.id, email: input.contactEmail, subject: reference });
   if (created) await ensurePhases(created.id).catch((e) => console.error("fases", e));
   // Precio fijo confirmado: primero el cliente llena sus datos y después paga con tarjeta.
   // Si no, un abogado cotiza y el cobro llega después.
