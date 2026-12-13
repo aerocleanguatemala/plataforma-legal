@@ -34,16 +34,16 @@ export default async function Home() {
     <>
       {/* Portada (Pablo, 13 dic): la pared de nogal con el arco dorado, ARCO y "LEGAL" en pequeño. */}
       <section className="tx-madera relative overflow-hidden text-white">
-        <div className="relative mx-auto grid min-h-[440px] max-w-6xl place-items-center px-5 py-20 sm:min-h-[560px]">
+        <div className="relative mx-auto grid min-h-[340px] max-w-6xl place-items-center px-5 py-16 sm:min-h-[420px]">
           <div className="text-center">
-            <svg viewBox="0 0 32 20" className="mx-auto h-28 w-44 text-gold drop-shadow-[0_0_18px_rgba(255,200,120,0.75)] sm:h-36 sm:w-56" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+            <svg viewBox="0 0 32 20" className="mx-auto h-16 w-24 text-gold drop-shadow-[0_0_14px_rgba(255,200,120,0.7)] sm:h-20 sm:w-32" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
               <path d="M3 18a13 13 0 0 1 26 0" />
             </svg>
-            <h1 className="mt-3 text-6xl tracking-[0.35em] text-white sm:text-8xl">
+            <h1 className="mt-2 text-4xl tracking-[0.3em] text-white sm:text-5xl">
               <span className="sr-only">ARCO, servicios legales</span>
-              <span aria-hidden="true" className="pl-[0.35em]">ARCO</span>
+              <span aria-hidden="true" className="pl-[0.3em]">ARCO</span>
             </h1>
-            <p aria-hidden="true" className="mt-4 text-sm uppercase tracking-[0.6em] text-gold sm:text-base">Legal</p>
+            <p aria-hidden="true" className="mt-3 text-xs uppercase tracking-[0.55em] text-gold sm:text-sm">Legal</p>
           </div>
         </div>
         {/* Mostrador de mármol con luz cálida */}
