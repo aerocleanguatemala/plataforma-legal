@@ -22,7 +22,7 @@ export function PayButton({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-full bg-ink px-5 py-3.5 font-medium text-white hover:bg-black disabled:opacity-50"
+        className="w-full rounded-xl bg-ink px-5 py-3.5 font-medium text-white hover:bg-black disabled:opacity-50"
       >
         {pending ? "Abriendo el pago…" : label}
       </button>
