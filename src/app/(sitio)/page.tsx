@@ -32,15 +32,34 @@ export default async function Home() {
   const [catalog, needs, planList] = await Promise.all([getCatalog(), getNeeds(), plans()]);
   return (
     <>
-      {/* Lobby claro (elegido por Pablo, 13 dic): mármol crema, luz LED y una pared de nogal con el arco dorado. */}
-      <section className="tx-travertino relative overflow-hidden">
-        <div className="luz-led" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-16 sm:pt-24 lg:grid-cols-[1.05fr_1fr]">
+      {/* Portada (Pablo, 13 dic): la pared de nogal con el arco dorado, ARCO y "LEGAL" en pequeño. */}
+      <section className="tx-madera relative overflow-hidden text-white">
+        <div className="relative mx-auto grid min-h-[440px] max-w-6xl place-items-center px-5 py-20 sm:min-h-[560px]">
+          <div className="text-center">
+            <svg viewBox="0 0 32 20" className="mx-auto h-28 w-44 text-gold drop-shadow-[0_0_18px_rgba(255,200,120,0.75)] sm:h-36 sm:w-56" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+              <path d="M3 18a13 13 0 0 1 26 0" />
+            </svg>
+            <h1 className="mt-3 text-6xl tracking-[0.35em] text-white sm:text-8xl">
+              <span className="sr-only">ARCO, servicios legales</span>
+              <span aria-hidden="true" className="pl-[0.35em]">ARCO</span>
+            </h1>
+            <p aria-hidden="true" className="mt-4 text-sm uppercase tracking-[0.6em] text-gold sm:text-base">Legal</p>
+          </div>
+        </div>
+        {/* Mostrador de mármol con luz cálida */}
+        <div className="tx-travertino relative h-6 border-t border-white/60">
+          <div className="luz-led absolute inset-x-0 bottom-0" />
+        </div>
+      </section>
+
+      {/* El mensaje, debajo de la portada */}
+      <section className="tx-travertino">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1.4fr_1fr]">
           <div>
             <p className={`${eyebrow} text-brand`}>De la A a la Z, todo lo legal de tu empresa</p>
-            <h1 className="mt-5 text-5xl leading-[1.05] text-ink sm:text-6xl">
+            <h2 className="mt-5 text-5xl leading-[1.05] text-ink sm:text-6xl">
               Todos tus asuntos legales, <span className="text-brand">bajo un mismo arco.</span>
-            </h1>
+            </h2>
             <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-ink-soft">
               Precio claro desde el inicio, un abogado a cargo y el avance de tu caso en tu portal, de primera mano.
               Te respondemos en menos de 24 horas.
@@ -49,27 +68,12 @@ export default async function Home() {
               <a href="#necesito" className={dark}>¿Qué necesitas?</a>
               <Link href="/servicios" className={darkLine}>Ver servicios</Link>
             </div>
-            <ul className="mt-9 space-y-2 text-sm text-ink">
-              {DOLORES.map((d) => (
-                <li key={d} className="flex items-center gap-3"><span className="h-px w-6 bg-gold" />{d}</li>
-              ))}
-            </ul>
           </div>
-          {/* Pared de nogal con luz cálida y el arco dorado, sobre un mostrador de mármol */}
-          <div className="relative">
-            <div className="tx-madera relative grid h-[300px] place-items-center overflow-hidden rounded-sm shadow-[0_40px_80px_-40px_rgba(40,20,5,0.8)] sm:h-[380px]">
-              <div className="text-center">
-                <svg viewBox="0 0 32 20" className="mx-auto h-20 w-32 text-gold drop-shadow-[0_0_14px_rgba(255,200,120,0.7)] sm:h-24 sm:w-36" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                  <path d="M3 18a13 13 0 0 1 26 0" />
-                </svg>
-                <p className="font-display mt-2 text-4xl tracking-[0.35em] text-white">ARCO</p>
-                <p className="mt-2 text-xs uppercase tracking-[0.35em] text-gold">De la A a la Z</p>
-              </div>
-            </div>
-            <div className="tx-travertino relative mx-[-12px] -mt-4 h-16 rounded-sm border border-white shadow-xl">
-              <div className="luz-led absolute inset-x-6 bottom-0" />
-            </div>
-          </div>
+          <ul className="space-y-4 border-l border-gold/60 pl-8 text-ink">
+            {DOLORES.map((d) => (
+              <li key={d} className="font-display text-2xl">{d}</li>
+            ))}
+          </ul>
         </div>
       </section>
       <section id="necesito" className="scroll-mt-20 border-t border-line bg-white">
