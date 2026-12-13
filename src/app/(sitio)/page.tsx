@@ -24,79 +24,55 @@ const steps = [
 ];
 
 const gold = "rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.15em] text-ink hover:bg-[#dbb977]";
-const goldLine = "rounded-sm border border-gold/60 px-7 py-3.5 text-sm font-medium uppercase tracking-[0.15em] text-gold hover:bg-gold/10";
+const dark = "rounded-sm bg-ink px-7 py-3.5 text-sm font-medium uppercase tracking-[0.15em] text-white hover:bg-black";
+const darkLine = "rounded-sm border border-ink/30 px-7 py-3.5 text-sm font-medium uppercase tracking-[0.15em] text-ink hover:border-ink";
 const eyebrow = "text-xs uppercase tracking-[0.35em]";
-
-/** Arcos de latón con luz cálida: un arco tipo puente que une la A con la Z. */
-function Arcos({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 600 320" className={className} fill="none" aria-hidden="true">
-      <defs>
-        <filter id="brillo" x="-20%" y="-30%" width="140%" height="160%">
-          <feGaussianBlur stdDeviation="6" result="b" />
-          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-        <linearGradient id="laton" x1="0" x2="1">
-          <stop offset="0" stopColor="#8f6c33" />
-          <stop offset=".5" stopColor="#f3d79a" />
-          <stop offset="1" stopColor="#8f6c33" />
-        </linearGradient>
-      </defs>
-      <g filter="url(#brillo)" stroke="url(#laton)">
-        <path d="M20 300a280 280 0 0 1 560 0" strokeWidth="9" />
-        <path d="M100 300a200 200 0 0 1 400 0" strokeWidth="7" />
-        <path d="M180 300a120 120 0 0 1 240 0" strokeWidth="5" />
-      </g>
-      <text x="14" y="318" fill="#c9a463" fontSize="22" fontFamily="var(--font-marcellus)">A</text>
-      <text x="572" y="318" fill="#c9a463" fontSize="22" fontFamily="var(--font-marcellus)">Z</text>
-    </svg>
-  );
-}
 
 export default async function Home() {
   const [catalog, needs, planList] = await Promise.all([getCatalog(), getNeeds(), plans()]);
   return (
     <>
-      <section className="tx-madera relative overflow-hidden text-white">
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 pt-16 sm:pt-24 lg:grid-cols-[1.1fr_1fr]">
-          <div className="pb-16">
-            <p className={`${eyebrow} text-gold`}>De la A a la Z, todo lo legal de tu empresa</p>
-            <h1 className="mt-5 text-5xl leading-[1.05] sm:text-6xl">
-              Todos tus asuntos legales, <span className="text-gold">bajo un mismo arco.</span>
+      {/* Lobby claro (elegido por Pablo, 13 dic): mármol crema, luz LED y una pared de nogal con el arco dorado. */}
+      <section className="tx-travertino relative overflow-hidden">
+        <div className="luz-led" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-16 sm:pt-24 lg:grid-cols-[1.05fr_1fr]">
+          <div>
+            <p className={`${eyebrow} text-brand`}>De la A a la Z, todo lo legal de tu empresa</p>
+            <h1 className="mt-5 text-5xl leading-[1.05] text-ink sm:text-6xl">
+              Todos tus asuntos legales, <span className="text-brand">bajo un mismo arco.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-white/75">
+            <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-ink-soft">
               Precio claro desde el inicio, un abogado a cargo y el avance de tu caso en tu portal, de primera mano.
               Te respondemos en menos de 24 horas.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <a href="#necesito" className={gold}>¿Qué necesitas?</a>
-              <Link href="/servicios" className={goldLine}>Ver servicios</Link>
+              <a href="#necesito" className={dark}>¿Qué necesitas?</a>
+              <Link href="/servicios" className={darkLine}>Ver servicios</Link>
             </div>
-            <Arcos className="mt-12 w-full max-w-md opacity-90 lg:hidden" />
+            <ul className="mt-9 space-y-2 text-sm text-ink">
+              {DOLORES.map((d) => (
+                <li key={d} className="flex items-center gap-3"><span className="h-px w-6 bg-gold" />{d}</li>
+              ))}
+            </ul>
           </div>
-          {/* Espejo con arco dorado y luz cálida, como en los lobbies de referencia */}
-          <div className="relative hidden self-end lg:block">
-            <div className="tx-travertino relative mx-auto h-[420px] w-[300px] overflow-hidden rounded-t-full border-[3px] border-gold shadow-[0_0_60px_rgba(255,200,120,0.35)]">
-              <div className="absolute inset-0 bg-[radial-gradient(70%_50%_at_50%_30%,rgba(255,240,210,0.9),transparent_70%)]" />
-              <div className="absolute inset-x-0 bottom-0 p-8 text-center text-ink">
-                <p className="font-display text-3xl leading-tight">De la A a la Z.</p>
-                <p className="mt-2 text-sm text-ink-soft">Sociedades, contratos, marcas, cobros, laboral, SAT y más, con un solo equipo.</p>
+          {/* Pared de nogal con luz cálida y el arco dorado, sobre un mostrador de mármol */}
+          <div className="relative">
+            <div className="tx-madera relative grid h-[300px] place-items-center overflow-hidden rounded-sm shadow-[0_40px_80px_-40px_rgba(40,20,5,0.8)] sm:h-[380px]">
+              <div className="text-center">
+                <svg viewBox="0 0 32 20" className="mx-auto h-20 w-32 text-gold drop-shadow-[0_0_14px_rgba(255,200,120,0.7)] sm:h-24 sm:w-36" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <path d="M3 18a13 13 0 0 1 26 0" />
+                </svg>
+                <p className="font-display mt-2 text-4xl tracking-[0.35em] text-white">ARCO</p>
+                <p className="mt-2 text-xs uppercase tracking-[0.35em] text-gold">De la A a la Z</p>
               </div>
             </div>
+            <div className="tx-travertino relative mx-[-12px] -mt-4 h-16 rounded-sm border border-white shadow-xl">
+              <div className="luz-led absolute inset-x-6 bottom-0" />
+            </div>
           </div>
         </div>
-        <div className="luz-led relative" />
-        {/* El mostrador: una barra negra con los compromisos */}
-        <div className="relative border-t border-gold/30 bg-[#121010]">
-          <ul className="mx-auto grid max-w-6xl gap-4 px-5 py-6 text-sm sm:grid-cols-3">
-            {DOLORES.map((d) => (
-              <li key={d} className="flex items-center gap-3 text-white/85"><span className="h-px w-6 bg-gold" />{d}</li>
-            ))}
-          </ul>
-        </div>
       </section>
-
-      <section id="necesito" className="tx-travertino scroll-mt-20">
+      <section id="necesito" className="scroll-mt-20 border-t border-line bg-white">
         <div className="mx-auto w-full max-w-6xl px-5 py-20">
         <div className="text-center">
           <p className={`${eyebrow} text-brand`}>Bienvenido</p>
@@ -110,7 +86,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-white">
+      <section className="tx-travertino border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-4xl">Servicios por área</h2>
