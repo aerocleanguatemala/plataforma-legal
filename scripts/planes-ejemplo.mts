@@ -37,13 +37,14 @@ const COMUNES = [
   "Legalizaciones de documentos de hasta 10 páginas; si es más largo, tiene costo adicional.",
   "No trabajamos por recuperación ni por porcentaje de éxito: todo se cubre con el plan o con honorarios fijos.",
   "El plan cubre solo honorarios y asesoría. Los gastos (registros, timbres, publicaciones, aranceles, notificaciones, impuestos y pagos a terceros) nunca están incluidos y se pagan aparte.",
-  "Permanencia mínima de 3 meses. Después puedes cancelar cuando quieras, con aviso antes de tu siguiente cobro.",
-  "Si un pago no pasa, te avisamos y tienes 5 días para ponerte al día. Si no, se suspenden los servicios del plan hasta que pagues.",
+  // Días de gracia POR DECIDIR con Pablo (13 dic): se muestran 10 como propuesta.
+  "Si un pago no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan, pero cuidamos los plazos de tus juicios en curso.",
   "Lo que no uses en el mes no se acumula.",
 ];
+// Aprobado por Pablo (13 dic, 16:40).
 const LITIGIO_CANCELACION = [
-  "El litigio incluido se atiende mientras tu plan esté al día. Si cancelas o dejas de pagar con un juicio en curso, puedes seguir con nosotros pagando ese juicio aparte, con los honorarios normales; si no, dejamos el caso con aviso a ti y al tribunal, dentro de los plazos de ley.",
-  "Si cancelas antes de 12 meses y ya usaste un litigio del plan, pagas la diferencia entre el precio normal de ese litigio y lo que pagaste de plan.",
+  "Permanencia mínima de 12 meses, porque el plan incluye litigio.",
+  "Si cancelas o dejas de pagar antes de tiempo, pagas el litigio ya trabajado según la etapa en que va, o los meses que faltan del plan, lo que sea menor. Si no se paga, la firma renuncia al patrocinio del caso.",
 ];
 const LITIGIOS_GRANDES = "Los litigios de gran envergadura, montos muy altos o gran complejidad se cotizan aparte.";
 type A = readonly [string, number, string[], "mes" | "año"];
@@ -52,7 +53,7 @@ const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: num
     slug: "arranque", name: "Arranque", sortOrder: 1, priceMonthly: 99_000,
     description: "Para emprendedores y negocios pequeños que necesitan a su abogado a mano.",
     features: ["Asesorías por videollamada", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
-    restrictions: ["Las asesorías son en línea (videollamada).", "No incluye litigios: el análisis de tu caso está incluido una vez al año y el juicio se cotiza aparte.", ...COMUNES],
+    restrictions: ["Permanencia mínima de 3 meses. Después puedes cancelar cuando quieras, con aviso antes de tu siguiente cobro.", "Las asesorías son en línea (videollamada).", "No incluye litigios: el análisis de tu caso está incluido una vez al año y el juicio se cotiza aparte.", ...COMUNES],
     allowances: [
       ["Asesorías en línea (1 hora)", 2, ASESORIA, "mes"],
       ["Contratos simples", 1, CONTRATOS_SIMPLES, "mes"],
