@@ -15,7 +15,12 @@ async function plans() {
 }
 
 /** Mensaje de marca (Pablo, 13 dic 2026): todo bajo un mismo sitio, sin el dolor de buscar abogado. */
-const DOLORES = ["Sin andar buscando abogado", "Sin negociaciones absurdas", "Sin perder tiempo cotizando"];
+const DOLORES = [
+  "Sin perder tu tiempo buscando abogados",
+  "Sin tener que pedir propuestas ni cotizaciones",
+  "Con precios y trámites claros",
+  "Con procesos rápidos y transparentes",
+];
 
 const steps = [
   { n: "01", t: "Cuéntanos qué necesitas", d: "Elige tu situación o busca el servicio. Cada uno explica qué incluye y cuánto tarda." },
