@@ -131,7 +131,7 @@ for (const r of rows) {
   if (RUBROS[r.rubro]?.litigation) continue;
   const slug = slugify(r.servicio).slice(0, 120);
   const p = precioDe(slug);
-  const notas = [p.porHora ? NOTA_HORA : null, p.restricciones ? NOTA_RESTRICCIONES : null].filter(Boolean).join(" ");
+  const notas = [p.nota ?? null, p.porHora ? NOTA_HORA : null, p.restricciones ? NOTA_RESTRICCIONES : null].filter(Boolean).join(" ");
   const fixed = !p.cotizar && p.q != null;
   const pricing = {
     type: fixed ? "fixed" : "custom",

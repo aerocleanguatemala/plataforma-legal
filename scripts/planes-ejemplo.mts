@@ -29,7 +29,7 @@ const LITIGIO = [
 ];
 
 // Planes según lo que pidió la firma (12 dic). Donde dio rangos, el valor es una propuesta por validar:
-// Arranque Q1,500 (dijo 1,500 o 2,000), Pyme Q5,000, Empresa Q9,000 (dijo 8,000 a 10,000).
+// Arranque Q990 (13 dic, Pablo aprobó bajarlo para competir; antes Q1,500), Pyme Q5,000, Empresa Q9,000 (dijo 8,000 a 10,000).
 const COMUNES = [
   "Contratos simples: hasta 10 páginas, dos partes y términos estándar. Los contratos largos, con varias partes o complejos tienen costo adicional.",
   "Cada asesoría equivale a 1 hora.",
@@ -42,15 +42,15 @@ const LITIGIOS_GRANDES = "Los litigios de gran envergadura, montos muy altos o g
 type A = readonly [string, number, string[], "mes" | "año"];
 const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: number; description: string; features: string[]; restrictions: string[]; allowances: A[] }[] = [
   {
-    slug: "arranque", name: "Arranque", sortOrder: 1, priceMonthly: 150_000,
+    slug: "arranque", name: "Arranque", sortOrder: 1, priceMonthly: 99_000,
     description: "Para emprendedores y negocios pequeños que necesitan a su abogado a mano.",
     features: ["Asesorías por videollamada", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
     restrictions: ["Las asesorías son en línea (videollamada).", "No incluye litigios: el análisis de tu caso está incluido una vez al año y el juicio se cotiza aparte.", ...COMUNES],
     allowances: [
-      ["Asesorías en línea (1 hora)", 3, ASESORIA, "mes"],
-      ["Contratos simples", 2, CONTRATOS_SIMPLES, "mes"],
-      ["Análisis o revisión de documentos", 2, ANALISIS, "mes"],
-      ["Legalizaciones de firmas o documentos", 5, LEGALIZACIONES, "mes"],
+      ["Asesorías en línea (1 hora)", 2, ASESORIA, "mes"],
+      ["Contratos simples", 1, CONTRATOS_SIMPLES, "mes"],
+      ["Análisis o revisión de documentos", 1, ANALISIS, "mes"],
+      ["Legalizaciones de firmas o documentos", 3, LEGALIZACIONES, "mes"],
       ["Análisis de un conflicto", 1, ANALISIS_CASO, "año"],
     ],
   },

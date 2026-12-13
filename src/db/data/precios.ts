@@ -14,6 +14,8 @@ export type Precio =
       porHora?: true;
       /** Sin precio fijo: el abogado cotiza. */
       cotizar?: true;
+      /** Nota corta que ve el cliente junto al precio. */
+      nota?: string;
     };
 
 /** US$ 100 la hora, al tipo de cambio aproximado de Q 7.75 por dólar (por confirmar). */
@@ -183,6 +185,28 @@ const AJUSTES: Record<string, Precio> = {
   "apostilla-de-documentos": 750,
 };
 Object.assign(PRECIOS, AJUSTES);
+
+/** 13 dic (mañana): Pablo aprobó bajar estos para que sean más atractivos. */
+const MERCANTIL = R(3500);
+const AJUSTES_2: Record<string, Precio> = {
+  "constitucion-de-sociedad-anonima": 4000,
+  "constitucion-de-sociedad-de-responsabilidad-limitada": 4000,
+  "constitucion-de-sociedad-emergente-o-de-emprendimiento": 4000,
+  "mandato-especial": 1200,
+  "registro-de-marca": { q: 2800, nota: "Por clase. Incluye la búsqueda de antecedentes de la marca." },
+  "compraventa-mercantil": MERCANTIL,
+  "contrato-de-suministro": MERCANTIL,
+  "contrato-de-consignacion": MERCANTIL,
+  "contrato-de-distribucion": MERCANTIL,
+  "contrato-de-agencia-o-representacion-comercial": MERCANTIL,
+  "contrato-de-franquicia": MERCANTIL,
+  "contrato-de-transporte": MERCANTIL,
+  "contrato-de-deposito-mercantil-o-almacenaje": MERCANTIL,
+  "contrato-de-desarrollo-de-software-o-servicios-tecnologicos": MERCANTIL,
+  "contrato-de-participacion-cuentas-en-participacion": MERCANTIL,
+  "otro-contrato-mercantil": MERCANTIL,
+};
+Object.assign(PRECIOS, AJUSTES_2);
 
 /** Precio de un servicio que no es litigio: el detallado o el general. */
 export function precioDe(slug: string): Exclude<Precio, number> {
