@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { slugify } from "@/lib/slug";
-import { INTAKE_FORMS, formForService } from ".";
-import { sanitize } from "../logic";
+import { INTAKE_FORMS, formForService, prefillFor } from ".";
+import { checklist, sanitize } from "../logic";
 import type { Field, IntakeForm } from "../types";
 
 const tsv = readFileSync(path.join(__dirname, "../../../db/data/catalogo-propuesto.tsv"), "utf8").trim().split("\n").slice(1);
@@ -48,4 +48,13 @@ describe("formularios de requisitos", () => {
         for (const [step, vals] of Object.entries(pre)) expect(clean[step], `${form.id} ${slug}`).toMatchObject(vals as object);
       }
     });
+
+  it("la ficha muestra solo las preguntas del tipo de contrato pedido", () => {
+    const f = formForService("contrato-de-franquicia")!;
+    const labels = checklist(f, prefillFor(f, "contrato-de-franquicia")).flatMap((st) => st.items.map((i) => i.label));
+    expect(labels).toContain("Marca que se franquicia");
+    expect(labels).toContain("Tu DPI (ambos lados) o pasaporte");
+    expect(labels).not.toContain("Placa");
+    expect(labels).not.toContain("¿Qué contrato necesitas?");
+  });
 });

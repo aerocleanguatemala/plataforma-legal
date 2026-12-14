@@ -63,7 +63,7 @@ export const RESUMENES: Record<string, string> = {
   "contrato-de-franquicia": "Contrato para dar o tomar una franquicia: uso de marca, método y pagos.",
   "contrato-de-transporte": "Contrato para el traslado de mercadería: responsabilidades, plazos y pagos.",
   "acuerdo-de-confidencialidad": "Acuerdo para que la otra parte no divulgue la información que le compartes (NDA).",
-  pagare: "Documento en el que alguien se compromete a pagarte una suma en una fecha; se puede cobrar en juicio.",
+  pagare: "Documento en el que alguien se compromete a pagarte una suma en una fecha; se puede cobrar en juicio. No se inscribe en ningún registro.",
   "letra-de-cambio": "Orden de pago a una fecha, útil para ventas al crédito.",
   "otro-contrato-mercantil": "Cualquier otro contrato de tu negocio que no aparece en la lista.",
 

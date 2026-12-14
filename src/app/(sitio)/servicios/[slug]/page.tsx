@@ -7,7 +7,8 @@ import { Suspense } from "react";
 import { getActiveSlugs, getService } from "@/lib/catalog";
 import { QuoteForm } from "@/components/quote-form";
 import { TrustNote } from "@/components/trust-note";
-import { formForService } from "@/lib/intake/forms";
+import { formForService, prefillFor } from "@/lib/intake/forms";
+import { checklist } from "@/lib/intake/logic";
 import { isNotarialService } from "@/lib/phases/templates";
 
 export async function generateStaticParams() {
@@ -88,22 +89,7 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
         <InfoList title="No incluye" items={s.excluded} muted />
       </div>
 
-      {intakeForm && (
-        <section className="mt-6 rounded-2xl border border-brand/30 bg-brand-soft/40 p-5 text-sm">
-          <h2 className="font-semibold">Lo que te vamos a pedir después de solicitarlo</h2>
-          <p className="mt-1 text-ink-soft">
-            En tu portal llenas un formulario corto por pasos. Si algo no lo sabes, lo marcas y un abogado te ayuda.
-          </p>
-          <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
-            {intakeForm.summary.map((i) => (
-              <li key={i} className="flex gap-2">
-                <span aria-hidden className="text-brand">✓</span>
-                {i}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {intakeForm && <IntakePreview form={intakeForm} slug={s.slug} />}
 
       <div className="mt-10">
         <h2 className="text-xl font-semibold tracking-tight">Lo que pagas</h2>
@@ -141,5 +127,64 @@ function InfoList({ title, items, muted }: { title: string; items: string[]; mut
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Todo lo que se pedirá en el formulario, para que el cliente lo vea antes de pagar. */
+function IntakePreview({ form, slug }: { form: NonNullable<ReturnType<typeof formForService>>; slug: string }) {
+  const steps = checklist(form, prefillFor(form, slug));
+  const docs = [...new Map(steps.flatMap((st) => st.items.filter((i) => i.file && !i.label.endsWith(": Archivo"))).map((i) => [i.label, i])).values()];
+  return (
+    <section className="mt-6 rounded-2xl border border-brand/30 bg-brand-soft/40 p-5 text-sm">
+      <h2 className="font-semibold">Lo que te vamos a pedir antes de pagar</h2>
+      <p className="mt-1 text-ink-soft">
+        Después de crear tu cuenta llenas un formulario corto por pasos y luego pagas. Si algo no lo sabes, lo marcas y un abogado te ayuda.
+      </p>
+      <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+        {form.summary.map((i) => (
+          <li key={i} className="flex gap-2">
+            <span aria-hidden className="text-brand">✓</span>
+            {i}
+          </li>
+        ))}
+      </ul>
+      {docs.length > 0 && (
+        <div className="mt-4 rounded-xl border border-line bg-white/70 p-4">
+          <h3 className="font-semibold">Documentos para tener a mano</h3>
+          <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+            {docs.map((d) => (
+              <li key={d.label} className="flex gap-2">
+                <span aria-hidden>📎</span>
+                <span>
+                  {d.label}
+                  {d.conditional ? <span className="text-ink-soft"> (si aplica)</span> : !d.required ? <span className="text-ink-soft"> (si lo tienes)</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <details className="mt-4">
+        <summary className="cursor-pointer font-medium text-brand">Ver todas las preguntas, paso por paso</summary>
+        <ol className="mt-3 grid gap-4 sm:grid-cols-2">
+          {steps.map((st, n) => (
+            <li key={st.key}>
+              <p className="font-semibold">
+                {n + 1}. {st.title}
+              </p>
+              <ul className="mt-1 space-y-0.5 text-ink-soft">
+                {st.items.map((i, k) => (
+                  <li key={k}>
+                    {i.file ? "📎 " : "· "}
+                    {i.label}
+                    {i.conditional && <span className="text-xs"> (si aplica)</span>}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </section>
   );
 }

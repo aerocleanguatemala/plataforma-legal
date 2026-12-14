@@ -39,12 +39,12 @@ export const SOCIETY_TYPES: { title: string; badge?: string; body: string; servi
   {
     title: "Sociedad anónima (S.A.)",
     badge: "La más usada",
-    body: "El capital se divide en acciones y cada accionista responde solo hasta lo que aportó. Es la opción para casi cualquier negocio: es fácil sumar socios, vender acciones y recibir inversión.",
+    body: "La sociedad responde por sus deudas con su propio patrimonio. Cada accionista solo responde por pagar las acciones que suscribió; su patrimonio personal no queda en juego (art. 86 del Código de Comercio). Es la opción para casi cualquier negocio: es fácil sumar socios, vender acciones y recibir inversión.",
     service: "constitucion-de-sociedad-anonima",
   },
   {
     title: "Sociedad de responsabilidad limitada",
-    body: "Los socios también responden solo hasta su aporte, pero el capital se divide en aportaciones (no en acciones) y puede tener hasta 20 socios. Sirve para negocios pequeños y cerrados.",
+    body: "Los socios solo se obligan a pagar su aportación y por las deudas responde el patrimonio de la sociedad. Si la escritura lo dice, cada socio responde además por una suma extra fija (suma suplementaria). El capital va en aportaciones, no en acciones, se paga completo al constituirla y puede tener hasta 20 socios (arts. 78 a 81 del Código de Comercio). Sirve para negocios pequeños y cerrados.",
     service: "constitucion-de-sociedad-de-responsabilidad-limitada",
   },
   {

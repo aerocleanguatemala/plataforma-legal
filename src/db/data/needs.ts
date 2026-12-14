@@ -44,7 +44,7 @@ export const NEEDS: Need[] = [
   },
   {
     slug: "empresa-en-regla",
-    title: "Quiero tener mi empresa en regla",
+    title: "Quiero tener mi empresa en orden",
     description: "Revisamos lo que falta y te ayudamos a cumplir a tiempo.",
     services: [
       "Diagnóstico legal de la empresa",

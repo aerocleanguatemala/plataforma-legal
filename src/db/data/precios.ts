@@ -32,7 +32,7 @@ export const PRECIOS: Record<string, Precio> = {
   "constitucion-de-sociedad-anonima": 4500,
   "constitucion-de-sociedad-de-responsabilidad-limitada": 4500,
   "constitucion-de-sociedad-emergente-o-de-emprendimiento": 4500,
-  "consulta-y-reserva-de-nombre-de-empresa-o-sociedad": 1200,
+  "consulta-y-reserva-de-nombre-de-empresa-o-sociedad": { q: 600, nota: "Si constituyes tu sociedad con nosotros, la consulta y reserva del nombre ya va incluida." },
   // Asambleas y actas
   "acta-de-asamblea-de-accionistas": 1500,
   "resoluciones-del-organo-de-administracion": 1500,

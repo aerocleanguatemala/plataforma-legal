@@ -184,7 +184,7 @@ export const avisoTerceros: Field = {
   kind: "info",
   key: "aviso_terceros",
   title: "Sobre los datos de otras personas",
-  body: "Danos solo los datos generales (nombre de la persona o empresa). No incluyas información personal o confidencial de otros si no es necesaria; el abogado te la pedirá si hace falta.",
+  body: "Comparte de la otra parte solo lo necesario para el documento. No incluyas información confidencial de otras personas; si hace falta algo más, el abogado se lo pide directamente.",
 };
 
 /** Nombre de una contraparte, sin datos personales. */
@@ -311,5 +311,68 @@ export function partesFields(roles: Option[], otra = "La otra parte"): Field[] {
     { kind: "text", key: "firma_empresa", label: "Nombre de la empresa", required: true, ...when("firma_como", "empresa") },
     avisoTerceros,
     ...contraparteFields(otra),
+  ];
+}
+
+/** Paso con los documentos de quienes firman. `paso` es el paso donde están firma_como y otra_tipo. */
+export function documentosStep(paso = "partes"): Step {
+  return {
+    key: "firmantes",
+    title: "Documentos de quienes firman",
+    fields: documentosFirmantes().map((f) =>
+      f.showIf ? ({ ...f, showIf: { ...f.showIf, key: `${paso}.${f.showIf.key}` } } as Field) : f,
+    ),
+  };
+}
+
+/**
+ * Documentos e identificación de quienes firman. El instrumento debe identificar a cada otorgante
+ * (nombre, edad, estado civil, nacionalidad, profesión u oficio, domicilio y documento de identidad;
+ * Código de Notariado, art. 29). Textos en BORRADOR por validar con la firma (pedido de Pablo, 14 dic 2026).
+ * Usa las claves firma_como (persona/empresa) y otra_tipo (persona/empresa) del mismo paso.
+ */
+export function documentosFirmantes(): Field[] {
+  return [
+    {
+      kind: "info",
+      key: "docs_ayuda",
+      title: "Para redactar sin volver a pedirte nada",
+      body: "Con esto redactamos el documento sin volver a pedirte nada. Los datos de la otra parte súbelos solo si ya te los compartió; si no, se los pedimos nosotros antes de la firma.",
+    },
+    { kind: "file", key: "mi_dpi", label: "Tu DPI (ambos lados) o pasaporte", required: true, help: "Foto o PDF legible." },
+    { kind: "text", key: "mi_estado_civil", label: "Tu estado civil", required: true },
+    { kind: "text", key: "mi_profesion", label: "Tu profesión u oficio", required: true },
+    { kind: "text", key: "mi_domicilio", label: "Departamento donde vives (domicilio)", required: true, placeholder: "Ej.: Guatemala" },
+    ...onlyIf("firma_como", "empresa", [
+      { kind: "file", key: "mi_nombramiento", label: "Tu nombramiento de representante legal (inscrito)", required: true, unsure: true },
+      { kind: "file", key: "empresa_patente", label: "Patente de comercio de la empresa (o de sociedad)", unsure: true },
+      { kind: "text", key: "empresa_nit", label: "NIT de la empresa", unsure: true },
+    ]),
+    { kind: "file", key: "otra_dpi", label: "DPI de la otra parte (o de su representante legal)", unsure: true, help: "Opcional. Solo si ya te lo compartió." },
+    {
+      kind: "textarea",
+      key: "otra_datos",
+      label: "Datos generales de la otra parte, si los tienes",
+      unsure: true,
+      placeholder: "Estado civil, profesión, domicilio, teléfono o correo para contactarla",
+    },
+    ...onlyIf("otra_tipo", "empresa", [
+      { kind: "text", key: "otra_representante", label: "Nombre de su representante legal", unsure: true },
+      { kind: "file", key: "otra_nombramiento", label: "Nombramiento de su representante legal", unsure: true, help: "Opcional." },
+    ]),
+    {
+      kind: "group",
+      key: "otros_firmantes",
+      label: "¿Firma alguien más? (opcional)",
+      help: "Por ejemplo un fiador o aval, el cónyuge, un copropietario o un testigo.",
+      itemLabel: "Firmante",
+      min: 0,
+      max: 6,
+      fields: [
+        { kind: "text", key: "nombre", label: "Nombre completo", required: true },
+        { kind: "text", key: "papel", label: "¿Por qué firma?", required: true, placeholder: "Ej.: fiador, cónyuge del vendedor" },
+        { kind: "file", key: "dpi", label: "DPI", unsure: true },
+      ],
+    },
   ];
 }

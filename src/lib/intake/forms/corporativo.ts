@@ -505,6 +505,12 @@ export const tramiteRegistral: IntakeForm = {
           ],
         },
         ...onlyIf("que", "reserva", [
+          {
+            kind: "info",
+            key: "reserva_incluida",
+            title: "¿Vas a constituir una sociedad?",
+            body: "Si constituyes tu sociedad con nosotros, la consulta y reserva del nombre ya va incluida en el precio. Este servicio es para quien solo quiere revisar o apartar un nombre.",
+          },
           { kind: "text", key: "nombres", label: "Nombres que quieres revisar (hasta 3)", required: true },
           {
             kind: "choice",
@@ -521,6 +527,18 @@ export const tramiteRegistral: IntakeForm = {
           { kind: "text", key: "nombre", label: "Nombre de la sociedad, empresa, inmueble o marca", required: true },
           { kind: "text", key: "registro_num", label: "Número de registro, finca o expediente", unsure: true },
           { kind: "textarea", key: "detalle", label: "¿Qué necesitas exactamente y para qué lo vas a usar?", required: true, help: "Ej.: certificación de la patente para abrir una cuenta en el banco." },
+        ]),
+        // Documentos de quien pide el trámite. BORRADOR por validar con la firma (pedido de Pablo, 14 dic 2026).
+        { kind: "text", key: "solicitante", label: "Tu nombre completo", required: true },
+        { kind: "file", key: "solicitante_dpi", label: "Tu DPI", required: true, unsure: true },
+        ...onlyIf("registro", ["mercantil", "sat"], [
+          { kind: "file", key: "patente", label: "Patente de comercio de la empresa o sociedad", unsure: true },
+          { kind: "file", key: "nombramiento", label: "Nombramiento del representante legal (inscrito)", unsure: true },
+        ]),
+        ...onlyIf("registro", "propiedad", [
+          { kind: "text", key: "finca", label: "Finca, folio y libro", required: true, unsure: true },
+          { kind: "file", key: "escritura", label: "Escritura o certificación registral del inmueble", unsure: true },
+          { kind: "file", key: "plano", label: "Plano de la finca (si es desmembración o unificación)", unsure: true },
         ]),
         otrosDocumentos(),
       ],
