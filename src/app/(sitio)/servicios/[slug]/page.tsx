@@ -133,7 +133,7 @@ function InfoList({ title, items, muted }: { title: string; items: string[]; mut
 /** Todo lo que se pedirá en el formulario, para que el cliente lo vea antes de pagar. */
 function IntakePreview({ form, slug }: { form: NonNullable<ReturnType<typeof formForService>>; slug: string }) {
   const steps = checklist(form, prefillFor(form, slug));
-  const docs = [...new Map(steps.flatMap((st) => st.items.filter((i) => i.file)).map((i) => [i.label, i])).values()];
+  const docs = [...new Map(steps.flatMap((st) => st.items.filter((i) => i.file && !i.label.endsWith(": Archivo"))).map((i) => [i.label, i])).values()];
   return (
     <section className="mt-6 rounded-2xl border border-brand/30 bg-brand-soft/40 p-5 text-sm">
       <h2 className="font-semibold">Lo que te vamos a pedir antes de pagar</h2>

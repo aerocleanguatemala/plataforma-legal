@@ -222,7 +222,7 @@ export function checklist(form: IntakeForm, prefill: IntakeAnswers = {}) {
       if (f.kind === "group") {
         const inner = items(f.fields, stepKey, `${f.itemLabel}: `).filter((i) => i.file);
         const head = { label: f.label, file: false, required: (f.min ?? 0) > 0, conditional };
-        return [head, ...inner.map((i) => ({ ...i, conditional: i.conditional || conditional }))];
+        return [head, ...inner.map((i) => ({ ...i, conditional: i.conditional || conditional || (f.min ?? 0) === 0 }))];
       }
       return [{ label: inGroup + f.label, file: f.kind === "file", required: !!f.required && !f.unsure, conditional }];
     });
