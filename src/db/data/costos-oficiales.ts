@@ -321,8 +321,8 @@ export const SERVICE_COSTS: Record<string, ServiceCosts> = {
   "contrato-de-franquicia": contratoPrivado(),
   "contrato-de-transporte": contratoPrivado(),
   "acuerdo-de-confidencialidad": { lineas: legalizacionFirmas, nota: "Solo si se legalizan las firmas." },
-  pagare: { lineas: legalizacionFirmas, nota: "Solo si se legalizan las firmas." },
-  "letra-de-cambio": sinCostos("No tiene costos oficiales."),
+  pagare: { lineas: legalizacionFirmas, nota: "El pagaré no se inscribe en el Registro Mercantil ni en ningún otro registro. Solo hay costo oficial si se legalizan las firmas." },
+  "letra-de-cambio": sinCostos("No se inscribe en ningún registro y no tiene costos oficiales."),
   "otro-contrato-mercantil": contratoPrivado(),
 
   // Civiles e inmuebles

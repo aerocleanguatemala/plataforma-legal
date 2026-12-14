@@ -198,3 +198,33 @@ export function summarize(form: IntakeForm, answers: IntakeAnswers) {
     });
   return form.steps.map((s) => ({ key: s.key, title: s.title, items: items(s.fields, (answers[s.key] as IntakeAnswers) ?? {}) }));
 }
+
+export type ChecklistItem = { label: string; file: boolean; required: boolean; conditional: boolean };
+
+/**
+ * Todo lo que el formulario va a pedir para un servicio, antes de que el cliente pague (ficha pública).
+ * Los campos que dependen de un valor que ya viene lleno para el servicio (prefill) se resuelven;
+ * los que dependen de lo que el cliente conteste se marcan como "si aplica".
+ */
+export function checklist(form: IntakeForm, prefill: IntakeAnswers = {}) {
+  const items = (fields: Field[], stepKey: string, inGroup = ""): ChecklistItem[] =>
+    fields.flatMap((f): ChecklistItem[] => {
+      if (f.kind === "info") return [];
+      let conditional = false;
+      if (f.showIf) {
+        const [sk, k] = f.showIf.key.includes(".") ? f.showIf.key.split(".", 2) : [stepKey, f.showIf.key];
+        const known = inGroup ? undefined : (prefill[sk] as IntakeAnswers | undefined)?.[k];
+        if (known !== undefined) {
+          if (!isVisible({ ...f, showIf: { key: `${sk}.${k}`, equals: f.showIf.equals } } as Field, {}, undefined, prefill)) return [];
+        } else conditional = true;
+      }
+      if ((prefill[stepKey] as IntakeAnswers | undefined)?.[f.key] !== undefined && !inGroup) return [];
+      if (f.kind === "group") {
+        const inner = items(f.fields, stepKey, `${f.itemLabel}: `).filter((i) => i.file);
+        const head = { label: f.label, file: false, required: (f.min ?? 0) > 0, conditional };
+        return [head, ...inner.map((i) => ({ ...i, conditional: i.conditional || conditional }))];
+      }
+      return [{ label: inGroup + f.label, file: f.kind === "file", required: !!f.required && !f.unsure, conditional }];
+    });
+  return form.steps.map((s) => ({ key: s.key, title: s.title, items: items(s.fields, s.key) })).filter((s) => s.items.length > 0);
+}

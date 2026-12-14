@@ -28,7 +28,8 @@ export const constitucionSociedad: IntakeForm = {
     "Socios fundadores con su DPI (o los datos de la sociedad socia y su representante)",
     "Administrador, representante legal y gerentes",
     "Régimen de impuestos (te ayudamos a elegir)",
-    "Datos y DPI del contador",
+    "Recibo de agua, luz o teléfono de la dirección fiscal",
+    "Datos, DPI y NIT del contador (o te asignamos uno)",
   ],
   steps: [
     {
@@ -72,6 +73,14 @@ export const constitucionSociedad: IntakeForm = {
           placeholder: "Calle o avenida, número, zona, municipio y departamento",
         },
         {
+          kind: "file",
+          key: "recibo_domicilio",
+          label: "Recibo de agua, luz, teléfono u otro servicio de la dirección fiscal",
+          required: true,
+          unsure: true,
+          help: "Reciente y a la dirección donde va a funcionar la empresa. Sirve para inscribir el domicilio fiscal en la SAT.",
+        },
+        {
           kind: "money",
           key: "capital_autorizado",
           label: "Capital autorizado (Q)",
@@ -86,7 +95,7 @@ export const constitucionSociedad: IntakeForm = {
           label: "¿Cuánto aportan los socios al inicio? (Q)",
           required: true,
           unsure: true,
-          help: "Al suscribir acciones se paga al menos el 25 % de su valor (art. 89 del Código de Comercio).",
+          help: "En la sociedad anónima se paga al menos el 25 % de las acciones que se suscriben (art. 89 del Código de Comercio). En la de responsabilidad limitada el capital se paga completo al firmar (art. 81).",
         },
         {
           kind: "choice",
@@ -160,6 +169,12 @@ export const constitucionSociedad: IntakeForm = {
       title: "Administración",
       fields: [
         {
+          kind: "info",
+          key: "aviso_sat",
+          title: "Importante: el representante legal debe tener sus datos al día en la SAT",
+          body: "Quien sea el representante legal necesita su NIT activo, sus datos actualizados en el RTU y su agencia virtual de la SAT. Si no los tiene al día, la inscripción de la sociedad se atrasa.",
+        },
+        {
           kind: "choice",
           key: "forma",
           label: "¿Quién va a administrar la sociedad?",
@@ -185,6 +200,7 @@ export const constitucionSociedad: IntakeForm = {
         },
         { kind: "text", key: "representante", label: "Nombre del representante legal", required: true, showIf: { key: "rep_mismo", equals: "no" } },
         { kind: "file", key: "representante_dpi", label: "DPI del representante legal", required: true, showIf: { key: "rep_mismo", equals: "no" } },
+        { kind: "text", key: "representante_nit", label: "NIT del representante legal", required: true, unsure: true },
         {
           kind: "group",
           key: "gerentes",
@@ -219,11 +235,21 @@ export const constitucionSociedad: IntakeForm = {
           required: true,
           options: [
             { value: "si", label: "Sí" },
-            { value: "no", label: "Todavía no", help: "Te podemos recomendar uno." },
+            { value: "no", label: "Todavía no, quiero que me asignen uno", help: "Te asignamos un contador que lleve la contabilidad, con un costo mensual adicional." },
           ],
+        },
+        {
+          kind: "info",
+          key: "contador_asignado",
+          title: "Te asignamos un contador",
+          // Monto por confirmar con la firma (Pablo habló de Q 100 a Q 250 al mes).
+          body: "Un contador de nuestra red lleva la contabilidad de tu sociedad desde el inicio. Tiene un costo adicional aproximado de Q 100 a Q 250 al mes, según el movimiento de tu empresa (monto por confirmar). No se incluye en el precio de la constitución.",
+          showIf: { key: "tiene", equals: "no" },
         },
         { kind: "text", key: "nombre", label: "Nombre del contador", required: true, showIf: { key: "tiene", equals: "si" } },
         { kind: "file", key: "dpi", label: "DPI del contador", required: true, showIf: { key: "tiene", equals: "si" } },
+        { kind: "text", key: "nit", label: "NIT del contador", required: true, showIf: { key: "tiene", equals: "si" } },
+        { kind: "file", key: "nit_constancia", label: "Constancia de NIT o RTU del contador", unsure: true, showIf: { key: "tiene", equals: "si" } },
         { kind: "tel", key: "telefono", label: "Teléfono del contador", showIf: { key: "tiene", equals: "si" } },
         { kind: "email", key: "correo", label: "Correo del contador", showIf: { key: "tiene", equals: "si" } },
       ],

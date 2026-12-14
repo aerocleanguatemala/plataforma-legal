@@ -13,6 +13,7 @@ const complete = {
     capital_autorizado: 499999.99,
     capital_pagado: 5000,
     tipo_aportacion: "dineraria",
+    recibo_domicilio: dpi("r"),
   },
   socios: {
     socios: [
@@ -20,7 +21,7 @@ const complete = {
       { tipo: "sociedad", sociedad_nombre: "Inversiones X, S.A.", representante: "Luis P.", representante_dpi: dpi("b"), representante_nombramiento: dpi("c"), participacion: 40 },
     ],
   },
-  administracion: { forma: "unico", administrador: "Ana López", rep_mismo: "si", gerentes: [] },
+  administracion: { forma: "unico", administrador: "Ana López", rep_mismo: "si", representante_nit: "1234567-8", gerentes: [] },
   impuestos: { regimen_isr: "utilidades", regimen_iva: "general" },
   contador: { tiene: "no" },
 };
@@ -71,7 +72,7 @@ describe("formulario de constitución", () => {
 
   it("lista los archivos y arma el resumen legible", () => {
     const a = sanitize(form, complete);
-    expect(fileIds(a).sort()).toEqual(["a", "b", "c"]);
+    expect(fileIds(a).sort()).toEqual(["a", "b", "c", "r"]);
     const s = summarize(form, a);
     const capital = s[0].items.find((i) => i.label.startsWith("Capital autorizado"));
     expect(capital?.value).toBe("Q 499,999.99");

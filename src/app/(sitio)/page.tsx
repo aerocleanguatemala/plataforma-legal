@@ -53,13 +53,11 @@ export default async function Home() {
       <section className="tx-travertino">
         <div className="mx-auto max-w-6xl px-5 py-20">
           <div>
-            <p className={`${eyebrow} text-brand`}>Todo lo legal de tu empresa</p>
-            <h2 className="mt-5 text-5xl leading-[1.05] text-ink sm:text-6xl">
+            <h2 className=" text-5xl leading-[1.05] text-ink sm:text-6xl">
               Todos tus requisitos legales, <span className="text-brand">en un mismo sitio.</span>
             </h2>
             <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-ink-soft">
-              Precio claro desde el inicio, un abogado a cargo y el avance de tu caso en tu portal, de primera mano.
-              Te respondemos en menos de 24 horas.
+              Precios claros · Atención personalizada · Avances desde tu portal · Te respondemos en menos de 24 horas.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <a href="#necesito" className={dark}>Empezar</a>
