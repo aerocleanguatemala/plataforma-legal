@@ -12,6 +12,7 @@ export const RESUMENES: Record<string, string> = {
   "inscripcion-de-sucursal-de-sociedad-extranjera": "Inscribimos en Guatemala la sucursal de una empresa extranjera para que pueda operar aquí.",
   "acta-de-asamblea-de-accionistas": "Redactamos el acta de la reunión de accionistas: aprobar cuentas, nombrar administradores u otras decisiones.",
   "resoluciones-del-organo-de-administracion": "Dejamos por escrito las decisiones del administrador único o del consejo de administración.",
+  "certificacion-de-punto-de-acta": "Nos subes el acta ya firmada y un notario certifica el punto que necesitas, para presentarlo al banco, a un registro o a quien lo pida.",
   "mantenimiento-corporativo-anual-asamblea-anual-actas-nombramientos": "Mantenemos tu sociedad al día cada año: asamblea anual, actas y nombramientos por vencer.",
   "nombramiento-o-remocion-de-representante-legal": "Nombramos o cambiamos al representante legal de tu sociedad e inscribimos el cambio.",
   "inscripcion-de-auxiliar-de-comercio-gerente-factor-agente": "Inscribimos a tu gerente, factor o agente en el Registro Mercantil para que pueda actuar por la empresa.",

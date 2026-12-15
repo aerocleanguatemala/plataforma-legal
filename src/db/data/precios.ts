@@ -37,6 +37,7 @@ export const PRECIOS: Record<string, Precio> = {
   "acta-de-asamblea-de-accionistas": 1500,
   "resoluciones-del-organo-de-administracion": 1500,
   "mantenimiento-corporativo-anual-asamblea-anual-actas-nombramientos": 1500,
+  "certificacion-de-punto-de-acta": { cotizar: true, nota: "Precio por confirmar." },
   // Representantes y nombramientos
   "nombramiento-o-remocion-de-representante-legal": 2500,
   "inscripcion-de-auxiliar-de-comercio-gerente-factor-agente": 2500,

@@ -1,5 +1,5 @@
 import type { IntakeForm } from "../types";
-import { empresaStep, onlyIf, otrosDocumentos, personaOSociedad, when, yesNo } from "../blocks";
+import { accionistasAsamblea, empresaStep, miembrosConsejo, onlyIf, otrosDocumentos, personaOSociedad, when, yesNo } from "../blocks";
 
 /**
  * Formularios del rubro corporativo (sociedades que ya existen).
@@ -143,6 +143,7 @@ export const modificacionSociedad: IntakeForm = {
           ],
         },
         { kind: "file", key: "acta_archivo", label: "Acta de asamblea", required: true, ...when("acta", "si") },
+        accionistasAsamblea(when("acta", "no")),
         otrosDocumentos(),
       ],
     },
@@ -217,6 +218,20 @@ export const nombramientos: IntakeForm = {
           ],
         },
         { kind: "file", key: "acta_archivo", label: "Acta", required: true, ...when("acta", "si") },
+        {
+          kind: "choice",
+          key: "acta_organo",
+          label: "¿Quién debe aprobar el nombramiento?",
+          required: true,
+          unsure: true,
+          ...when("acta", "no"),
+          options: [
+            { value: "asamblea", label: "La asamblea de accionistas" },
+            { value: "consejo", label: "El consejo de administración" },
+          ],
+        },
+        accionistasAsamblea(when("acta_organo", "asamblea")),
+        miembrosConsejo(when("acta_organo", "consejo")),
       ],
     },
   ],
@@ -341,30 +356,74 @@ export const actas: IntakeForm = {
     "resoluciones-del-organo-de-administracion",
     "mantenimiento-corporativo-anual-asamblea-anual-actas-nombramientos",
   ],
-  summary: ["Datos de la sociedad", "Tipo de reunión y fecha", "Temas a aprobar", "Quiénes asisten", "Estados financieros, si se aprueban"],
+  summary: [
+    "Datos de la sociedad y quién lo pide",
+    "Accionistas con sus acciones, o miembros del consejo",
+    "Qué se quiere resolver y en qué términos",
+    "Si se nombra o remueve a alguien: quién sale y quién entra",
+    "Libro de actas o última acta, y documentos de lo que se aprueba",
+  ],
   prefill: {
-    "resoluciones-del-organo-de-administracion": { reunion: { tipo: "administracion" } },
-    "mantenimiento-corporativo-anual-asamblea-anual-actas-nombramientos": { reunion: { tipo: "ordinaria", temas: ["estados", "utilidades"] } },
+    "acta-de-asamblea-de-accionistas": { reunion: { organo: "asamblea" } },
+    "resoluciones-del-organo-de-administracion": { reunion: { organo: "administracion" } },
+    "mantenimiento-corporativo-anual-asamblea-anual-actas-nombramientos": {
+      reunion: { organo: "asamblea", tipo: "ordinaria" },
+      puntos: { temas: ["estados", "utilidades", "nombramientos"] },
+    },
   },
   steps: [
     empresaStep(),
     {
       key: "reunion",
-      title: "La reunión",
+      title: "Quiénes participan",
       fields: [
         {
           kind: "choice",
-          key: "tipo",
-          label: "¿Qué tipo de reunión?",
+          key: "organo",
+          label: "¿Quién toma la decisión?",
           required: true,
           unsure: true,
           options: [
-            { value: "ordinaria", label: "Asamblea ordinaria de accionistas", help: "La anual: estados financieros, utilidades, nombramientos." },
-            { value: "extraordinaria", label: "Asamblea extraordinaria", help: "Cambios a la escritura, capital, fusión, cierre." },
-            { value: "administracion", label: "Consejo de administración o administrador único" },
+            { value: "asamblea", label: "La asamblea de accionistas" },
+            { value: "administracion", label: "El consejo de administración o el administrador único" },
           ],
         },
+        {
+          kind: "choice",
+          key: "tipo",
+          label: "¿Qué tipo de asamblea?",
+          required: true,
+          unsure: true,
+          ...when("organo", "asamblea"),
+          options: [
+            { value: "ordinaria", label: "Ordinaria", help: "La anual: estados financieros, utilidades, nombramientos." },
+            { value: "extraordinaria", label: "Extraordinaria", help: "Cambios a la escritura, capital, fusión, cierre." },
+            { value: "totalitaria", label: "Totalitaria", help: "Todos los accionistas presentes, sin convocatoria." },
+          ],
+        },
+        accionistasAsamblea(when("organo", "asamblea")),
+        { kind: "file", key: "registro_accionistas", label: "Registro de accionistas (fotos o PDF)", unsure: true, ...when("organo", "asamblea") },
+        {
+          kind: "choice",
+          key: "admin_forma",
+          label: "¿Cómo se administra la sociedad?",
+          required: true,
+          ...when("organo", "administracion"),
+          options: [
+            { value: "consejo", label: "Consejo de administración" },
+            { value: "unico", label: "Administrador único" },
+          ],
+        },
+        miembrosConsejo(when("admin_forma", "consejo")),
+        { kind: "text", key: "administrador", label: "Nombre del administrador único", required: true, ...when("admin_forma", "unico") },
         { kind: "date", key: "fecha", label: "Fecha de la reunión (o en que se quiere hacer)", unsure: true },
+        { kind: "file", key: "acta_anterior", label: "Libro de actas o la última acta (para seguir la numeración)", unsure: true },
+      ],
+    },
+    {
+      key: "puntos",
+      title: "Qué se va a resolver",
+      fields: [
         {
           kind: "choice",
           key: "temas",
@@ -374,27 +433,92 @@ export const actas: IntakeForm = {
           options: [
             { value: "estados", label: "Estados financieros del año" },
             { value: "utilidades", label: "Distribución de utilidades o dividendos" },
-            { value: "nombramientos", label: "Nombramientos" },
+            { value: "nombramientos", label: "Nombrar, renovar o remover a un administrador, gerente o representante" },
             { value: "capital", label: "Aumento o reducción de capital" },
             { value: "contratos", label: "Autorizar un contrato, préstamo o garantía" },
             { value: "otro", label: "Otro" },
           ],
         },
-        { kind: "textarea", key: "detalle", label: "Cuéntanos los detalles", required: true, help: "Montos, nombres, plazos: lo que se va a decidir." },
         { kind: "file", key: "estados_archivo", label: "Estados financieros", unsure: true, ...when("temas", "estados") },
+        { kind: "money", key: "utilidades_monto", label: "Monto a distribuir (Q)", unsure: true, ...when("temas", "utilidades") },
         {
           kind: "group",
-          key: "asistentes",
-          label: "Quiénes asisten",
-          itemLabel: "Asistente",
+          key: "cambios",
+          label: "Nombramientos o remociones",
+          itemLabel: "Cargo",
           min: 1,
-          max: 30,
+          max: 10,
+          ...when("temas", "nombramientos"),
           fields: [
-            { kind: "text", key: "nombre", label: "Nombre (persona o sociedad)", required: true },
-            { kind: "text", key: "calidad", label: "Acciones que representa o cargo", placeholder: "Ej.: 500 acciones, presidente" },
+            { kind: "text", key: "cargo", label: "Cargo", required: true, placeholder: "Ej.: administrador único, gerente general" },
+            {
+              kind: "choice",
+              key: "accion",
+              label: "¿Qué se hace?",
+              required: true,
+              options: [
+                { value: "nombrar", label: "Nombrar" },
+                { value: "renovar", label: "Renovar" },
+                { value: "remover", label: "Remover" },
+                { value: "sustituir", label: "Remover y nombrar a otra persona" },
+              ],
+            },
+            { kind: "text", key: "actual", label: "Quién ocupa el cargo ahora", required: true, ...when("accion", ["renovar", "remover", "sustituir"]) },
+            { kind: "text", key: "nuevo", label: "Quién lo va a ocupar", required: true, ...when("accion", ["nombrar", "sustituir"]) },
+            { kind: "file", key: "nuevo_dpi", label: "DPI de quien lo va a ocupar", required: true, unsure: true, ...when("accion", ["nombrar", "sustituir"]) },
+            { kind: "file", key: "nombramiento_actual", label: "Nombramiento vigente", unsure: true, ...when("accion", ["renovar", "remover", "sustituir"]) },
+            { kind: "text", key: "plazo", label: "Plazo", unsure: true, placeholder: "Ej.: 3 años, indefinido" },
           ],
         },
-        { kind: "file", key: "acta_anterior", label: "Última acta (para seguir la numeración)", unsure: true },
+        { kind: "textarea", key: "capital_detalle", label: "Capital: monto actual, nuevo y quién aporta", required: true, unsure: true, ...when("temas", "capital") },
+        { kind: "textarea", key: "contrato_detalle", label: "¿Qué contrato, préstamo o garantía? Partes, monto y plazo", required: true, ...when("temas", "contratos") },
+        { kind: "textarea", key: "detalle", label: "Cuéntanos en qué términos se quiere acordar", required: true, help: "Montos, nombres, plazos: lo que se va a decidir." },
+        {
+          kind: "choice",
+          key: "certificacion",
+          label: "¿Necesitas también una certificación del acta?",
+          unsure: true,
+          options: [
+            { value: "no", label: "No" },
+            { value: "completa", label: "Sí, de toda el acta" },
+            { value: "punto", label: "Sí, solo de un punto" },
+          ],
+        },
+        { kind: "text", key: "certificacion_para", label: "¿Para qué la vas a usar?", placeholder: "Ej.: banco, Registro Mercantil, juzgado", ...when("certificacion", ["completa", "punto"]) },
+        otrosDocumentos(),
+      ],
+    },
+  ],
+};
+
+export const certificacionPuntoActa: IntakeForm = {
+  id: "certificacion-punto-acta",
+  title: "Datos para certificar el punto de acta",
+  services: ["certificacion-de-punto-de-acta"],
+  summary: ["Datos de la sociedad", "El acta: número, fecha y órgano", "Qué punto se certifica y para qué", "El acta completa (foto o PDF)"],
+  steps: [
+    empresaStep(),
+    {
+      key: "acta",
+      title: "El acta",
+      fields: [
+        {
+          kind: "choice",
+          key: "organo",
+          label: "¿De qué órgano es el acta?",
+          required: true,
+          options: [
+            { value: "asamblea", label: "Asamblea de accionistas" },
+            { value: "consejo", label: "Consejo de administración" },
+            { value: "otro", label: "Otro" },
+          ],
+        },
+        { kind: "text", key: "numero", label: "Número del acta", required: true, unsure: true },
+        { kind: "date", key: "fecha", label: "Fecha del acta", required: true, unsure: true },
+        { kind: "file", key: "acta", label: "El acta completa (fotos o PDF de las hojas del libro)", required: true },
+        { kind: "textarea", key: "punto", label: "¿Qué punto se certifica?", required: true, placeholder: "Ej.: punto tercero, autorización para abrir una cuenta en el banco" },
+        { kind: "text", key: "para", label: "¿Para qué la vas a usar?", required: true, placeholder: "Ej.: banco, Registro Mercantil, juzgado" },
+        { kind: "number", key: "copias", label: "¿Cuántas certificaciones necesitas?", min: 1, max: 20 },
       ],
     },
   ],
@@ -546,4 +670,4 @@ export const tramiteRegistral: IntakeForm = {
   ],
 };
 
-export const corporativoForms = [modificacionSociedad, nombramientos, actualizacionAccionistas, transmisionAcciones, actas, libros, tramiteRegistral];
+export const corporativoForms = [modificacionSociedad, nombramientos, actualizacionAccionistas, transmisionAcciones, actas, certificacionPuntoActa, libros, tramiteRegistral];

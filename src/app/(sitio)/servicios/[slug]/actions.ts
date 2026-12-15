@@ -167,5 +167,7 @@ export async function submitRequest(_prev: SubmitState, formData: FormData): Pro
   // Precio fijo confirmado: primero el cliente llena sus datos y después paga con tarjeta.
   // Si no, un abogado cotiza y el cobro llega después.
   if (payNow) redirect(formForService(service.slug) ? `/portal/solicitudes/${reference}/requisitos` : `/pagar/${reference}`);
+  // Con cuenta y formulario, los requisitos van antes de cotizar o pagar (pedido de Pablo, 15 dic).
+  if (session && formForService(service.slug)) redirect(`/portal/solicitudes/${reference}/requisitos`);
   redirect(session ? `/portal/solicitudes/${reference}?nueva=1` : `/solicitud/${reference}`);
 }

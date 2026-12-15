@@ -5,6 +5,7 @@ import { slugify } from "@/lib/slug";
 import { INTAKE_FORMS, formForService, prefillFor } from ".";
 import { checklist, sanitize } from "../logic";
 import type { Field, IntakeForm } from "../types";
+import { DELIVERABLES_BY_SERVICE } from "../entregables";
 
 const tsv = readFileSync(path.join(__dirname, "../../../db/data/catalogo-propuesto.tsv"), "utf8").trim().split("\n").slice(1);
 const catalog = tsv.map((l) => slugify(l.split("\t")[2]).slice(0, 120));
@@ -12,6 +13,18 @@ const catalog = tsv.map((l) => slugify(l.split("\t")[2]).slice(0, 120));
 describe("formularios de requisitos", () => {
   it("todos los servicios del catálogo tienen formulario", () => {
     expect(catalog.filter((s) => !formForService(s))).toEqual([]);
+  });
+
+  it("cada servicio tiene entregables y no sobran entregables", () => {
+    expect(catalog.filter((s) => !DELIVERABLES_BY_SERVICE[s]?.length)).toEqual([]);
+    expect(Object.keys(DELIVERABLES_BY_SERVICE).filter((s) => !catalog.includes(s))).toEqual([]);
+  });
+
+  it("cada formulario pide al menos un documento antes de pagar", () => {
+    for (const f of INTAKE_FORMS) {
+      const files = checklist(f, prefillFor(f, f.services[0])).flatMap((s) => s.items.filter((i) => i.file));
+      expect(files.length, f.id).toBeGreaterThan(0);
+    }
   });
 
   it("cada servicio está en un solo formulario y existe en el catálogo", () => {

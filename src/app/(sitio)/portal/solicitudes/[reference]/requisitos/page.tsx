@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/session";
 import { formForService, prefillFor } from "@/lib/intake/forms";
 import { IntakeWizard } from "@/components/intake-wizard";
 import { paymentInfoForRequest } from "@/lib/payments";
+import { deliverablesFor } from "@/lib/intake/entregables";
 
 export const metadata: Metadata = { title: "Requisitos", robots: { index: false } };
 
@@ -23,7 +24,7 @@ async function Requisitos({ params }: PageProps<"/portal/solicitudes/[reference]
   const { reference } = await params;
   const user = await requireUser(`/portal/solicitudes/${reference}/requisitos`);
   const [row] = await db
-    .select({ id: serviceRequests.id, slug: services.slug, serviceName: services.name })
+    .select({ id: serviceRequests.id, slug: services.slug, serviceName: services.name, deliverables: services.deliverables })
     .from(serviceRequests)
     .innerJoin(services, eq(serviceRequests.serviceId, services.id))
     .where(and(eq(serviceRequests.reference, reference), eq(serviceRequests.userId, user.id)))
@@ -33,6 +34,7 @@ async function Requisitos({ params }: PageProps<"/portal/solicitudes/[reference]
   if (!form) notFound();
   const [intake] = await db.select().from(requestIntakes).where(eq(requestIntakes.requestId, row.id)).limit(1);
   const pay = await paymentInfoForRequest(reference);
+  const entregables = deliverablesFor(row.slug, row.deliverables);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -43,6 +45,19 @@ async function Requisitos({ params }: PageProps<"/portal/solicitudes/[reference]
       <p className="mt-1 text-sm text-ink-soft">
         {row.serviceName} · <span className="font-mono">{reference}</span>. Con estos datos el abogado puede empezar a trabajar. Se guarda en cada paso.
       </p>
+      {entregables.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-line bg-paper p-4 text-sm">
+          <p className="font-semibold">Al terminar recibes</p>
+          <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+            {entregables.map((e) => (
+              <li key={e} className="flex gap-2">
+                <span aria-hidden className="text-brand">✓</span>
+                {e}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <IntakeWizard
         reference={reference}
         form={form}
