@@ -10,9 +10,9 @@
  */
 
 export const LEGAL_DRAFT = true;
-export const TERMS_VERSION = "borrador-2026-12-13b";
-export const PRIVACY_VERSION = "borrador-2026-12-13";
-export const LEGAL_UPDATED = "13 de diciembre de 2026";
+export const TERMS_VERSION = "borrador-2026-12-15";
+export const PRIVACY_VERSION = "borrador-2026-12-15";
+export const LEGAL_UPDATED = "15 de diciembre de 2026";
 
 export type LegalSection = {
   id: string;
@@ -164,6 +164,7 @@ export const TERMINOS: LegalDoc = {
       id: "confidencialidad",
       title: "12. Confidencialidad",
       body: [
+        "Para atender tu caso nos compartirás información confidencial y datos personales, tuyos y a veces de terceros (socios, trabajadores, contrapartes). Al aceptar estos términos nos autorizas a usar esa información para prestarte el servicio, como lo explica la Política de privacidad. Si compartes datos de otras personas, confirmas que tienes su autorización o un motivo legítimo para hacerlo.",
         "Todo lo que nos cuentas es confidencial. Solo lo conocen el abogado asignado a tu caso y el personal que lo apoya, y solo lo usamos para prestarte el servicio. Antes de aceptar un caso revisamos que no tengamos un conflicto de interés.",
         "La confidencialidad no impide que entreguemos información cuando la ley o una autoridad competente lo exijan.",
       ],
@@ -178,10 +179,13 @@ export const TERMINOS: LegalDoc = {
         "Ningún abogado puede garantizar el resultado de un juicio, de una inscripción o de una resolución de una autoridad. Nuestro compromiso es trabajar con diligencia y mantenerte informado.",
         "No respondemos por retrasos o rechazos que vengan de información incorrecta que nos diste, ni por decisiones o demoras de entidades públicas.",
         "La plataforma puede tener interrupciones por mantenimiento o fallas técnicas. Hacemos lo razonable para resolverlas pronto.",
+        "Protegemos tu información con medidas de seguridad razonables: conexión cifrada, accesos por rol y verificación en dos pasos. Ningún sistema en internet es totalmente seguro. Salvo dolo o culpa grave de nuestra parte, no respondemos por daños causados por accesos no autorizados, ataques informáticos, fallas de proveedores (alojamiento, correo o pagos) ni por el uso de tu contraseña o de tu dispositivo por otra persona.",
+        "Si ocurre un incidente de seguridad que afecte tus datos, te avisaremos y tomaremos medidas para contenerlo.",
+        "Eres responsable de guardar copia de los documentos que nos entregas y de mantener tu correo y contraseña seguros.",
       ],
       body: [],
       pending:
-        "Definir si se pone un tope a la responsabilidad (por ejemplo, el monto de honorarios pagados por ese servicio) y validar que sea válido para servicios profesionales.",
+        "Definir si se pone un tope a la responsabilidad (por ejemplo, el monto de honorarios pagados por ese servicio). Validar que la exclusión por incidentes de datos sea válida en Guatemala y si conviene un seguro de ciberriesgo.",
     },
     {
       id: "terminacion",
@@ -260,7 +264,10 @@ export const PRIVACIDAD: LegalDoc = {
         "Cumplir obligaciones legales, incluidas las de identificación del cliente.",
         "Mejorar la plataforma con datos agregados que no te identifican.",
       ],
-      body: ["No vendemos tus datos. No te enviaremos publicidad sin tu permiso."],
+      body: [
+        "Al aceptar esta política autorizas estos usos. Los necesarios para prestarte el servicio no se pueden quitar mientras el servicio siga activo.",
+        "No vendemos tus datos. No te enviaremos publicidad sin tu permiso.",
+      ],
     },
     {
       id: "con-quien",
@@ -284,7 +291,9 @@ export const PRIVACIDAD: LegalDoc = {
         "Acceso por roles: cada abogado ve solo sus casos, y los cambios importantes quedan registrados con el nombre de quien los hizo.",
         "Los documentos se guardan en almacenamiento privado y solo se descargan con tu sesión.",
       ],
-      body: [],
+      body: [
+        "Ningún sistema en internet es totalmente seguro. Si ocurre un incidente que afecte tus datos, te avisaremos y tomaremos medidas para contenerlo. Los límites de nuestra responsabilidad están en los Términos y condiciones.",
+      ],
     },
     {
       id: "plazos",

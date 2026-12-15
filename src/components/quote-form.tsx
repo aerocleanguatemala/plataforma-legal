@@ -79,7 +79,7 @@ export function QuoteForm({
               Entiendo que el precio es indicativo y que un abogado revisará mi solicitud antes de iniciar.
             </Check>
             <Check name="acceptPrivacy" error={fe.acceptPrivacy}>
-              <AcceptLegalLabel /> Mis datos se tratan de forma confidencial para atender esta solicitud.
+              <AcceptLegalLabel />
             </Check>
           </div>
         </fieldset>

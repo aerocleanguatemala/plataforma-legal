@@ -64,7 +64,8 @@ export function AcceptLegalLabel({ prefix = "Acepto los" }: { prefix?: string })
     <>
       {prefix}{" "}
       <Link href="/terminos" target="_blank" className="font-medium text-brand underline">Términos y condiciones</Link> y la{" "}
-      <Link href="/privacidad" target="_blank" className="font-medium text-brand underline">Política de privacidad</Link>.
+      <Link href="/privacidad" target="_blank" className="font-medium text-brand underline">Política de privacidad</Link>. Autorizo el uso de la
+      información confidencial y los datos que comparta para que me presten el servicio.
     </>
   );
 }
