@@ -10,9 +10,9 @@
  */
 
 export const LEGAL_DRAFT = true;
-export const TERMS_VERSION = "borrador-2026-12-15";
-export const PRIVACY_VERSION = "borrador-2026-12-15";
-export const LEGAL_UPDATED = "15 de diciembre de 2026";
+export const TERMS_VERSION = "borrador-2026-12-17";
+export const PRIVACY_VERSION = "borrador-2026-12-17";
+export const LEGAL_UPDATED = "17 de diciembre de 2026";
 
 export type LegalSection = {
   id: string;
@@ -65,11 +65,11 @@ export const TERMINOS: LegalDoc = {
       list: [
         "Eliges el servicio y respondes las preguntas del cotizador. El precio que ves es indicativo.",
         "Un abogado revisa tu solicitud y la acepta, te pide información adicional o te propone un ajuste si el caso es distinto de lo que muestra la cotización.",
-        "Completas el formulario de requisitos y pagas. El trabajo inicia cuando tenemos tus datos completos y el pago (o el anticipo).",
+        "Completas el formulario de requisitos y pagas. El trabajo inicia cuando tenemos tus datos completos y el pago.",
         "Sigues el avance por fases en tu portal y recibes avisos por correo.",
       ],
       body: [
-        "Te respondemos en menos de 24 horas. Ese plazo es para la primera respuesta, no para terminar el trámite.",
+        "Un abogado se pondrá en contacto contigo en menos de 24 horas. Ese plazo es para el primer contacto, no para terminar el trámite.",
       ],
       pending:
         "Confirmar si las 24 horas son hábiles o corridas, y si aplican fines de semana y feriados.",
@@ -90,8 +90,8 @@ export const TERMINOS: LegalDoc = {
       title: "6. Pagos",
       list: [
         "Pagas con tarjeta a través de una pasarela de pago. ARCO no guarda el número de tu tarjeta.",
-        "Puedes pagar todo de una vez (con cuotas si tu banco las ofrece) o, cuando el servicio lo permite, 50 % de anticipo al empezar y 50 % cuando el trámite está listo para entregar.",
-        "Si eliges 50 % y 50 %, el saldo se cobra al llegar a la fase de entrega. Entregamos el documento o la constancia final cuando el saldo está pagado.",
+        "Pagas el 100 % del servicio al contratarlo. Con tarjeta de crédito puedes elegir cuotas (3, 6, 12, 18 o 24), según lo que ofrezca tu banco.",
+        "Si pagas en cuotas, el plan de cuotas es un acuerdo entre tú y tu banco: para nosotros el servicio queda pagado completo.",
         "Te enviamos la factura electrónica por el monto de los honorarios.",
       ],
       body: [],

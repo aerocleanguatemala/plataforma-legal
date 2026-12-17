@@ -214,10 +214,11 @@ export const SERVICE_COSTS: Record<string, ServiceCosts> = {
       { concepto: "Inscripción, edicto y publicación", monto: "Q 530", paga: RM, fuente: "rmTramites" },
       { concepto: "Arancel sobre el capital ampliado", monto: "8.5 por millar, máximo Q 40,000", paga: RM, fuente: "rmTramites", confirmar: true },
     ],
+    nota: "Si el aumento se paga con un inmueble, los gastos de inscripción en el Registro General de la Propiedad no están incluidos y se pagan aparte.",
   },
   "aportacion-de-bienes-a-una-sociedad": {
     lineas: [porConfirmar("Anotación de la aportación en el Registro Mercantil", RM, "rmTramites")],
-    nota: "Si el bien es un inmueble o un vehículo, también se paga su traspaso en el registro que corresponda.",
+    nota: "No incluye los gastos de inscripción en el Registro General de la Propiedad cuando se aporta un inmueble (ni el traspaso de un vehículo): se pagan aparte, al costo.",
   },
   "reduccion-de-capital": {
     lineas: [...escritura("indeterminado"), testimonioSociedad, { concepto: "Inscripción de la reducción", monto: "Q 1,730", paga: RM, fuente: "rmTramites" }],

@@ -5,7 +5,7 @@ import type { PayState } from "@/app/(sitio)/pagar/actions";
 import { AcceptLegalLabel } from "@/components/legal-doc";
 import { formatMoney } from "@/lib/quote/engine";
 
-/** Elegir cómo pagar: todo de una vez (con opción de cuotas en la pasarela) o 50 % ahora y 50 % contra entrega. */
+/** Pago del 100 % con opción de cuotas en la pasarela. El 50 % / 50 % quedó desactivado (17 dic 2026) y solo aplica a pagos antiguos. */
 export function PayChoice({
   action,
   reference,
@@ -45,6 +45,11 @@ export function PayChoice({
           {option("total", "Todo de una vez", "Con tarjeta de crédito puedes elegir cuotas (3, 6, 12, 18 o 24) al pagar, según tu banco.", total)}
           {option("mitad", "50 % ahora y 50 % al recibir", `Pagas ${formatMoney(first, "GTQ")} hoy y ${formatMoney(total - first, "GTQ")} cuando tu trámite esté listo para entregar.`, first)}
         </fieldset>
+      )}
+      {!halfAllowed && (
+        <p className="rounded-lg bg-paper p-3 text-sm text-ink-soft ring-1 ring-line">
+          Pagas el 100 % del servicio. Con tarjeta de crédito puedes elegir cuotas (3, 6, 12, 18 o 24) al pagar, según tu banco.
+        </p>
       )}
       <label className="flex items-start gap-2.5 text-sm">
         <input type="checkbox" name="acceptLegal" required className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />

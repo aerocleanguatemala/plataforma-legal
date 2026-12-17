@@ -20,7 +20,7 @@ export const RESUMENES: Record<string, string> = {
   "revocatoria-de-mandato": "Dejamos sin efecto un poder que ya diste y avisamos a los registros.",
   "transmision-de-acciones": "Documentamos la venta o el traspaso de acciones y actualizamos el registro de accionistas.",
   "emision-de-titulos-de-acciones": "Preparamos los títulos de acciones de tu sociedad y damos el aviso al Registro Mercantil.",
-  "aumento-de-capital": "Aumentamos el capital de tu sociedad: acuerdo de socios, escritura e inscripción.",
+  "aumento-de-capital": "Aumentar el capital es una modificación de la escritura social: preparamos el acta de asamblea extraordinaria, la escritura de modificación y la inscribimos en el Registro Mercantil.",
   "aportacion-de-bienes-a-una-sociedad": "Pasamos a nombre de la sociedad un bien que aporta un socio, como un inmueble, un vehículo o maquinaria.",
   "reduccion-de-capital": "Reducimos el capital de tu sociedad con el acuerdo de los socios y la inscripción.",
   "acuerdo-de-accionistas": "Ponemos por escrito las reglas entre socios: cómo se decide, cómo se venden acciones y qué pasa si alguien sale.",

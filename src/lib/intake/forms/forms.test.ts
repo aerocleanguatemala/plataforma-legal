@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { slugify } from "@/lib/slug";
 import { INTAKE_FORMS, formForService, prefillFor } from ".";
 import { checklist, sanitize } from "../logic";
+import { EXPLICACIONES } from "@/db/data/explicaciones";
 import type { Field, IntakeForm } from "../types";
 
 const tsv = readFileSync(path.join(__dirname, "../../../db/data/catalogo-propuesto.tsv"), "utf8").trim().split("\n").slice(1);
@@ -56,5 +57,9 @@ describe("formularios de requisitos", () => {
     expect(labels).toContain("Tu DPI (ambos lados) o pasaporte");
     expect(labels).not.toContain("Placa");
     expect(labels).not.toContain("¿Qué contrato necesitas?");
+  });
+
+  it("las explicaciones de contratos son de servicios del catálogo", () => {
+    expect(Object.keys(EXPLICACIONES).filter((s) => !catalog.includes(s))).toEqual([]);
   });
 });
