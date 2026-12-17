@@ -25,7 +25,20 @@ export function currentPeriod(startedAt: Date, now: Date = new Date()): { start:
   return { start, end: anchorAt(s.y, s.m + months + 1, s.day), number: months + 1 };
 }
 
-export type AllowanceUse = { id: string; name: string; quantity: number | null; serviceIds: string[]; used: number };
+/** Periodo anual (12 meses desde la fecha de inicio), para créditos como "1 litigio al año". */
+export function currentYear(startedAt: Date, now: Date = new Date()): { start: Date; end: Date; number: number } {
+  const s = local(startedAt);
+  const m = currentPeriod(startedAt, now);
+  const years = Math.floor((m.number - 1) / 12);
+  const start = years === 0 ? startedAt : anchorAt(s.y, s.m + years * 12, s.day);
+  return { start, end: anchorAt(s.y, s.m + (years + 1) * 12, s.day), number: years + 1 };
+}
+
+export type AllowancePeriod = "mes" | "año";
+export const periodOf = (startedAt: Date, per: AllowancePeriod, now: Date = new Date()) =>
+  per === "año" ? currentYear(startedAt, now) : currentPeriod(startedAt, now);
+
+export type AllowanceUse = { id: string; name: string; quantity: number | null; serviceIds: string[]; used: number; period?: AllowancePeriod };
 
 /** Créditos que cubren el servicio y todavía tienen saldo en el periodo. */
 export function coveringAllowances(allowances: AllowanceUse[], serviceId: string) {

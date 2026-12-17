@@ -72,6 +72,34 @@ Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatem
 - Bandeja `/admin/correos` (administradores). Sin `EMAIL_PROVIDER` configurado, los avisos quedan ahí como "no enviado".
 - Envío real con **Resend** (elegido por la firma): crear la cuenta, verificar el dominio de la marca (registros DNS) y configurar `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` y `EMAIL_FROM="Marca <avisos@dominio>"`.
 
+## Entrega 14: catálogo por áreas
+- `/servicios` muestra 9 cuadros con ícono (corporativo y societario, contratos civiles, contratos mercantiles, inmobiliario, bancario y financiero, notarial y general, marcas, litigio, administrativo y tributario). Cada uno abre `/areas/[slug]` con sus servicios agrupados.
+- Rubros definidos en `src/db/data/rubros.ts`; la columna "rubro" del TSV debe coincidir. Litigio y administrativo cuentan como contenciosos (revisión de conflictos, aviso a la firma).
+- 13 servicios nuevos (recursos administrativos y tributarios, casación civil y administrativa, legalización de documentos, declaración jurada, suministro, franquicia, transporte, otros contratos), con su formulario de requisitos.
+- `scripts/servicios-nuevos.mts` (corre en `vercel-build`) reacomoda una base existente sin tocar precios ni textos.
+
+## Entrega 14b: pago con tarjeta
+- **Precio fijo confirmado:** el cliente (con cuenta) cotiza, llena **todos** sus datos y recién entonces paga con tarjeta (`/pagar/[referencia]`); la solicitud pasa a "Aceptada". Ver Entrega 15.
+- **Precio por confirmar:** el abogado revisa, y desde la ficha (cuadro "Pago con tarjeta") envía el monto. La solicitud pasa a "Propuesta enviada" y el cliente recibe un correo y ve "Pagar con tarjeta" en su portal. En litigio y administrativo exige antes la revisión de conflictos "sin conflicto".
+- **Planes:** si el plan tiene precio, al pedirlo se paga el primer mes (+ IVA) y se activa solo. El cobro mensual automático lo hace la pasarela.
+- Panel `/admin/pagos` (administradores): lo cobrado en el mes, los cobros pendientes y el historial.
+- Pasarela: `PAYMENT_PROVIDER` vacío = **modo de prueba** (pantalla simulada, no cobra; 4242 4242 4242 4242 aprueba). `PAYMENT_PROVIDER=recurrente` usa Recurrente: `RECURRENTE_SECRET_KEY` y `RECURRENTE_WEBHOOK_SECRET`; el aviso se configura en su panel apuntando a `/api/pagos/recurrente`. Antes de cobrar de verdad hay que probar en su entorno de pruebas (sobre todo el cobro mensual de planes, cuyos campos de cobro recurrente están por confirmar con su documentación).
+- Otra pasarela (p. ej. la de un banco): implementar `PaymentProvider` en `src/lib/payments/providers.ts`.
+
+## Entrega 15: de la solicitud a la entrega (fases, revisión de datos, 50 % y 50 %)
+- **Orden:** cuenta → cotización → datos completos (el formulario no deja enviar con faltantes) → pago. Sin cuenta, el cotizador pide crearla.
+- **Formas de pago:** todo de una vez (con tarjeta de crédito, cuotas 3/6/12/18/24 según el banco; en modo de prueba se simula) o **50 % de anticipo y 50 % contra entrega**. El saldo se cobra solo al empezar la fase "Entrega" (`payments.part` = total/anticipo/saldo).
+- **Fases** (`src/lib/phases/templates.ts`, BORRADOR por validar): sociedad = datos y pago, revisión, redacción, firma, ingreso al Registro Mercantil, inscripción, entrega. Hay listas generales para registros, litigio y el resto. Se guardan por solicitud (`request_phases`).
+- **Ficha del abogado:** "Datos completos" o "Pedir que complete datos" (el cliente ve la nota y reenvía), completar fase, avisar retraso, agendar firma (oficina, envío a firma o domicilio) y compartir comprobante (p. ej., constancia de ingreso del Registro).
+- **Portal del cliente:** "¿En qué va mi trámite?" con fase actual, tiempos estimados, abogado a cargo, firma, comprobantes y avisos. Cada avance manda un correo sin detalles del caso.
+
+## Entrega 16: catálogo reordenado y "Resolución de conflictos"
+- 9 áreas (`src/db/data/rubros.ts`): Corporativo y societario, Corporativo transaccional, Contratos mercantiles, Contratos civiles y familia, Laboral, Marcas, Resolución de conflictos, Bancario y Notarial. 108 servicios; 11 nuevos en borrador (aportación de bienes, due diligence, compraventa de acciones, joint venture, negociaciones, consignación, testamento, donación, reglamento interior, despidos, desocupación de inmueble).
+- Resolución de conflictos entra por "¿Qué conflicto tienes?" (`src/db/data/conflictos.ts`) y se divide en civil y mercantil, laboral, constitucional, penal (solo delitos económicos) y administrativo/tributario.
+- Constitución de sociedades explica los tipos de sociedad (S.A. primero). Textos en borrador por validar.
+- Aviso de confidencialidad y "respuesta en menos de 24 horas" en inicio, áreas y servicios. Menú: "Resolver un conflicto".
+- `npm run servicios-nuevos` reacomoda la base existente (corre solo en `vercel-build`).
+
 ## Stack
 Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · PostgreSQL · Drizzle ORM · Better Auth · Zod · Vitest.
 
@@ -98,3 +126,32 @@ npx vitest run                    # pruebas del motor de cotización
 4. Registrarse con el correo de `ADMIN_INICIAL`: esa cuenta nace como admin y se le pide activar la verificación en dos pasos.
 
 `vercel.json` programa el resumen diario de agenda (7:00 a. m. de Guatemala). Sin proveedor de correo, los avisos quedan en `/admin/correos` y la recuperación de contraseña no llega.
+
+## Entrega 17: lista para firma y planes con precio
+
+- **Documentos notariales** (`src/lib/phases/templates.ts`, lista BORRADOR por validar): constituciones, modificaciones, mandatos, compraventa de inmueble, préstamo con garantía, prenda, donación, testamento, reconocimiento de deuda, declaración jurada, legalización de firmas, etc. Tienen fase "Firma ante notario" (y, si se inscriben, ingreso al registro e inscripción). En su ficha del catálogo dice "Se firma en persona ante notario".
+- Al empezar la fase de firma, al cliente le llega **"Tu documento ya está listo para firma"**. En su portal propone dónde (oficina o visita del notario), hasta 3 días con mañana/tarde, quiénes firman y una nota. Si tiene un pago pendiente, primero paga.
+- El abogado asignado (o los admin) recibe un correo, ve las opciones en la ficha y confirma la fecha con "Agendar firma"; el cliente ve "Firma confirmada".
+- **Planes**: Arranque Q1,500, Pyme Q4,500, Empresa Q7,000 al mes. Reuniones virtuales (en Pyme y Empresa pueden ser presenciales según disponibilidad). Nuevo campo "Aplican restricciones" (editable en /admin/planes). En litigio el plan cubre solo la evaluación inicial (y en Empresa la demanda inicial). `npm run planes-ejemplo -- --actualizar` aplica precios y textos a planes existentes.
+- Migración `0014_firma_y_restricciones`.
+
+## Entrega 18: casos por abogado, entrega de documentos y "Mis documentos"
+
+- **Acceso por caso** (`src/lib/access.ts`): un abogado solo ve, descarga y modifica las solicitudes que tiene asignadas (lista, ficha, agenda, generar documento, descargas y todas las acciones). Las solicitudes sin asignar, clientes, suscripciones, pagos y métricas son solo para administradores, que son quienes asignan casos.
+- **Entregar al cliente** (ficha › Documentos › "Subir un documento para el cliente"): PDF, JPG o PNG con nombre visible, mensaje, marca de agua opcional "Copia para <cliente> · ARCO" (`src/lib/watermark.ts`, pdf-lib) y aviso por correo. El Word nunca se comparte: el generado queda interno y se rechaza subirlo o compartirlo.
+- **Mis documentos** (`/portal/historial`): por trámite, lo que se le entregó, lo que pagó (anticipo, saldo, cuotas) y lo que envió; más los pagos del plan. Sirve de respaldo si pierde un documento.
+- Migración `0015_documentos_para_cliente` (documents.title y client_message).
+
+## Entrega 19: planes concretos, contacto y más bancario
+
+- **Planes** (`npm run planes-ejemplo -- --actualizar`): Arranque Q1,500, Pyme Q5,000, Empresa Q9,000 (valores dentro de los rangos que dio la firma, por validar). Cupos de asesorías, contratos simples, análisis, legalizaciones, documentos corporativos, análisis de conflicto y litigios. Los créditos pueden ser **mensuales o anuales** (`plan_allowances.period`, p. ej. "3 litigios al año"). Restricciones explícitas: contratos simples (≤10 páginas, 2 partes), asesoría = 1 hora, legalizaciones ≤10 páginas, litigios grandes aparte, sin cuota litis, gastos aparte.
+- **Plan a la medida** y **/contacto**: formulario (se guarda en `contact_messages` y avisa a los admin), enlaces a WhatsApp y correo con `NEXT_PUBLIC_CONTACT_WHATSAPP` y `NEXT_PUBLIC_CONTACT_EMAIL` (PENDIENTE que la firma los dé). Bandeja en /admin/mensajes.
+- **Bancario**: cancelación de hipoteca o prenda, leasing, factoraje, fideicomiso de garantía, cesión de créditos (borrador). Ejecución de garantía en la vía de apremio va en Resolución de conflictos y se muestra también en Bancario ("Cobros y ejecuciones", `RELATED_SERVICES`).
+- Migración `0016_creditos_anuales_y_contacto`.
+
+## Entrega 20: revisión del catálogo (13 dic 2026)
+
+- Cada servicio tiene una explicación sencilla (`src/db/data/resumenes.ts`) y una tabla de **costos oficiales** separada de los honorarios (`src/db/data/costos-oficiales.ts`, con fuente por línea y marca "por confirmar").
+- Resolución de conflictos en ramas amplias: civil y mercantil, penal, administrativo, constitucional, laboral y fiscal. Los recursos sueltos se retiraron (`src/db/data/cambios-catalogo.ts`; se desactivan, no se borran).
+- 8 trámites nuevos en borrador; acuerdo de confidencialidad y carta de abogado cambiados de área; un duplicado retirado.
+- `npm run servicios-nuevos` aplica cambios de nombre, retiros, textos (solo en borradores) y entradas "¿Qué necesitas?".

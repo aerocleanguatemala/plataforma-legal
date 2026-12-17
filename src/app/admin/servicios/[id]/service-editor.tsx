@@ -122,7 +122,7 @@ export function ServiceEditor({ service, areas }: Props) {
           </label>
           <div className={`rounded-xl px-4 py-2.5 text-sm ${preview.ok ? "bg-paper" : "bg-red-50 text-red-700"}`}>
             Precio que verá el cliente: <b className="tabular-nums">{preview.text}</b>
-            {preview.ok && pricingType !== "custom" && <span className="text-ink-soft"> (IVA incl.)</span>}
+            {preview.ok && pricingType !== "custom" && <span className="text-ink-soft"> + IVA</span>}
           </div>
         </div>
 
@@ -210,7 +210,7 @@ export function ServiceEditor({ service, areas }: Props) {
       </Card>
 
       <div className="sticky bottom-0 -mx-4 flex items-center gap-4 border-t border-line bg-white/95 px-4 py-3 sm:-mx-5 sm:px-5 backdrop-blur">
-        <button disabled={pending} className="rounded-xl bg-ink px-5 py-2.5 font-medium text-white hover:bg-black disabled:opacity-50">
+        <button disabled={pending} className="rounded-sm bg-ink px-5 py-2.5 font-medium text-white hover:bg-black disabled:opacity-50">
           {pending ? "Guardando…" : "Guardar cambios"}
         </button>
         {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}

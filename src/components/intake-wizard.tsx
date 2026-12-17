@@ -23,6 +23,10 @@ type Props = {
   initial: IntakeAnswers;
   initialWantsCall: boolean;
   submitted: boolean;
+  /** Falta pagar: el botón final dice "Continuar al pago". */
+  payNext?: boolean;
+  /** Lo que el abogado pidió corregir. */
+  reviewNote?: string | null;
 };
 
 const MAX = 10 * 1024 * 1024;
@@ -37,6 +41,8 @@ export function IntakeWizard({
   initial,
   initialWantsCall,
   submitted,
+  payNext = false,
+  reviewNote = null,
 }: Props) {
   const router = useRouter();
   const [answers, setAnswers] = useState<IntakeAnswers>(initial);
@@ -78,7 +84,7 @@ export function IntakeWizard({
       if (res.errors) setAttempted(form.steps.map((s) => s.key));
       if (opts.callNow && res.ok) setWantsCall(true);
       if (res.submitted) {
-        router.push(`/portal/solicitudes/${reference}?requisitos=1`);
+        router.push((res.next ?? `/portal/solicitudes/${reference}?requisitos=1`) as never);
         return;
       }
       if (res.ok) opts.then?.();
@@ -97,7 +103,21 @@ export function IntakeWizard({
 
   return (
     <div ref={top} className="scroll-mt-24">
-      {submitted && (
+      {reviewNote && (
+        <div className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-950 ring-1 ring-amber-200">
+          <p className="font-semibold">Tu abogado necesita que completes o corrijas esto:</p>
+          <p className="mt-1 whitespace-pre-wrap">{reviewNote}</p>
+          <p className="mt-2 text-amber-900">Corrige los pasos que hagan falta y vuelve a enviar.</p>
+        </div>
+      )}
+      {payNext && !submitted && (
+        <ol className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
+          <li className="rounded-full bg-ink px-3 py-1 text-white">1. Tus datos</li>
+          <li className="rounded-full bg-paper px-3 py-1 text-ink-soft ring-1 ring-line">2. Pago</li>
+          <li className="rounded-full bg-paper px-3 py-1 text-ink-soft ring-1 ring-line">3. Seguimiento en tu portal</li>
+        </ol>
+      )}
+      {submitted && !reviewNote && (
         <p className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
           Ya enviaste estos datos. Si cambias algo, vuelve a enviarlos y le
           avisamos al abogado.
@@ -212,7 +232,8 @@ export function IntakeWizard({
                 </span>{" "}
                 para que preparen mi trámite. Si incluí datos o documentos de
                 otras personas (socios, administradores, contador), confirmo que
-                me autorizaron a compartirlos.
+                me autorizaron a compartirlos. La firma guarda confidencialidad
+                sobre todo lo que compartes.
               </span>
             </label>
             <label className="flex items-start gap-3">
@@ -264,7 +285,7 @@ export function IntakeWizard({
               type="button"
               disabled={pending}
               onClick={next}
-              className="rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              className="rounded-sm bg-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
               {pending ? "Guardando…" : "Guardar y continuar"}
             </button>
@@ -273,13 +294,15 @@ export function IntakeWizard({
               type="button"
               disabled={pending || !consent}
               onClick={() => save({ submit: true })}
-              className="rounded-xl bg-brand px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
+              className="rounded-sm bg-brand px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
               {pending
                 ? "Enviando…"
-                : submitted
+                : submitted || reviewNote
                   ? "Volver a enviar"
-                  : "Enviar al abogado"}
+                  : payNext
+                    ? "Enviar y continuar al pago"
+                    : "Enviar al abogado"}
             </button>
           )}
           <button
@@ -315,7 +338,7 @@ function Review({
     <>
       <h2 className="text-lg font-semibold">Revisar y enviar</h2>
       <p className="mt-1 text-sm text-ink-soft">
-        Revisa que todo esté completo. Puedes volver a cualquier paso.
+        Revisa que todo esté completo. Puedes volver a cualquier paso. Al recibir tus datos, un abogado se pondrá en contacto contigo.
       </p>
       <ul className="mt-4 divide-y divide-line rounded-xl border border-line text-sm">
         {form.steps.map((s, i) => (

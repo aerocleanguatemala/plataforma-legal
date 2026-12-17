@@ -7,6 +7,7 @@ import { StatusPill } from "@/components/status-pill";
 import { formatMoney } from "@/lib/quote/engine";
 import { STATUS_LABELS, STATUSES, type RequestStatus } from "@/lib/requests/status";
 import { requireStaff } from "@/lib/staff";
+import { requestScope } from "@/lib/access";
 
 export const metadata: Metadata = { title: "Panel · Solicitudes", robots: { index: false } };
 
@@ -30,6 +31,9 @@ async function RequestList({ searchParams }: PageProps<"/admin">) {
   const status = typeof sp.estado === "string" && (STATUSES as string[]).includes(sp.estado) ? (sp.estado as RequestStatus) : null;
 
   const where: SQL[] = [];
+  // Cada abogado ve solo sus casos; los administradores ven todos.
+  const scope = requestScope(staff);
+  if (scope) where.push(scope);
   if (filter === "mias") where.push(eq(serviceRequests.assignedTo, staff.id));
   if (filter === "sin_asignar") where.push(isNull(serviceRequests.assignedTo));
   if (status) where.push(eq(serviceRequests.status, status));

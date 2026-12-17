@@ -7,6 +7,7 @@ export default function PortalLayout({ children }: LayoutProps<"/portal">) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex gap-4 text-sm font-medium text-ink-soft">
           <Link href="/portal" className="hover:text-ink">Mi portal</Link>
+          <Link href="/portal/historial" className="hover:text-ink">Mis documentos</Link>
           <Link href="/portal/plan" className="hover:text-ink">Mi plan</Link>
         </nav>
         <form action={signOut}>

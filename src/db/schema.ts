@@ -169,6 +169,8 @@ export const serviceRequests = pgTable("service_requests", {
   pricingSnapshot: jsonb("pricing_snapshot").$type<PricingConfig>().notNull(),
   /** Si el cliente vio un precio al solicitar (false = "precio por confirmar"). */
   priceShownToClient: boolean("price_shown_to_client").notNull().default(false),
+  /** Cómo eligió pagar el cliente: "total" (todo al pedir, con o sin cuotas) o "mitad" (50 % de anticipo y 50 % contra entrega). */
+  paymentPlan: varchar("payment_plan", { length: 10 }),
   acceptedTermsAt: timestamp("accepted_terms_at", { withTimezone: true }).notNull(),
   acceptedPrivacyAt: timestamp("accepted_privacy_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -210,6 +212,10 @@ export const documents = pgTable("documents", {
   /** Plantilla y versión con que se generó (si se generó). */
   templateId: uuid("template_id").references(() => documentTemplates.id, { onDelete: "set null" }),
   templateVersion: integer("template_version"),
+  /** Nombre que ve el cliente (p. ej. "Comprobante de ingreso al Registro Mercantil"). */
+  title: text("title"),
+  /** Mensaje de la firma que acompaña al documento en el portal del cliente. */
+  clientMessage: text("client_message"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -288,6 +294,8 @@ export const needServices = pgTable(
       .notNull()
       .references(() => services.id, { onDelete: "cascade" }),
     sortOrder: integer("sort_order").notNull().default(0),
+    /** true = servicio adicional ("También te puede servir"), no lo principal. */
+    extra: boolean("extra").notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.needId, t.serviceId] })],
 );
@@ -318,6 +326,8 @@ export const subscriptionPlans = pgTable("subscription_plans", {
   currency: varchar("currency", { length: 3 }).notNull().default("GTQ"),
   /** Beneficios que no son créditos (p. ej. "Respuesta en 24 h hábiles"). */
   features: text("features").array().notNull().default([]),
+  /** "Aplican restricciones": lo que el plan no cubre o cubre con límites (se muestra en /planes). */
+  restrictions: text("restrictions").array().notNull().default([]),
   isDraft: boolean("is_draft").notNull().default(true),
   /** Visible en /planes. */
   active: boolean("active").notNull().default(false),
@@ -333,6 +343,8 @@ export const planAllowances = pgTable("plan_allowances", {
   name: text("name").notNull(),
   quantity: integer("quantity"),
   serviceIds: jsonb("service_ids").$type<string[]>().notNull().default([]),
+  /** "mes" = se renueva cada mes; "año" = cupo anual (p. ej. "1 litigio al año"). */
+  period: varchar("period", { length: 4 }).$type<"mes" | "año">().notNull().default("mes"),
   sortOrder: integer("sort_order").notNull().default(0),
 });
 
@@ -478,7 +490,7 @@ export const storedFiles = pgTable("stored_files", {
  * Requisitos que entrega el cliente para su solicitud (formularios de src/lib/intake/forms).
  * Se guarda como borrador mientras lo llena; "enviado" cuando lo manda a la firma.
  */
-export const intakeStatusEnum = pgEnum("intake_status", ["borrador", "enviado"]);
+export const intakeStatusEnum = pgEnum("intake_status", ["borrador", "enviado", "por_corregir"]);
 export const requestIntakes = pgTable("request_intakes", {
   requestId: uuid("request_id")
     .primaryKey()
@@ -490,5 +502,115 @@ export const requestIntakes = pgTable("request_intakes", {
   wantsCall: boolean("wants_call").notNull().default(false),
   consentAt: timestamp("consent_at", { withTimezone: true }),
   submittedAt: timestamp("submitted_at", { withTimezone: true }),
+  /** Lo que el abogado pidió corregir o completar (el cliente lo ve en su portal). */
+  reviewNote: text("review_note"),
+  /** El abogado confirmó que los datos están completos. */
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
+  approvedBy: text("approved_by"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Pagos con tarjeta. Un pago es de una solicitud (precio fijo al pedir, o cobro que envía la firma tras cotizar)
+ * o del mes de un plan. El monto se guarda en centavos, con IVA incluido; el desglose va en `breakdown`.
+ * El estado lo confirma siempre la pasarela (al volver del pago o por su aviso), nunca el navegador.
+ */
+export const paymentStatusEnum = pgEnum("payment_status", ["pendiente", "pagado", "fallido", "expirado", "cancelado"]);
+export const paymentKindEnum = pgEnum("payment_kind", ["servicio", "plan"]);
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: paymentKindEnum("kind").notNull(),
+    requestId: uuid("request_id").references(() => serviceRequests.id, { onDelete: "set null" }),
+    subscriptionId: uuid("subscription_id").references(() => subscriptions.id, { onDelete: "set null" }),
+    clientId: uuid("client_id").references(() => clients.id, { onDelete: "set null" }),
+    description: text("description").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    currency: varchar("currency", { length: 3 }).notNull().default("GTQ"),
+    breakdown: jsonb("breakdown").$type<{ label: string; amount: number }[]>().notNull().default([]),
+    status: paymentStatusEnum("status").notNull().default("pendiente"),
+    /** "prueba" (simulado, no cobra) o "recurrente". */
+    provider: varchar("provider", { length: 20 }).notNull(),
+    providerCheckoutId: text("provider_checkout_id"),
+    /** Quién creó el cobro: "cliente" (pago al pedir) o "firma:<id>" (cobro enviado por un abogado). */
+    createdBy: text("created_by").notNull(),
+    /** "total", "anticipo" (50 % al pedir) o "saldo" (el otro 50 %, contra entrega). */
+    part: varchar("part", { length: 10 }).notNull().default("total"),
+    /** Cuotas con las que el cliente pagó con tarjeta de crédito (null = de contado). */
+    installments: integer("installments"),
+    payerEmail: text("payer_email").notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("payments_request_idx").on(t.requestId),
+    index("payments_subscription_idx").on(t.subscriptionId),
+    uniqueIndex("payments_checkout_idx").on(t.provider, t.providerCheckoutId),
+  ],
+);
+export type Payment = typeof payments.$inferSelect;
+
+/**
+ * Fases de una solicitud, para que el cliente vea en qué va su trámite ("fase 3 de 7").
+ * Se copian de la plantilla del servicio (src/lib/phases) al crear la solicitud; el abogado las avanza.
+ */
+export const phaseStatusEnum = pgEnum("phase_status", ["pendiente", "en_curso", "hecha"]);
+export type SigningRequest = {
+  /** "oficina" = en la oficina de la firma; "visita" = el notario va al lugar del cliente. */
+  mode: "oficina" | "visita";
+  address?: string;
+  /** Opciones de fecha y franja que propone el cliente ("2026-12-17 mañana"). */
+  options: string[];
+  signers: string;
+  note?: string;
+  sentAt: string;
+};
+
+export const requestPhases = pgTable(
+  "request_phases",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => serviceRequests.id, { onDelete: "cascade" }),
+    key: varchar("key", { length: 40 }).notNull(),
+    /** Tipo especial: "datos", "revision", "firma", "comprobante", "entrega" o null. */
+    kind: varchar("kind", { length: 20 }),
+    label: text("label").notNull(),
+    description: text("description").notNull().default(""),
+    /** Tiempo estimado en palabras ("2 a 3 días hábiles"). */
+    estimate: text("estimate"),
+    position: integer("position").notNull(),
+    status: phaseStatusEnum("status").notNull().default("pendiente"),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    /** Nota para el cliente (p. ej. un retraso y su motivo). */
+    clientNote: text("client_note"),
+    /** Firma: fecha y forma (en la oficina, a domicilio, envío a firma). */
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+    scheduleDetail: text("schedule_detail"),
+    /** Firma: lo que propuso el cliente desde su portal (forma, lugar, fechas, quiénes firman). */
+    signingRequest: jsonb("signing_request").$type<SigningRequest>(),
+    /** Comprobante adjunto (p. ej. el de ingreso al Registro Mercantil), compartido con el cliente. */
+    documentId: uuid("document_id").references(() => documents.id, { onDelete: "set null" }),
+  },
+  (t) => [uniqueIndex("request_phases_uq").on(t.requestId, t.key), index("request_phases_request_idx").on(t.requestId)],
+);
+export type RequestPhase = typeof requestPhases.$inferSelect;
+
+/** Mensajes de la página de Contacto (incluye "Quiero un plan a la medida"). */
+export const contactMessages = pgTable("contact_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  company: text("company"),
+  /** "plan_medida", "consulta", "otro". */
+  topic: varchar("topic", { length: 20 }).notNull(),
+  message: text("message").notNull(),
+  handled: boolean("handled").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export type ContactMessage = typeof contactMessages.$inferSelect;

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { caseDeadlines, caseFiles, db, requestEvents, serviceRequests, user } from "@/db";
 import type { FormState } from "@/components/action-form";
 import { parseDue } from "@/lib/cases/dates";
+import { requireRequestAccess } from "@/lib/access";
 import { actorOf, isStaffRole, requireStaffAction } from "@/lib/staff";
 
 const done = (ok: string): FormState => ({ ok, nonce: Date.now() });
@@ -25,6 +26,7 @@ export async function saveCaseFile(_prev: FormState, fd: FormData): Promise<Form
   const parsed = fileSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: "Datos inválidos." };
   const { requestId, ...data } = parsed.data;
+  await requireRequestAccess(staff, requestId);
   const [r] = await db.select({ id: serviceRequests.id }).from(serviceRequests).where(eq(serviceRequests.id, requestId)).limit(1);
   if (!r) return { error: "La solicitud no existe." };
   const [before] = await db.select().from(caseFiles).where(eq(caseFiles.requestId, requestId)).limit(1);
@@ -62,6 +64,7 @@ export async function addDeadline(_prev: FormState, fd: FormData): Promise<FormS
   const parsed = deadlineSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { requestId, date, time, responsibleId, ...data } = parsed.data;
+  await requireRequestAccess(staff, requestId);
   const due = parseDue(date, time);
   if (!due) return { error: "Fecha u hora inválida." };
   if (responsibleId) {
@@ -87,6 +90,7 @@ export async function updateDeadline(_prev: FormState, fd: FormData): Promise<Fo
   const { id, op } = parsed.data;
   const [d] = await db.select().from(caseDeadlines).where(eq(caseDeadlines.id, id)).limit(1);
   if (!d) return { error: "No existe." };
+  await requireRequestAccess(staff, d.requestId);
   const set =
     op === "mostrar" || op === "ocultar"
       ? { visibleToClient: op === "mostrar" }

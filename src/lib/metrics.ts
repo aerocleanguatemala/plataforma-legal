@@ -2,6 +2,9 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 
+import { LITIGATION_RUBRO_SLUGS } from "@/db/data/rubros";
+
+const LITIGATION_LIST = sql.raw(`(${LITIGATION_RUBRO_SLUGS.map((s) => `'${s}'`).join(",")})`);
 const OPEN = sql.raw(`('nueva','en_revision','cotizada','aceptada','en_proceso')`);
 const WON = sql.raw(`('aceptada','en_proceso','completada')`);
 const LOST = sql.raw(`('rechazada','cancelada')`);
@@ -40,7 +43,7 @@ export async function getMetrics(days: number) {
     select
       count(*) filter (where r.assigned_to is null and r.status in ${OPEN})::int as unassigned,
       count(*) filter (where r.status = 'nueva' and r.created_at < now() - interval '48 hours')::int as stale,
-      count(*) filter (where c.slug = 'litigio' and r.status in ('nueva','en_revision')
+      count(*) filter (where c.slug in ${LITIGATION_LIST} and r.status in ('nueva','en_revision')
         and not exists (select 1 from conflict_checks k where k.request_id = r.id))::int as conflicts
     from service_requests r
     join services s on s.id = r.service_id

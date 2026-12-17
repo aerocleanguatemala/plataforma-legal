@@ -89,7 +89,7 @@ export function QuoteForm({
           href="#cotizacion"
           className="fixed inset-x-3 bottom-3 z-10 flex items-center justify-between rounded-2xl bg-ink px-5 py-3.5 text-white shadow-xl lg:hidden"
         >
-          <span className="text-sm">{quote.status === "custom" ? "Cotización personalizada" : "Total estimado"}</span>
+          <span className="text-sm">{quote.status === "custom" ? "Cotización personalizada" : "Total de honorarios"}</span>
           <span className="font-semibold tabular-nums">
             {quote.status === "priced" ? formatMoney(quote.total, quote.currency) : "Ver →"}
           </span>
@@ -99,7 +99,7 @@ export function QuoteForm({
         <div className="rounded-2xl border border-line bg-paper p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Tu cotización</h2>
-            {isDraft && priceConfirmed && (
+            {isDraft && !priceConfirmed && (
               <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
                 Precio de ejemplo
               </span>
@@ -119,6 +119,7 @@ export function QuoteForm({
               <p className="mt-1 text-ink-soft">
                 Por las características de tu caso, un abogado preparará una propuesta a la medida.
               </p>
+              {pricing.indicativeNote && <p className="mt-2 text-ink-soft">{pricing.indicativeNote}</p>}
               {quote.customReasons.length > 0 && pricing.type !== "custom" && (
                 <ul className="mt-2 list-disc pl-5 text-ink-soft">
                   {quote.customReasons.map((r) => (
@@ -146,7 +147,7 @@ export function QuoteForm({
                 )}
               </dl>
               <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-                <span className="font-medium">Total estimado</span>
+                <span className="font-medium">Total de honorarios</span>
                 <span className="text-2xl font-semibold tabular-nums">
                   {quote.status === "incomplete" ? "—" : formatMoney(quote.total, quote.currency)}
                 </span>
@@ -155,11 +156,30 @@ export function QuoteForm({
                 <p className="mt-2 text-xs text-ink-soft">Responde las preguntas para ver tu precio.</p>
               )}
               <p className="mt-3 text-xs leading-relaxed text-ink-soft">
-                Tasas, gastos e impuestos de terceros son estimados y se cobran al costo.
+                Los costos oficiales (timbres, registros, tasas) se pagan aparte, al costo. Están en la sección «Lo que pagas».
               </p>
+              {pricing.indicativeNote && (
+                <p className="mt-2 rounded-lg bg-white px-3 py-2 text-xs leading-relaxed text-ink ring-1 ring-line">{pricing.indicativeNote}</p>
+              )}
             </>
           )}
 
+          {state.needsAccount && (
+            <div role="alert" className="mt-4 rounded-xl bg-white p-4 text-sm ring-1 ring-brand/30">
+              <p className="font-medium">Crea tu cuenta para continuar</p>
+              <p className="mt-1 text-ink-soft">
+                Con tu cuenta llenas tus datos, pagas y ves en qué fase va tu trámite. Toma un minuto.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a href={`/registro?next=/servicios/${slug}`} className="rounded-lg bg-ink px-3.5 py-2 font-medium text-white">
+                  Crear cuenta
+                </a>
+                <a href={`/ingresar?next=/servicios/${slug}`} className="rounded-lg px-3.5 py-2 font-medium text-brand ring-1 ring-line">
+                  Ya tengo cuenta
+                </a>
+              </div>
+            </div>
+          )}
           {state.error && (
             <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
               {state.error}
@@ -168,7 +188,7 @@ export function QuoteForm({
           <button
             type="submit"
             disabled={pending || quote.status === "incomplete"}
-            className="mt-5 w-full rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-5 w-full rounded-sm bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
           >
             {pending
               ? "Enviando…"
@@ -176,9 +196,13 @@ export function QuoteForm({
                 ? "Solicitar cotización"
                 : quote.status === "custom"
                   ? "Solicitar propuesta"
-                  : "Enviar solicitud"}
+                  : "Continuar"}
           </button>
-          <p className="mt-2 text-center text-xs text-ink-soft">No se te cobra nada todavía.</p>
+          <p className="mt-2 text-center text-xs text-ink-soft">
+            {priceConfirmed && quote.status === "priced"
+              ? "Primero llenas tus datos y luego pagas con tarjeta: el 100 % de una vez o en cuotas con tu tarjeta de crédito."
+              : "No se te cobra nada todavía. Si aceptas la propuesta, pagas con tarjeta desde tu portal."}
+          </p>
         </div>
       </aside>
     </form>

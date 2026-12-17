@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, documents, documentTemplates, requestEvents, serviceRequests } from "@/db";
+import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
 import { putFile, cleanFileName } from "@/lib/storage";
 import { buildDocx } from "@/lib/templates/docx";
@@ -21,6 +22,7 @@ export async function generateDocument(_prev: GenerateState, fd: FormData): Prom
   const staff = await requireStaffAction();
   const parsed = schema.safeParse({ requestId: fd.get("requestId"), templateId: fd.get("templateId") });
   if (!parsed.success) return { error: "Datos inválidos." };
+  await requireRequestAccess(staff, parsed.data.requestId);
   const { requestId, templateId } = parsed.data;
 
   const [[r], [t]] = await Promise.all([

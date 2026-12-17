@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { db, serviceRequests, services } from "@/db";
 import { formatMoney } from "@/lib/quote/engine";
 import { STATUS_LABELS } from "@/lib/requests/status";
+import { RequestPaymentBox } from "@/components/request-payment-box";
 
 export const metadata: Metadata = { title: "Solicitud recibida", robots: { index: false } };
 
@@ -41,7 +42,7 @@ async function Confirmation({ params }: { params: PageProps<"/solicitud/[referen
       <div className="grid h-12 w-12 place-items-center rounded-full bg-emerald-50 text-xl text-emerald-700 ring-1 ring-emerald-200">✓</div>
       <h1 className="mt-6 text-3xl font-semibold tracking-tight">Recibimos tu solicitud</h1>
       <p className="mt-3 text-ink-soft">
-        Un abogado revisará tu información y te contactará por correo o WhatsApp. No se ha realizado ningún cobro.
+        Un abogado revisará tu información y te contactará por correo o WhatsApp. No se ha realizado ningún cobro todavía.
       </p>
 
       <dl className="mt-8 divide-y divide-line rounded-2xl border border-line">
@@ -59,12 +60,13 @@ async function Confirmation({ params }: { params: PageProps<"/solicitud/[referen
           }
         />
       </dl>
+      <RequestPaymentBox reference={row.reference} />
 
       <h2 className="mt-10 font-semibold">Qué sigue</h2>
       <ol className="mt-3 space-y-3 text-sm text-ink-soft">
         <li><b className="text-ink">1.</b> Verificamos tu información y que no exista conflicto de interés.</li>
         <li><b className="text-ink">2.</b> Te confirmamos el precio final o te enviamos una propuesta.</li>
-        <li><b className="text-ink">3.</b> Con tu aprobación y pago, iniciamos el trabajo.</li>
+        <li><b className="text-ink">3.</b> Pagas con tarjeta desde el enlace que te enviamos e iniciamos el trabajo.</li>
       </ol>
 
       <div className="mt-10 rounded-2xl bg-paper p-5 text-sm">

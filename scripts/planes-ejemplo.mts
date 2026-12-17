@@ -1,53 +1,99 @@
 /**
- * Carga 3 planes de EJEMPLO (borrador, sin precio) para probar suscripciones y créditos.
- * Contenido y cantidades son una propuesta: la firma decide planes, precios y créditos finales.
- * No toca planes que ya existan con el mismo identificador.
- * Uso: npm run planes-ejemplo
+ * Carga los 3 planes (borrador) con los precios que dio la firma, créditos y restricciones.
+ * Los créditos y las restricciones son una propuesta: la firma los valida.
+ * Sin opciones no toca planes que ya existan; con --actualizar les aplica precio, textos y créditos.
+ * Uso: npm run planes-ejemplo [-- --actualizar]
  */
 import { config } from "dotenv";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import * as schema from "../src/db/schema";
 
 config({ path: ".env.local" });
 const sql = postgres(process.env.DATABASE_URL!);
 const db = drizzle(sql, { schema });
 
-const CONSULTA = ["consulta-legal-por-hora"];
-const SENCILLOS = ["acuerdo-de-confidencialidad", "contrato-individual-de-trabajo", "pagare", "letra-de-cambio", "reconocimiento-de-deuda"];
+const ASESORIA = ["consulta-legal-por-hora"];
+const CONTRATOS_SIMPLES = [
+  "acuerdo-de-confidencialidad", "contrato-individual-de-trabajo", "contrato-de-prestacion-de-servicios", "contrato-de-arrendamiento-local-oficina-o-vivienda",
+  "compraventa-mercantil", "contrato-de-consignacion", "pagare", "letra-de-cambio", "reconocimiento-de-deuda",
+];
+const ANALISIS = ["revision-de-un-contrato-existente", "carta-de-abogado-requerimiento-o-respuesta"];
+const LEGALIZACIONES = ["legalizacion-de-firmas-y-actas-notariales-simples", "legalizacion-de-documentos-copias"];
 const CORPORATIVOS = ["acta-de-asamblea-de-accionistas", "resoluciones-del-organo-de-administracion", "nombramiento-o-remocion-de-representante-legal", "certificaciones-y-constancias-registrales"];
-const REVISION = ["revision-de-un-contrato-existente"];
-const COMERCIALES = ["contrato-de-prestacion-de-servicios", "compraventa-mercantil-o-suministro", "contrato-de-distribucion", "arrendamiento-comercial"];
-const CARTA = ["carta-de-abogado-requerimiento-o-respuesta"];
+const ANALISIS_CASO = ["evaluacion-inicial-de-caso"];
+const LITIGIO = [
+  "litigio-civil", "cobro-judicial-juicio-ejecutivo", "ejecucion-de-garantia-en-la-via-de-apremio-hipoteca-o-prenda",
+  "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir", "litigio-laboral",
+];
 
-const PLANES = [
+// Planes según lo que pidió la firma (12 dic). Donde dio rangos, el valor es una propuesta por validar:
+// 13 dic: Pablo aprobó Arranque Q990, Pyme Q2,500 y Empresa Q4,500 (sin IVA), con litigio incluido en Pyme y Empresa.
+// Los cupos se bajaron en proporción al precio: PROPUESTA por validar.
+const COMUNES = [
+  "Contratos simples: hasta 10 páginas, dos partes y términos estándar. Los contratos largos, con varias partes o complejos tienen costo adicional.",
+  "Cada asesoría equivale a 1 hora.",
+  "Legalizaciones de documentos de hasta 10 páginas; si es más largo, tiene costo adicional.",
+  "No trabajamos por recuperación ni por porcentaje de éxito: todo se cubre con el plan o con honorarios fijos.",
+  "El plan cubre solo honorarios y asesoría. Los gastos (registros, timbres, publicaciones, aranceles, notificaciones, impuestos y pagos a terceros) nunca están incluidos y se pagan aparte.",
+  // Días de gracia POR DECIDIR con Pablo (13 dic): se muestran 10 como propuesta.
+  "Si un pago no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan, pero cuidamos los plazos de tus juicios en curso.",
+  "Lo que no uses en el mes no se acumula.",
+];
+// Aprobado por Pablo (13 dic, 16:40).
+const LITIGIO_CANCELACION = [
+  "Permanencia mínima de 12 meses, porque el plan incluye litigio.",
+  "Si cancelas o dejas de pagar antes de tiempo, pagas el litigio ya trabajado según la etapa en que va, o los meses que faltan del plan, lo que sea menor. Si no se paga, la firma renuncia al patrocinio del caso.",
+];
+const LITIGIOS_GRANDES = "Los litigios de gran envergadura, montos muy altos o gran complejidad se cotizan aparte.";
+type A = readonly [string, number, string[], "mes" | "año"];
+const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: number; description: string; features: string[]; restrictions: string[]; allowances: A[] }[] = [
   {
-    slug: "arranque", name: "Arranque", sortOrder: 1,
-    description: "Para emprendedores que empiezan a formalizar su negocio.",
-    features: ["Seguimiento de tus asuntos en el portal"],
-    allowances: [["Consultas legales (1 hora)", 2, CONSULTA], ["Contratos y documentos sencillos", 1, SENCILLOS]] as const,
+    slug: "arranque", name: "Arranque", sortOrder: 1, priceMonthly: 99_000,
+    description: "Para emprendedores y negocios pequeños que necesitan a su abogado a mano.",
+    features: ["Asesorías por videollamada", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
+    restrictions: ["Permanencia mínima de 3 meses. Después puedes cancelar cuando quieras, con aviso antes de tu siguiente cobro.", "Las asesorías son en línea (videollamada).", "No incluye litigios: el análisis de tu caso está incluido una vez al año y el juicio se cotiza aparte.", ...COMUNES],
+    allowances: [
+      ["Asesorías en línea (1 hora)", 2, ASESORIA, "mes"],
+      ["Contratos simples", 1, CONTRATOS_SIMPLES, "mes"],
+      ["Análisis o revisión de documentos", 1, ANALISIS, "mes"],
+      ["Legalizaciones de firmas o documentos", 3, LEGALIZACIONES, "mes"],
+      ["Análisis de un conflicto", 1, ANALISIS_CASO, "año"],
+    ],
   },
   {
-    slug: "pyme", name: "Pyme", sortOrder: 2,
-    description: "Para pequeñas empresas con operación mensual constante.",
-    features: ["Seguimiento de tus asuntos en el portal", "Abogado asignado a tu empresa"],
+    slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 250_000,
+    description: "Para pequeñas y medianas empresas con contratos y trámites todos los meses.",
+    features: ["Asesorías virtuales; pueden ser presenciales según disponibilidad", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
+    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye 1 litigio al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, ...LITIGIO_CANCELACION, ...COMUNES],
     allowances: [
-      ["Consultas legales (1 hora)", 4, CONSULTA], ["Contratos y documentos sencillos", 2, SENCILLOS],
-      ["Documentos corporativos", 1, CORPORATIVOS], ["Revisión de contratos", 1, REVISION],
-    ] as const,
+      ["Asesorías (1 hora)", 3, ASESORIA, "mes"],
+      ["Contratos simples", 2, CONTRATOS_SIMPLES, "mes"],
+      ["Análisis o revisión de documentos", 2, ANALISIS, "mes"],
+      ["Legalizaciones de firmas o documentos", 5, LEGALIZACIONES, "mes"],
+      ["Documentos corporativos (actas, nombramientos)", 1, CORPORATIVOS, "mes"],
+      ["Análisis de un conflicto", 1, ANALISIS_CASO, "mes"],
+      ["Litigio", 1, LITIGIO, "año"],
+    ],
   },
   {
-    slug: "empresa", name: "Empresa", sortOrder: 3,
-    description: "Para empresas medianas con varias áreas que necesitan apoyo legal.",
-    features: ["Seguimiento de tus asuntos en el portal", "Abogado asignado a tu empresa"],
+    slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 450_000,
+    description: "Para empresas con operación constante que quieren un departamento legal externo.",
+    features: ["5 asesorías al mes, presenciales o virtuales", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
+    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye hasta 2 litigios al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, ...LITIGIO_CANCELACION, ...COMUNES],
     allowances: [
-      ["Consultas legales (1 hora)", 8, CONSULTA], ["Contratos y documentos sencillos", 4, SENCILLOS],
-      ["Contratos comerciales", 1, COMERCIALES], ["Documentos corporativos", 2, CORPORATIVOS],
-      ["Revisión de contratos", 2, REVISION], ["Cartas de abogado", 1, CARTA],
-    ] as const,
+      ["Asesorías (1 hora)", 5, ASESORIA, "mes"],
+      ["Contratos simples", 4, CONTRATOS_SIMPLES, "mes"],
+      ["Análisis o revisión de documentos", 3, ANALISIS, "mes"],
+      ["Legalizaciones de firmas o documentos", 8, LEGALIZACIONES, "mes"],
+      ["Documentos corporativos (actas, nombramientos)", 2, CORPORATIVOS, "mes"],
+      ["Asesoría o análisis de un conflicto", 2, ANALISIS_CASO, "mes"],
+      ["Litigios", 2, LITIGIO, "año"],
+    ],
   },
 ];
+const UPDATE = process.argv.includes("--actualizar");
 
 const slugs = [...new Set(PLANES.flatMap((p) => p.allowances.flatMap((a) => [...a[2]])))];
 const found = await db.select({ id: schema.services.id, slug: schema.services.slug }).from(schema.services).where(inArray(schema.services.slug, slugs));
@@ -57,18 +103,52 @@ if (missing.length) console.warn("Servicios no encontrados (se omiten):", missin
 
 for (const p of PLANES) {
   const { allowances, ...plan } = p;
+  const rows = allowances.map(([name, quantity, list, period], i) => ({
+    name, quantity, period, sortOrder: i,
+    serviceIds: list.map((s) => idOf.get(s)).filter((x): x is string => !!x),
+  }));
   const [created] = await db
     .insert(schema.subscriptionPlans)
-    .values({ ...plan, priceMonthly: null, isDraft: true, active: true })
+    .values({ ...plan, isDraft: true, active: true })
     .onConflictDoNothing()
     .returning({ id: schema.subscriptionPlans.id });
-  if (!created) { console.log(`Ya existía: ${p.slug}`); continue; }
-  await db.insert(schema.planAllowances).values(
-    allowances.map(([name, quantity, list], i) => ({
-      planId: created.id, name, quantity, sortOrder: i,
-      serviceIds: list.map((s) => idOf.get(s)).filter((x): x is string => !!x),
-    })),
-  );
-  console.log(`Creado: ${p.name}`);
+  if (created) {
+    await db.insert(schema.planAllowances).values(rows.map((r) => ({ ...r, planId: created.id })));
+    console.log(`Creado: ${p.name}`);
+    continue;
+  }
+  if (!UPDATE) { console.log(`Ya existía: ${p.slug} (usa --actualizar para aplicar precios y contenido)`); continue; }
+  // Actualiza precio, textos y créditos. Un crédito ya usado por un cliente no se borra (queda en su historial).
+  const [existing] = await db.select().from(schema.subscriptionPlans).where(eq(schema.subscriptionPlans.slug, p.slug));
+  await db.update(schema.subscriptionPlans)
+    .set({ name: plan.name, description: plan.description, priceMonthly: plan.priceMonthly, features: plan.features, restrictions: plan.restrictions, updatedAt: new Date() })
+    .where(eq(schema.subscriptionPlans.id, existing.id));
+  const current = await db.select().from(schema.planAllowances).where(eq(schema.planAllowances.planId, existing.id));
+  const byName = new Map(current.map((a) => [a.name, a]));
+  // Nombres anteriores que cambiaron (para no perder el historial de uso).
+  const RENAMED: Record<string, string> = {
+    "Consultas legales (1 hora)": p.slug === "arranque" ? "Asesorías en línea (1 hora)" : "Asesorías (1 hora)",
+    "Reuniones de asesoría en línea (1 hora)": "Asesorías en línea (1 hora)",
+    "Reuniones de asesoría (1 hora)": "Asesorías (1 hora)",
+    "Contratos y documentos sencillos": "Contratos simples",
+  };
+  for (const [oldName, newName] of Object.entries(RENAMED)) {
+    const a = byName.get(oldName);
+    if (a && !byName.has(newName)) { byName.delete(oldName); byName.set(newName, a); }
+  }
+  const keep = new Set<string>();
+  for (const r of rows) {
+    const a = byName.get(r.name);
+    if (a) {
+      await db.update(schema.planAllowances).set(r).where(eq(schema.planAllowances.id, a.id));
+      keep.add(a.id);
+    } else {
+      await db.insert(schema.planAllowances).values({ ...r, planId: existing.id });
+    }
+  }
+  for (const a of current.filter((a) => !keep.has(a.id))) {
+    await db.delete(schema.planAllowances).where(eq(schema.planAllowances.id, a.id)).catch(() => console.warn(`No se borró "${a.name}" (ya tiene uso).`));
+  }
+  console.log(`Actualizado: ${p.name}`);
 }
 await sql.end();

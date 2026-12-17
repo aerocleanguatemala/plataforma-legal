@@ -5,8 +5,9 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { auditLog, creditUses, db, planAllowances, requestEvents, serviceRequests, subscriptions } from "@/db";
 import type { FormState } from "@/components/action-form";
+import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
-import { currentPeriod } from "@/lib/subscriptions/period";
+import { periodOf } from "@/lib/subscriptions/period";
 import { queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
 import { subscriptionPlans } from "@/db";
@@ -20,7 +21,7 @@ const TRANSITIONS = {
   cancelar: { from: ["solicitada", "activa", "pausada"], to: "cancelada", ok: "Suscripción cancelada." },
 } as const;
 
-/** Cambia el estado de una suscripción (solo administradores). El cobro se gestiona fuera de la plataforma. */
+/** Cambia el estado de una suscripción (solo administradores). Con pago con tarjeta se activa sola al pagar; esto queda para casos manuales. */
 export async function changeSubscription(_prev: FormState, fd: FormData): Promise<FormState> {
   const staff = await requireStaffAction({ adminOnly: true });
   const parsed = z
@@ -62,6 +63,7 @@ export async function applyCredit(_prev: FormState, fd: FormData): Promise<FormS
   const staff = await requireStaffAction();
   const parsed = z.object({ requestId: z.uuid(), allowanceId: z.uuid() }).safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: "Elige el crédito." };
+  await requireRequestAccess(staff, parsed.data.requestId);
   const { requestId, allowanceId } = parsed.data;
 
   const result = await db.transaction(async (tx) => {
@@ -79,13 +81,13 @@ export async function applyCredit(_prev: FormState, fd: FormData): Promise<FormS
     if (!a.serviceIds.includes(r.serviceId)) return "Ese crédito no cubre este servicio.";
     const [already] = await tx.select({ id: creditUses.id }).from(creditUses).where(eq(creditUses.requestId, requestId)).limit(1);
     if (already) return "Esta solicitud ya está cubierta por el plan.";
-    const period = currentPeriod(sub.startedAt);
+    const period = periodOf(sub.startedAt, a.period);
     if (a.quantity != null) {
       const [{ n }] = await tx
         .select({ n: sql<number>`count(*)::int` })
         .from(creditUses)
         .where(and(eq(creditUses.allowanceId, a.id), eq(creditUses.subscriptionId, sub.id), eq(creditUses.periodStart, period.start)));
-      if (n >= a.quantity) return `Ya se usaron los ${a.quantity} créditos de "${a.name}" de este mes.`;
+      if (n >= a.quantity) return `Ya se usaron los ${a.quantity} créditos de "${a.name}" de este ${a.period === "año" ? "año" : "mes"}.`;
     }
     await tx.insert(creditUses).values({ subscriptionId: sub.id, allowanceId: a.id, requestId, periodStart: period.start, actor: actorOf(staff) });
     await tx.insert(requestEvents).values({ requestId, type: "credito_usado", actor: actorOf(staff), data: { credito: a.name } });
@@ -101,6 +103,7 @@ export async function releaseCredit(_prev: FormState, fd: FormData): Promise<For
   const staff = await requireStaffAction();
   const parsed = z.object({ requestId: z.uuid() }).safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: "Datos inválidos." };
+  await requireRequestAccess(staff, parsed.data.requestId);
   const { requestId } = parsed.data;
   const deleted = await db.transaction(async (tx) => {
     const rows = await tx.delete(creditUses).where(eq(creditUses.requestId, requestId)).returning({ allowanceId: creditUses.allowanceId });

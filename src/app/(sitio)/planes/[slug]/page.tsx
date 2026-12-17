@@ -1,3 +1,4 @@
+import { PlanGastosAviso } from "@/components/plan-aviso";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,9 +33,19 @@ async function Subscribe({ params }: PageProps<"/planes/[slug]">) {
         {plan.priceMonthly == null ? "Precio por confirmar" : `${formatMoney(plan.priceMonthly, plan.currency)} al mes + IVA`}.{" "}
         Un abogado te contactará para acordar la forma de pago. El plan empieza a contar cuando lo activemos.
       </p>
+      <PlanGastosAviso className="mt-4" />
       <ul className="mt-5 space-y-1 text-sm">
-        {plan.allowances.map((a) => <li key={a.id}>• {a.quantity ?? "Sin límite"} al mes: {a.name}</li>)}
+        {plan.allowances.map((a) => <li key={a.id}>• {a.quantity ?? "Sin límite"} {a.period === "año" ? "al año" : "al mes"}: {a.name}</li>)}
+        {plan.features.map((f) => <li key={f}>✓ {f}</li>)}
       </ul>
+      {plan.restrictions.length > 0 && (
+        <div className="mt-4 rounded-xl bg-paper p-3 text-sm text-ink-soft ring-1 ring-line">
+          <p className="font-medium text-ink">Aplican restricciones</p>
+          <ul className="mt-1 list-inside list-disc space-y-1">
+            {plan.restrictions.map((r) => <li key={r}>{r}</li>)}
+          </ul>
+        </div>
+      )}
       <SubscribeForm planId={plan.id} name={user.name} email={user.email} />
     </>
   );

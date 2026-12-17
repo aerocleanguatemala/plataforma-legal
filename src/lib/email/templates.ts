@@ -30,6 +30,9 @@ ${url ? `<p style="margin:24px 0"><a href="${esc(url)}" style="background:#11182
   return { subject, text, html };
 }
 
+const money = (cents: number, currency: string) =>
+  new Intl.NumberFormat("es-GT", { style: "currency", currency, minimumFractionDigits: 2 }).format(cents / 100);
+
 const hola = (name: string) => `Hola, ${name.split(" ")[0]}:`;
 
 export const templates = {
@@ -70,6 +73,25 @@ export const templates = {
       label: "Ver mi plan",
       path: "/portal/plan",
     }),
+  pagoRecibido: (p: { name: string; what: string; amount: number; currency: string; reference?: string }) =>
+    compose(
+      p.reference ? `Recibimos tu pago de la solicitud ${p.reference}` : "Recibimos tu pago",
+      hola(p.name),
+      [`Recibimos tu pago de ${money(p.amount, p.currency)}. Gracias.`, p.reference ? "Ya puedes completar los requisitos en tu portal para que el abogado empiece." : "Tu plan quedó activo."],
+      p.reference ? { label: "Ver mi solicitud", path: `/portal/solicitudes/${p.reference}` } : { label: "Ver mi plan", path: "/portal/plan" },
+    ),
+  pagoRecibidoFirma: (p: { what: string; amount: number; currency: string; reference?: string }) =>
+    compose(
+      p.reference ? `Pago recibido: ${p.reference}` : `Pago recibido: ${p.what}`,
+      "Hola:",
+      [`Se recibió un pago con tarjeta de ${money(p.amount, p.currency)} por "${p.what}".`],
+      p.reference ? { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}` } : { label: "Ver pagos", path: "/admin/pagos" },
+    ),
+  cobroPendiente: (p: { name: string; reference: string; amount: number; currency: string }) =>
+    compose(`Pago pendiente de tu solicitud ${p.reference}`, hola(p.name), [`Tu propuesta está lista. Para empezar, paga ${money(p.amount, p.currency)} con tarjeta.`], {
+      label: "Pagar con tarjeta",
+      path: `/pagar/${p.reference}`,
+    }),
   agenda: (p: { name: string; overdue: number; upcoming: { when: string; title: string; reference: string }[] }) =>
     compose(
       p.overdue ? `Agenda: ${p.overdue} vencido(s) y ${p.upcoming.length} próximo(s)` : `Agenda: ${p.upcoming.length} fecha(s) en los próximos 2 días`,
@@ -109,5 +131,21 @@ export const templates = {
       "Hola:",
       [`Un cliente de "${p.serviceName}" pidió que un abogado lo llame para ayudarle con sus requisitos.`],
       { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}#requisitos` },
+    ),
+
+  firmaPropuesta: (p: { reference: string }) =>
+    compose(
+      `Cliente propuso fechas de firma: ${p.reference}`,
+      "Hola:",
+      ["El cliente eligió cuándo y dónde le queda bien firmar. Confirma la fecha en el panel para que le llegue el aviso."],
+      { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}#fases` },
+    ),
+
+  contactoFirma: (p: { topic: string }) =>
+    compose(
+      p.topic === "plan_medida" ? "Nuevo pedido de plan a la medida" : "Nuevo mensaje de contacto",
+      "Hola:",
+      [p.topic === "plan_medida" ? "Una empresa pidió un plan hecho a la medida." : "Alguien escribió desde la página de contacto.", "Los datos están en el panel (no se copian al correo)."],
+      { label: "Ver mensajes", path: "/admin/mensajes" },
     ),
 };

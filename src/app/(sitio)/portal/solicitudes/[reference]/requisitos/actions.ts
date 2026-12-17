@@ -9,6 +9,8 @@ import { dropFiles, fileIds, sanitize, unsureLabels, validateForm } from "@/lib/
 import type { FileRef, IntakeAnswers } from "@/lib/intake/types";
 import { adminEmails, queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
+import { paymentInfoForRequest } from "@/lib/payments";
+import { syncDataPhase } from "@/lib/phases";
 
 /** La solicitud del usuario con su formulario de requisitos (si el servicio tiene uno). */
 async function load(reference: string) {
@@ -24,7 +26,14 @@ async function load(reference: string) {
   return form ? { user: u, req: row, form } : null;
 }
 
-export type SaveResult = { ok?: string; error?: string; errors?: Record<string, Record<string, string>>; submitted?: boolean };
+export type SaveResult = {
+  ok?: string;
+  error?: string;
+  errors?: Record<string, Record<string, string>>;
+  submitted?: boolean;
+  /** A dónde seguir después de enviar: al pago si falta pagar, o a la solicitud. */
+  next?: string;
+};
 
 export async function saveIntake(
   reference: string,
@@ -93,7 +102,11 @@ export async function saveIntake(
     console.error("aviso de requisitos", e),
   );
   if (!opts.submit) return { ok: "Le avisamos a un abogado para que te llame. Lo que ya llenaste quedó guardado." };
-  return { ok: "¡Listo! Recibimos tus datos. Un abogado los revisará.", submitted: true };
+  await syncDataPhase(req.id).catch((e) => console.error("fase de datos", e));
+  const pay = await paymentInfoForRequest(req.reference);
+  if (pay?.due && !pay.intakePending)
+    return { ok: "¡Listo! Tus datos están completos. Sigue el pago.", submitted: true, next: `/pagar/${req.reference}?datos=1` };
+  return { ok: "¡Listo! Recibimos tus datos. Un abogado los revisará.", submitted: true, next: `/portal/solicitudes/${req.reference}?requisitos=1` };
 }
 
 type Db = Pick<typeof db, "insert">;

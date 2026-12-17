@@ -7,6 +7,7 @@ import { clients, db, documentTemplates, user } from "@/db";
 import { GenerateForm } from "@/components/generate-form";
 import { getRequestForStaff } from "@/lib/requests/admin-data";
 import { requireStaff } from "@/lib/staff";
+import { canSee } from "@/lib/access";
 import { keyLabel, templateKeys } from "@/lib/templates/engine";
 import { AUTO_KEYS, autoValues } from "@/lib/templates/values";
 
@@ -26,7 +27,7 @@ async function Generate({ params, searchParams }: PageProps<"/admin/solicitudes/
   const { reference } = await params;
   const staff = await requireStaff(`/admin/solicitudes/${reference}/generar`);
   const data = await getRequestForStaff(reference);
-  if (!data) notFound();
+  if (!data || !canSee(staff, data.r.assignedTo)) notFound();
   const { r } = data;
   const sp = await searchParams;
   const templateId = typeof sp.plantilla === "string" && /^[0-9a-f-]{36}$/.test(sp.plantilla) ? sp.plantilla : null;

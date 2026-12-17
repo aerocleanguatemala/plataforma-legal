@@ -41,11 +41,13 @@ export async function requestSubscription(_prev: SubscribeState, fd: FormData): 
       .values({ clientId, planId, userId: u.id, contactName: u.name, contactEmail: u.email })
       .returning({ id: subscriptions.id });
     await tx.insert(auditLog).values({ entity: "subscription", entityId: s.id, action: "solicitada", actor: `cliente:${u.id}`, data: { plan: plan.name } });
-    return { clientId };
+    return { clientId, subscriptionId: s.id };
   });
   if (typeof result === "string") return { error: result };
   await queueEmails(
     (await adminEmails()).map((to) => ({ kind: "plan_pedido", to, ...templates.planPedido({ planName: plan.name, clientName: companyName ?? u.name, clientId: result.clientId }) })),
   ).catch((e) => console.error("aviso de plan pedido", e));
+  // Plan con precio publicado: se paga el primer mes con tarjeta y se activa solo.
+  if (plan.priceMonthly != null && plan.priceMonthly > 0) redirect(`/pagar/plan/${result.subscriptionId}`);
   redirect("/portal/plan?nuevo=1");
 }

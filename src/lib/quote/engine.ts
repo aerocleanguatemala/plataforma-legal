@@ -112,7 +112,7 @@ export function computeQuote(config: PricingConfig, answers: Answers): Quote {
   };
 }
 
-/** Precio "desde": el mínimo posible eligiendo la opción más barata de cada pregunta. */
+/** Precio "desde", SIN IVA: el mínimo posible eligiendo la opción más barata de cada pregunta. Se muestra "+ IVA", igual que los planes. */
 export function startingPrice(config: PricingConfig): number | null {
   if (config.type === "custom") return null;
   const answers: Answers = {};
@@ -133,7 +133,7 @@ export function startingPrice(config: PricingConfig): number | null {
     }
   }
   const quote = computeQuote(config, answers);
-  return quote.status === "priced" ? quote.total : null;
+  return quote.status === "priced" ? quote.total - quote.tax : null;
 }
 
 function sum(lines: PriceLine[]) {

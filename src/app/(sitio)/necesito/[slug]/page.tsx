@@ -35,6 +35,17 @@ async function NeedDetail({ params }: { params: PageProps<"/necesito/[slug]">["p
           <ServiceCard key={s.slug} {...s} />
         ))}
       </div>
+      {need.extras.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-xl font-semibold tracking-tight">También te puede servir</h2>
+          <p className="mt-1 text-sm text-ink-soft">Servicios adicionales que puedes pedir junto con lo anterior o después.</p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {need.extras.map((s) => (
+              <ServiceCard key={s.slug} {...s} />
+            ))}
+          </div>
+        </section>
+      )}
       <div className="mt-10 rounded-2xl bg-paper p-6 text-sm">
         <p className="font-medium">¿No sabes cuál elegir?</p>
         <p className="mt-1 text-ink-soft">

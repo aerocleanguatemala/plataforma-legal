@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { TrustNote } from "@/components/trust-note";
+import { RubroGrid } from "@/components/rubro-grid";
 import { getCatalog, getNeeds } from "@/lib/catalog";
 import { NeedGrid } from "@/components/need-grid";
 import { cacheLife, cacheTag } from "next/cache";
@@ -13,109 +15,148 @@ async function plans() {
 }
 
 const steps = [
-  { n: "1", t: "Cuéntanos qué necesitas", d: "Elige tu situación o busca el servicio. Cada uno explica qué incluye y cuánto tarda." },
-  { n: "2", t: "Recibe tu cotización", d: "Con cada costo separado: honorarios, tasas e impuestos. Sin sorpresas." },
-  { n: "3", t: "Un abogado lo lleva", d: "Revisamos tu caso, te confirmamos y das seguimiento desde un solo lugar." },
+  { n: "01", t: "Cuéntanos qué necesitas", d: "Elige tu situación o busca el servicio. Cada uno explica qué incluye y cuánto tarda." },
+  { n: "02", t: "Recibe tu cotización", d: "Con cada costo separado: honorarios, tasas e impuestos. Sin sorpresas." },
+  { n: "03", t: "Nos encargamos de todo", d: "Te asignamos un abogado que lleva tu caso de principio a fin, y tú das seguimiento desde un solo lugar." },
 ];
+
+const gold = "rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.15em] text-ink hover:bg-[#dbb977]";
+const dark = "rounded-sm bg-ink px-7 py-3.5 text-sm font-medium uppercase tracking-[0.15em] text-white hover:bg-black";
+const darkLine = "rounded-sm border border-ink/30 px-7 py-3.5 text-sm font-medium uppercase tracking-[0.15em] text-ink hover:border-ink";
+const eyebrow = "text-xs uppercase tracking-[0.35em]";
 
 export default async function Home() {
   const [catalog, needs, planList] = await Promise.all([getCatalog(), getNeeds(), plans()]);
   return (
     <>
-      <section className="border-b border-line bg-gradient-to-b from-brand-soft/60 to-white">
-        <div className="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:pt-24">
-          <p className="mb-4 inline-flex rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink-soft">
-            Servicios legales para empresas en Guatemala
-          </p>
-          <h1 className="max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
-            Resuelve lo legal de tu empresa, <span className="text-brand">sin vueltas.</span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">
-            Cotiza en minutos, sabe exactamente qué pagas y a quién, y da seguimiento a tu trámite desde un solo lugar.
-            Abogados reales revisan cada solicitud.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#necesito" className="rounded-xl bg-ink px-5 py-3 font-medium text-white hover:bg-black">
-              ¿Qué necesitas?
-            </a>
-            <Link href="/servicios" className="rounded-xl border border-line bg-white px-5 py-3 font-medium hover:border-ink/30">
-              Ver todos los servicios
-            </Link>
+      {/* Portada (Pablo, 13 dic): la pared de nogal con el arco dorado, ARCO y "LEGAL" en pequeño. */}
+      <section className="tx-madera relative overflow-hidden text-white">
+        <div className="relative mx-auto grid min-h-[340px] max-w-6xl place-items-center px-5 py-16 sm:min-h-[420px]">
+          <div className="text-center">
+            <svg viewBox="0 0 32 20" className="mx-auto h-16 w-24 text-gold drop-shadow-[0_0_14px_rgba(255,200,120,0.7)] sm:h-20 sm:w-32" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+              <path d="M3 18a13 13 0 0 1 26 0" />
+            </svg>
+            <h1 className="mt-2 text-4xl tracking-[0.3em] text-white sm:text-5xl">
+              <span className="sr-only">ARCO, servicios legales</span>
+              <span aria-hidden="true" className="pl-[0.3em]">ARCO</span>
+            </h1>
+            <p aria-hidden="true" className="mt-3 text-xs uppercase tracking-[0.55em] text-gold sm:text-sm">Legal</p>
           </div>
+        </div>
+        {/* Mostrador de mármol con luz cálida */}
+        <div className="tx-travertino relative h-6 border-t border-white/60">
+          <div className="luz-led absolute inset-x-0 bottom-0" />
         </div>
       </section>
 
-      <section id="necesito" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-14">
-        <h2 className="text-2xl font-semibold tracking-tight">¿Qué necesitas?</h2>
-        <p className="mt-1 text-ink-soft">Elige tu situación y te mostramos los servicios que aplican.</p>
-        <div className="mt-6">
+      {/* El mensaje, debajo de la portada */}
+      <section className="tx-travertino">
+        <div className="mx-auto max-w-6xl px-5 py-20">
+          <div>
+            <h2 className=" text-5xl leading-[1.05] text-ink sm:text-6xl">
+              Todos tus requisitos legales, <span className="text-brand">en un mismo sitio.</span>
+            </h2>
+            <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-ink-soft">
+              Precios claros · Atención personalizada · Avances desde tu portal · Te respondemos en menos de 24 horas.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <a href="#necesito" className={dark}>Empezar</a>
+              <Link href="/servicios" className={darkLine}>Ver servicios</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="necesito" className="scroll-mt-20 border-t border-line bg-white">
+        <div className="mx-auto w-full max-w-6xl px-5 py-20">
+        <div className="text-center">
+          <p className={`${eyebrow} text-brand`}>Bienvenido</p>
+          <h2 className="mt-3 text-4xl sm:text-5xl">¿Qué necesitas?</h2>
+          <p className="mt-3 text-ink-soft">Elige tu situación y te mostramos los servicios que aplican.</p>
+          <TrustNote className="mt-5 justify-center" />
+        </div>
+        <div className="mt-12">
           <NeedGrid needs={needs} />
         </div>
+        </div>
       </section>
 
-      <section className="bg-paper">
-        <div className="mx-auto max-w-6xl px-5 py-14">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="text-2xl font-semibold tracking-tight">Servicios por área</h2>
-            <Link href="/servicios" className="text-sm font-medium text-brand">Todos los servicios →</Link>
+      <section className="tx-travertino border-b border-line">
+        <div className="mx-auto max-w-6xl px-5 py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-4xl">Servicios por área</h2>
+            <Link href="/servicios" className="text-xs font-medium uppercase tracking-[0.2em] text-brand">Todos los servicios →</Link>
           </div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {catalog.map((c) => (
-              <Link
-                key={c.id}
-                href={`/servicios#${c.slug}`}
-                className="flex flex-col rounded-2xl border border-line bg-white p-5 transition hover:border-ink/20 hover:shadow-lg hover:shadow-ink/5"
-              >
-                <h3 className="font-semibold">{c.name}</h3>
-                <p className="mt-1 flex-1 text-sm text-ink-soft">{c.description}</p>
-                <p className="mt-4 text-xs font-medium text-ink-soft">{c.count} servicios</p>
-              </Link>
-            ))}
+          <div className="mt-10">
+            <RubroGrid rubros={catalog} />
           </div>
         </div>
       </section>
 
       {planList.length > 0 && (
-        <section className="bg-ink text-white">
-          <div className="mx-auto max-w-6xl px-5 py-16">
-            <p className="text-xs font-semibold uppercase tracking-widest text-gold">Planes mensuales</p>
-            <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight">Tu departamento legal, por una cuota fija al mes.</h2>
-            <p className="mt-3 max-w-2xl text-white/70">Cada plan trae créditos por tipo de servicio. Pides desde tu portal y un abogado lo lleva.</p>
-            <ul className="mt-8 grid gap-4 md:grid-cols-3">
-              {planList.slice(0, 3).map((p) => (
-                <li key={p.id} className="flex flex-col rounded-2xl border border-white/15 p-6">
-                  <h3 className="text-lg font-semibold">{p.name}</h3>
-                  <p className="mt-1 text-sm text-white/70">{p.description}</p>
-                  <p className="mt-4 text-xl font-semibold tabular-nums">
-                    {p.priceMonthly == null ? "Precio por confirmar" : <>{formatMoney(p.priceMonthly, p.currency)}<span className="text-sm font-normal text-white/70"> al mes + IVA</span></>}
+        <section className="tx-madera text-white">
+          <div className="mx-auto max-w-6xl px-5 py-20">
+            <p className={`${eyebrow} text-gold`}>Planes mensuales</p>
+            <h2 className="mt-3 max-w-2xl text-4xl sm:text-5xl">Tu departamento legal, por una cuota fija al mes.</h2>
+            <p className="mt-4 max-w-2xl font-light text-white/70">Cada plan trae créditos por tipo de servicio. Pides desde tu portal, te asignamos un abogado y nos encargamos de todo.</p>
+            <ul className="mt-12 grid gap-4 md:grid-cols-3">
+              {planList.slice(0, 3).map((p, i) => (
+                <li key={p.id} className={`relative flex flex-col rounded-sm border border-gold/30 bg-black/30 p-7 backdrop-blur ${i === 1 ? "md:-translate-y-3" : ""}`}>
+                  {i === 1 && (
+                    <span className="absolute right-6 top-6 rounded-sm bg-gold px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-ink">Más elegido</span>
+                  )}
+                  <h3 className="font-display text-2xl">{p.name}</h3>
+                  <p className="mt-1 text-sm text-white/60">{p.description}</p>
+                  <p className="mt-5 text-2xl font-medium tabular-nums">
+                    {p.priceMonthly == null ? "Precio por confirmar" : <>{formatMoney(p.priceMonthly, p.currency)}<span className="text-sm font-light text-white/60"> al mes + IVA</span></>}
                   </p>
-                  <ul className="mt-4 space-y-1.5 text-sm text-white/85">
+                  <ul className="mt-5 space-y-2 text-sm text-white/85">
                     {p.allowances.slice(0, 3).map((a) => (
-                      <li key={a.id}>{a.quantity == null ? "Sin límite" : a.quantity} · {a.name}</li>
+                      <li key={a.id} className="flex gap-2">
+                        <span className="text-gold" aria-hidden="true">✓</span>
+                        {a.quantity == null ? "Sin límite" : a.quantity} · {a.name}{a.period === "año" ? " al año" : " al mes"}
+                      </li>
                     ))}
                   </ul>
-                  <div className="mt-auto pt-6">
-                    <Link href={`/planes/${p.slug}`} className="block rounded-xl bg-white px-5 py-3 text-center font-medium text-ink hover:bg-white/90">
-                      Ver el plan
-                    </Link>
+                  {p.restrictions.length > 0 && <p className="mt-3 text-xs text-white/55">Aplican restricciones.</p>}
+                  <div className="mt-auto pt-7">
+                    <Link href={`/planes/${p.slug}`} className={`block text-center ${gold}`}>Ver el plan</Link>
                   </div>
                 </li>
               ))}
             </ul>
+            <p className="mt-8 text-sm font-light text-white/75">
+              ¿Tu empresa necesita algo distinto?{" "}
+              <Link href="/contacto?tema=plan" className="font-medium text-gold underline">Pide tu plan hecho a la medida</Link>
+            </p>
           </div>
         </section>
       )}
 
-      <section className="mx-auto max-w-6xl px-5 py-14">
-        <h2 className="text-2xl font-semibold tracking-tight">Cómo funciona</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <section className="mx-auto w-full max-w-6xl px-5 py-20">
+        <h2 className="text-center text-4xl">Cómo funciona</h2>
+        <div className="mt-12 grid gap-10 sm:grid-cols-3">
           {steps.map((s) => (
-            <div key={s.n} className="rounded-2xl border border-line p-6">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand">{s.n}</span>
-              <h3 className="mt-4 font-semibold">{s.t}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-ink-soft">{s.d}</p>
+            <div key={s.n} className="text-center">
+              <span className="font-display mx-auto grid h-14 w-14 place-items-center rounded-full border border-gold text-xl text-brand">{s.n}</span>
+              <h3 className="font-display mt-4 text-xl">{s.t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{s.d}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Cierre (Pablo, 13 dic): la frase del arco va al final de la página. */}
+      <section className="tx-madera text-white">
+        <div className="mx-auto max-w-4xl px-5 py-20 text-center">
+          <svg viewBox="0 0 32 20" className="mx-auto h-10 w-16 text-gold" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+            <path d="M3 18a13 13 0 0 1 26 0" />
+          </svg>
+          <h2 className="mt-5 text-4xl leading-tight sm:text-5xl">
+            Todos tus asuntos legales, <span className="text-gold">bajo un mismo arco.</span>
+          </h2>
+          <Link href="/contacto" className="mt-9 inline-block rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-ink hover:brightness-110">
+            Contáctanos
+          </Link>
         </div>
       </section>
     </>

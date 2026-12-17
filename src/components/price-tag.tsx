@@ -21,7 +21,7 @@ export function PriceTag({
     <span className="text-sm text-ink-soft">
       {pricingType === "variable" ? "Desde " : ""}
       <span className="font-semibold text-ink">{formatMoney(from, currency)}</span>
-      <span className="text-xs"> IVA incl.</span>
+      <span className="text-xs"> + IVA</span>
     </span>
   );
 }

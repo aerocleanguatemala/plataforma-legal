@@ -5,7 +5,7 @@ import { savePlan, type PlanState } from "@/app/admin/planes/actions";
 
 const field = "mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-brand";
 
-type Allowance = { key: string; id?: string; name: string; quantity: string; serviceIds: string[] };
+type Allowance = { key: string; id?: string; name: string; quantity: string; period: "mes" | "año"; serviceIds: string[] };
 type ServiceGroup = { category: string; services: { id: string; name: string; area: string | null }[] };
 
 export function PlanEditor(props: {
@@ -14,19 +14,20 @@ export function PlanEditor(props: {
   description: string;
   price: string;
   features: string;
+  restrictions: string;
   isDraft: boolean;
   active: boolean;
   sortOrder: number;
-  allowances: { id: string; name: string; quantity: number | null; serviceIds: string[] }[];
+  allowances: { id: string; name: string; quantity: number | null; period: "mes" | "año"; serviceIds: string[] }[];
   groups: ServiceGroup[];
 }) {
   const [state, action, pending] = useActionState<PlanState, FormData>(savePlan, {});
   const [rows, setRows] = useState<Allowance[]>(() =>
-    props.allowances.map((a) => ({ key: a.id, id: a.id, name: a.name, quantity: a.quantity == null ? "" : String(a.quantity), serviceIds: a.serviceIds })),
+    props.allowances.map((a) => ({ key: a.id, id: a.id, name: a.name, quantity: a.quantity == null ? "" : String(a.quantity), period: a.period, serviceIds: a.serviceIds })),
   );
   const update = (key: string, patch: Partial<Allowance>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const payload = JSON.stringify(
-    rows.map((r) => ({ id: r.id, name: r.name, quantity: r.quantity.trim() === "" ? null : Number(r.quantity), serviceIds: r.serviceIds })),
+    rows.map((r) => ({ id: r.id, name: r.name, quantity: r.quantity.trim() === "" ? null : Number(r.quantity), period: r.period, serviceIds: r.serviceIds })),
   );
 
   return (
@@ -51,6 +52,10 @@ export function PlanEditor(props: {
           Otros beneficios (uno por línea)
           <textarea name="features" rows={3} defaultValue={props.features} className={field} placeholder="Respuesta en 24 horas hábiles" />
         </label>
+        <label className="block sm:col-span-2">
+          Aplican restricciones (una por línea, se muestran al cliente)
+          <textarea name="restrictions" rows={3} defaultValue={props.restrictions} className={field} placeholder="En conflictos, el plan cubre la evaluación inicial; el juicio se cotiza aparte." />
+        </label>
         <div className="flex flex-wrap gap-5 sm:col-span-2">
           <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={props.active} /> Visible en la página de planes</label>
           <label className="flex items-center gap-2"><input type="checkbox" name="isDraft" defaultChecked={props.isDraft} /> Borrador (precio y contenido sin validar)</label>
@@ -62,11 +67,11 @@ export function PlanEditor(props: {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-semibold">Créditos por tipo de servicio</h2>
-            <p className="text-ink-soft">Cuántas solicitudes de estos servicios cubre el plan cada mes. Vacío = sin límite.</p>
+            <p className="text-ink-soft">Cuántas solicitudes de estos servicios cubre el plan cada mes (o cada año). Vacío = sin límite.</p>
           </div>
           <button
             type="button"
-            onClick={() => setRows((rs) => [...rs, { key: crypto.randomUUID(), name: "", quantity: "1", serviceIds: [] }])}
+            onClick={() => setRows((rs) => [...rs, { key: crypto.randomUUID(), name: "", quantity: "1", period: "mes", serviceIds: [] }])}
             className="rounded-lg border border-line px-3 py-1.5"
           >
             Agregar crédito
@@ -82,8 +87,15 @@ export function PlanEditor(props: {
                   <input value={r.name} onChange={(e) => update(r.key, { name: e.target.value })} placeholder="Contratos sencillos" className={`${field} bg-white`} />
                 </label>
                 <label className="w-28">
-                  Al mes
+                  Cantidad
                   <input value={r.quantity} onChange={(e) => update(r.key, { quantity: e.target.value.replace(/\D/g, "") })} inputMode="numeric" placeholder="Sin límite" className={`${field} bg-white`} />
+                </label>
+                <label className="w-28">
+                  Cada
+                  <select value={r.period} onChange={(e) => update(r.key, { period: e.target.value as "mes" | "año" })} className={`${field} bg-white`}>
+                    <option value="mes">mes</option>
+                    <option value="año">año</option>
+                  </select>
                 </label>
                 <button type="button" onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))} className="rounded-lg px-3 py-2 text-red-700 hover:bg-red-50">
                   Quitar

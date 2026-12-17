@@ -1,4 +1,5 @@
-import { BRAND, BRAND_MARK } from "@/lib/brand";
+import { BRAND } from "@/lib/brand";
+import { ArcoMark } from "@/components/brand-mark";
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/(sitio)/cuenta/actions";
@@ -9,17 +10,15 @@ const link = "shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-white/85 ho
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <>
-      <header className="sticky top-0 z-20 bg-ink text-white">
+      <header className="tx-madera sticky top-0 z-20 border-b border-gold/25 text-white">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-5">
           <Link href="/admin" className="flex shrink-0 items-center gap-2 font-semibold">
-            <span className="grid h-7 w-7 place-items-center rounded-md bg-white text-xs text-ink">{BRAND_MARK}</span>
-            <span>{BRAND} <span className="font-normal text-white/60">Panel</span></span>
+            <ArcoMark className="h-6 w-6 text-gold" />
+            <span><span className="font-display tracking-[0.18em]">{BRAND}</span> <span className="font-normal text-white/60">Panel</span></span>
           </Link>
           <nav aria-label="Panel" className="-mx-1 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm [scrollbar-width:none]">
             <Link href="/admin" className={link}>Solicitudes</Link>
             <Link href="/admin/agenda" className={link}>Agenda</Link>
-            <Link href="/admin/clientes" className={link}>Clientes</Link>
-            <Link href="/admin/suscripciones" className={link}>Suscripciones</Link>
             <Suspense>
               <AdminLinks />
             </Suspense>
@@ -29,7 +28,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           </Suspense>
         </div>
       </header>
-      <main className="flex-1 pb-16">{children}</main>
+      <main className="flex-1 bg-[#f7f3ec] pb-16">{children}</main>
     </>
   );
 }
@@ -39,13 +38,17 @@ async function AdminLinks() {
   if (staff?.role !== "admin") return null;
   return (
     <>
+      <Link href="/admin/clientes" className={link}>Clientes</Link>
+      <Link href="/admin/suscripciones" className={link}>Suscripciones</Link>
       <Link href="/admin/metricas" className={link}>Métricas</Link>
+      <Link href="/admin/pagos" className={link}>Pagos</Link>
       <span className="mx-1 h-5 w-px shrink-0 bg-white/20" aria-hidden />
       <Link href="/admin/servicios" className={link}>Servicios y precios</Link>
       <Link href="/admin/planes" className={link}>Planes</Link>
       <Link href="/admin/plantillas" className={link}>Plantillas</Link>
       <Link href="/admin/equipo" className={link}>Equipo</Link>
       <Link href="/admin/correos" className={link}>Correos</Link>
+      <Link href="/admin/mensajes" className={link}>Mensajes</Link>
     </>
   );
 }
