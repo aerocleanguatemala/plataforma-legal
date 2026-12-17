@@ -172,6 +172,7 @@ export const SERVICE_COSTS: Record<string, ServiceCosts> = {
     nota: "Una asamblea ordinaria se asienta en el libro de actas y no se inscribe.",
   },
   "resoluciones-del-organo-de-administracion": sinCostos("Se asientan en el libro de actas; no se pagan costos oficiales."),
+  "certificacion-de-punto-de-acta": sinCostos("La certificación notarial no paga costos oficiales; si se inscribe en un registro, se paga la inscripción aparte (confirmar)."),
   "mantenimiento-corporativo-anual-asamblea-anual-actas-nombramientos": sinCostos("Depende de lo que haya que inscribir ese año (por ejemplo, un nombramiento: Q 260 en total)."),
   "nombramiento-o-remocion-de-representante-legal": { lineas: nombramiento },
   "inscripcion-de-auxiliar-de-comercio-gerente-factor-agente": {

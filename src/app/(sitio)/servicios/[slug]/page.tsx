@@ -10,6 +10,7 @@ import { TrustNote } from "@/components/trust-note";
 import { formForService, prefillFor } from "@/lib/intake/forms";
 import { checklist } from "@/lib/intake/logic";
 import { EXPLICACIONES } from "@/db/data/explicaciones";
+import { deliverablesFor } from "@/lib/intake/entregables";
 import { isNotarialService } from "@/lib/phases/templates";
 
 export async function generateStaticParams() {
@@ -85,7 +86,7 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <InfoList title="Qué incluye" items={s.scope} />
-        <InfoList title="Qué recibes" items={s.deliverables} />
+        <InfoList title="Qué recibes" items={deliverablesFor(s.slug, s.deliverables)} />
         <InfoList title="Qué necesitas" items={s.requirements} />
         <InfoList title="No incluye" items={s.excluded} muted />
       </div>

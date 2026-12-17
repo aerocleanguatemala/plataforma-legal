@@ -1,5 +1,5 @@
 import type { IntakeForm } from "../types";
-import { empresaStep, onlyIf, otrosDocumentos, personaOSociedad, when, yesNo } from "../blocks";
+import { accionistasAsamblea, empresaStep, miembrosConsejo, onlyIf, otrosDocumentos, personaOSociedad, when, yesNo } from "../blocks";
 
 /**
  * Formularios del rubro corporativo (sociedades que ya existen).
@@ -172,6 +172,7 @@ export const modificacionSociedad: IntakeForm = {
           ],
         },
         { kind: "file", key: "acta_archivo", label: "Acta de asamblea", required: true, ...when("acta", "si") },
+        accionistasAsamblea(when("acta", "no")),
         otrosDocumentos(),
       ],
     },
@@ -284,6 +285,20 @@ export const nombramientos: IntakeForm = {
           ],
         },
         { kind: "file", key: "acta_archivo", label: "Acta", required: true, ...when("acta", "si") },
+        {
+          kind: "choice",
+          key: "acta_organo",
+          label: "¿Quién debe aprobar el nombramiento?",
+          required: true,
+          unsure: true,
+          ...when("acta", "no"),
+          options: [
+            { value: "asamblea", label: "La asamblea de accionistas" },
+            { value: "consejo", label: "El consejo de administración" },
+          ],
+        },
+        accionistasAsamblea(when("acta_organo", "asamblea")),
+        miembrosConsejo(when("acta_organo", "consejo")),
       ],
     },
   ],
@@ -605,6 +620,49 @@ export const asamblea: IntakeForm = {
           ],
         },
         { kind: "textarea", key: "detalle", label: "Detalle de cada punto", required: true, help: "Montos, nombres, plazos: lo que se va a decidir." },
+        {
+          kind: "group",
+          key: "cambios",
+          label: "Nombramientos o remociones",
+          itemLabel: "Cargo",
+          min: 1,
+          max: 10,
+          ...when("temas", "nombramientos"),
+          fields: [
+            { kind: "text", key: "cargo", label: "Cargo", required: true, placeholder: "Ej.: administrador único, gerente general" },
+            {
+              kind: "choice",
+              key: "accion",
+              label: "¿Qué se hace?",
+              required: true,
+              options: [
+                { value: "nombrar", label: "Nombrar" },
+                { value: "renovar", label: "Renovar" },
+                { value: "remover", label: "Remover" },
+                { value: "sustituir", label: "Remover y nombrar a otra persona" },
+              ],
+            },
+            { kind: "text", key: "actual", label: "Quién ocupa el cargo ahora", required: true, ...when("accion", ["renovar", "remover", "sustituir"]) },
+            { kind: "text", key: "nuevo", label: "Quién lo va a ocupar", required: true, ...when("accion", ["nombrar", "sustituir"]) },
+            { kind: "file", key: "nuevo_dpi", label: "DPI de quien lo va a ocupar", required: true, unsure: true, ...when("accion", ["nombrar", "sustituir"]) },
+            { kind: "file", key: "nombramiento_actual", label: "Nombramiento vigente", unsure: true, ...when("accion", ["renovar", "remover", "sustituir"]) },
+            { kind: "text", key: "plazo", label: "Plazo", unsure: true, placeholder: "Ej.: 3 años, indefinido" },
+          ],
+        },
+        { kind: "textarea", key: "capital_detalle", label: "Capital: monto actual, nuevo y quién aporta", required: true, unsure: true, ...when("temas", "capital") },
+        { kind: "textarea", key: "contrato_detalle", label: "¿Qué contrato, préstamo o garantía? Partes, monto y plazo", required: true, ...when("temas", "contratos") },
+        {
+          kind: "choice",
+          key: "certificacion",
+          label: "¿Necesitas también una certificación del acta?",
+          unsure: true,
+          options: [
+            { value: "no", label: "No" },
+            { value: "completa", label: "Sí, de toda el acta" },
+            { value: "punto", label: "Sí, solo de un punto" },
+          ],
+        },
+        { kind: "text", key: "certificacion_para", label: "¿Para qué la vas a usar?", placeholder: "Ej.: banco, Registro Mercantil, juzgado", ...when("certificacion", ["completa", "punto"]) },
         { kind: "file", key: "estados_archivo", label: "Balance general y estado de pérdidas y ganancias", unsure: true, ...when("temas", "balance") },
         ...lugarFecha,
         {
@@ -688,6 +746,39 @@ export const resolucionesConsejo: IntakeForm = {
         ...formaActa("los miembros del consejo que asistan"),
         { kind: "file", key: "escritura", label: "Escritura constitutiva (para revisar facultades y quórum)", unsure: true },
         { kind: "file", key: "acta_anterior", label: "Última acta del consejo (para seguir la numeración)", unsure: true },
+      ],
+    },
+  ],
+};
+
+export const certificacionPuntoActa: IntakeForm = {
+  id: "certificacion-punto-acta",
+  title: "Datos para certificar el punto de acta",
+  services: ["certificacion-de-punto-de-acta"],
+  summary: ["Datos de la sociedad", "El acta: número, fecha y órgano", "Qué punto se certifica y para qué", "El acta completa (foto o PDF)"],
+  steps: [
+    empresaStep(),
+    {
+      key: "acta",
+      title: "El acta",
+      fields: [
+        {
+          kind: "choice",
+          key: "organo",
+          label: "¿De qué órgano es el acta?",
+          required: true,
+          options: [
+            { value: "asamblea", label: "Asamblea de accionistas" },
+            { value: "consejo", label: "Consejo de administración" },
+            { value: "otro", label: "Otro" },
+          ],
+        },
+        { kind: "text", key: "numero", label: "Número del acta", required: true, unsure: true },
+        { kind: "date", key: "fecha", label: "Fecha del acta", required: true, unsure: true },
+        { kind: "file", key: "acta", label: "El acta completa (fotos o PDF de las hojas del libro)", required: true },
+        { kind: "textarea", key: "punto", label: "¿Qué punto se certifica?", required: true, placeholder: "Ej.: punto tercero, autorización para abrir una cuenta en el banco" },
+        { kind: "text", key: "para", label: "¿Para qué la vas a usar?", required: true, placeholder: "Ej.: banco, Registro Mercantil, juzgado" },
+        { kind: "number", key: "copias", label: "¿Cuántas certificaciones necesitas?", min: 1, max: 20 },
       ],
     },
   ],
@@ -837,4 +928,4 @@ export const tramiteRegistral: IntakeForm = {
   ],
 };
 
-export const corporativoForms = [modificacionSociedad, nombramientos, actualizacionAccionistas, transmisionAcciones, emisionTitulos, asamblea, resolucionesConsejo, libros, tramiteRegistral];
+export const corporativoForms = [modificacionSociedad, nombramientos, actualizacionAccionistas, transmisionAcciones, emisionTitulos, asamblea, resolucionesConsejo, certificacionPuntoActa, libros, tramiteRegistral];

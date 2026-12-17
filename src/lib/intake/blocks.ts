@@ -376,3 +376,60 @@ export function documentosFirmantes(): Field[] {
     },
   ];
 }
+/** Accionistas que participan en una asamblea: sin ellos no se puede celebrar ni redactar el acta. */
+export const accionistasAsamblea = (extra?: { showIf: ShowIf }): Field => ({
+  kind: "group",
+  key: "accionistas",
+  label: "Accionistas de la sociedad",
+  help: "Todos los accionistas, con sus acciones. Los necesitamos para celebrar la asamblea y redactar el acta.",
+  itemLabel: "Accionista",
+  min: 1,
+  max: 30,
+  ...extra,
+  fields: [
+    { kind: "text", key: "nombre", label: "Nombre (persona o sociedad)", required: true },
+    { kind: "number", key: "acciones", label: "Número de acciones", min: 0, required: true, unsure: true },
+    {
+      kind: "choice",
+      key: "asiste",
+      label: "¿Cómo participa?",
+      required: true,
+      unsure: true,
+      options: [
+        { value: "persona", label: "En persona" },
+        { value: "representado", label: "Por medio de un representante" },
+        { value: "no", label: "No va a participar" },
+      ],
+    },
+    { kind: "text", key: "representante", label: "Nombre del representante", required: true, showIf: { key: "asiste", equals: "representado" } },
+    { kind: "file", key: "poder", label: "Poder o carta de representación", unsure: true, showIf: { key: "asiste", equals: "representado" } },
+  ],
+});
+
+/** Miembros del consejo de administración (o administrador único). */
+export const miembrosConsejo = (extra?: { showIf: ShowIf }): Field => ({
+  kind: "group",
+  key: "miembros",
+  label: "Miembros del consejo de administración",
+  itemLabel: "Miembro",
+  min: 1,
+  max: 15,
+  ...extra,
+  fields: [
+    { kind: "text", key: "nombre", label: "Nombre completo", required: true },
+    {
+      kind: "choice",
+      key: "cargo",
+      label: "Cargo",
+      required: true,
+      options: [
+        { value: "presidente", label: "Presidente" },
+        { value: "vicepresidente", label: "Vicepresidente" },
+        { value: "secretario", label: "Secretario" },
+        { value: "tesorero", label: "Tesorero" },
+        { value: "vocal", label: "Vocal" },
+        { value: "otro", label: "Otro" },
+      ],
+    },
+  ],
+});
