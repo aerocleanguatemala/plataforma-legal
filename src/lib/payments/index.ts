@@ -89,8 +89,9 @@ export async function paymentInfoForRequest(reference: string) {
     const [intake] = await db.select({ status: requestIntakes.status }).from(requestIntakes).where(eq(requestIntakes.requestId, r.id)).limit(1);
     intakePending = intake?.status !== "enviado";
   }
-  // 50 % de anticipo y 50 % contra entrega: para el pago principal (no para un saldo ni para montos muy bajos).
-  const halfAllowed = !!due && due.existing?.part !== "saldo" && due.amountCents >= 2 * MIN_CENTS;
+  // Decisión de Pablo (17 dic 2026): se cobra el 100 % al pedir, con opción de cuotas en la pasarela; ya no hay 50 % de anticipo.
+  // El código del anticipo se conserva solo para pagos que ya existían con esa modalidad.
+  const halfAllowed = false;
   return {
     request: r,
     serviceName: row.serviceName,

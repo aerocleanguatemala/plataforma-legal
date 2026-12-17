@@ -338,7 +338,7 @@ function Review({
     <>
       <h2 className="text-lg font-semibold">Revisar y enviar</h2>
       <p className="mt-1 text-sm text-ink-soft">
-        Revisa que todo esté completo. Puedes volver a cualquier paso.
+        Revisa que todo esté completo. Puedes volver a cualquier paso. Al recibir tus datos, un abogado se pondrá en contacto contigo.
       </p>
       <ul className="mt-4 divide-y divide-line rounded-xl border border-line text-sm">
         {form.steps.map((s, i) => (

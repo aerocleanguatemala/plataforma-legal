@@ -346,6 +346,9 @@ export const contrato: IntakeForm = {
           { kind: "text", key: "puesto", label: "Puesto", required: true },
           { kind: "money", key: "salario", label: "Salario mensual (Q)", required: true },
           { kind: "text", key: "jornada", label: "Jornada y horario", required: true, placeholder: "Ej.: diurna, lunes a viernes de 8 a 17" },
+          { kind: "textarea", key: "funciones", label: "Funciones principales", required: true, unsure: true },
+          { kind: "text", key: "lugar_trabajo", label: "Lugar donde va a trabajar", required: true },
+          { kind: "text", key: "beneficios", label: "Bonos o beneficios adicionales a los de ley", unsure: true },
           { kind: "date", key: "inicio", label: "Fecha de inicio", required: true },
           {
             kind: "choice",
@@ -495,7 +498,14 @@ export const acuerdoAccionistas: IntakeForm = {
     {
       key: "temas",
       title: "Qué quieren acordar",
+      intro: "BORRADOR por validar con la firma (pedido de Pablo, 17 dic 2026).",
       fields: [
+        {
+          kind: "info",
+          key: "que_es",
+          title: "¿Qué es un acuerdo de accionistas?",
+          body: "Un contrato privado entre los accionistas que complementa la escritura social. Lo más común es regular: quién puede vender sus acciones y a quién se le ofrecen primero; si un socio vende, que los demás puedan vender con él (tag-along) o que la mayoría pueda obligar a todos a vender (drag-along); quién integra el consejo; qué decisiones necesitan una mayoría especial; cómo se reparten las utilidades; no competencia; y qué hacer si hay empate entre socios.",
+        },
         {
           kind: "choice",
           key: "temas",
@@ -515,6 +525,14 @@ export const acuerdoAccionistas: IntakeForm = {
           ],
         },
         { kind: "textarea", key: "preocupa", label: "¿Qué les preocupa o qué quieren evitar?", required: true },
+        {
+          kind: "textarea",
+          key: "condiciones",
+          label: "Condiciones que ya acordaron",
+          unsure: true,
+          placeholder: "Ej.: nadie vende sin ofrecer primero a los socios; las deudas mayores a Q 200,000 las aprueba el 75 %; dividendos del 30 % de las utilidades",
+        },
+        { kind: "file", key: "libro", label: "Libro de registro de acciones o títulos", unsure: true },
         otrosDocumentos(),
       ],
     },

@@ -200,7 +200,7 @@ export function QuoteForm({
           </button>
           <p className="mt-2 text-center text-xs text-ink-soft">
             {priceConfirmed && quote.status === "priced"
-              ? "Primero llenas tus datos y luego pagas con tarjeta: todo de una vez, en cuotas o 50 % ahora y 50 % al recibir."
+              ? "Primero llenas tus datos y luego pagas con tarjeta: el 100 % de una vez o en cuotas con tu tarjeta de crédito."
               : "No se te cobra nada todavía. Si aceptas la propuesta, pagas con tarjeta desde tu portal."}
           </p>
         </div>

@@ -46,8 +46,8 @@ export const PRECIOS: Record<string, Precio> = {
   "aumento-de-capital": 4500,
   "aportacion-de-bienes-a-una-sociedad": 6000,
   "reduccion-de-capital": 6000,
-  "acuerdo-de-accionistas": R(8000),
-  "actualizacion-de-datos-de-accionistas": 3500,
+  "acuerdo-de-accionistas": R(6500), // Pablo, 17 dic 2026
+  "actualizacion-de-datos-de-accionistas": 2000, // Pablo, 17 dic 2026: Q 2,000 + IVA
   // Cambios a la sociedad
   "modificacion-de-escritura-social-cambio-general": 4500,
   "cambio-de-domicilio-o-direccion": 1200,

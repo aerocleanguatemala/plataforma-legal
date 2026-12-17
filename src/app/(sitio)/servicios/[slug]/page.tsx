@@ -9,6 +9,7 @@ import { QuoteForm } from "@/components/quote-form";
 import { TrustNote } from "@/components/trust-note";
 import { formForService, prefillFor } from "@/lib/intake/forms";
 import { checklist } from "@/lib/intake/logic";
+import { EXPLICACIONES } from "@/db/data/explicaciones";
 import { isNotarialService } from "@/lib/phases/templates";
 
 export async function generateStaticParams() {
@@ -89,6 +90,21 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
         <InfoList title="No incluye" items={s.excluded} muted />
       </div>
 
+      {EXPLICACIONES[s.slug] && (
+        <section className="mt-6 rounded-2xl border border-line bg-white p-5 text-sm">
+          <h2 className="font-semibold">¿De qué se trata?</h2>
+          <p className="mt-1 leading-relaxed text-ink-soft">{EXPLICACIONES[s.slug].que}</p>
+          <h3 className="mt-3 font-medium">Lo esencial del contrato</h3>
+          <ul className="mt-1 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+            {EXPLICACIONES[s.slug].elementos.map((e) => (
+              <li key={e} className="flex gap-2">
+                <span aria-hidden className="text-brand">•</span>
+                {e}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {intakeForm && <IntakePreview form={intakeForm} slug={s.slug} />}
 
       <div className="mt-10">
