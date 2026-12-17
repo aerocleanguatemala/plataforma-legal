@@ -1,4 +1,5 @@
 import { PlanGastosAviso } from "@/components/plan-aviso";
+import { PlanCancelacionAviso } from "@/components/plan-cancelacion";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,6 +35,7 @@ async function Subscribe({ params }: PageProps<"/planes/[slug]">) {
         Un abogado te contactará para acordar la forma de pago. El plan empieza a contar cuando lo activemos.
       </p>
       <PlanGastosAviso className="mt-4" />
+      <PlanCancelacionAviso className="mt-3" />
       <ul className="mt-5 space-y-1 text-sm">
         {plan.allowances.map((a) => <li key={a.id}>• {a.quantity ?? "Sin límite"} {a.period === "año" ? "al año" : "al mes"}: {a.name}</li>)}
         {plan.features.map((f) => <li key={f}>✓ {f}</li>)}

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { PayState } from "@/app/(sitio)/pagar/actions";
+import { AcceptLegalLabel } from "@/components/legal-doc";
 import { formatMoney } from "@/lib/quote/engine";
 
 /** Elegir cómo pagar: todo de una vez (con opción de cuotas en la pasarela) o 50 % ahora y 50 % contra entrega. */
@@ -45,6 +46,10 @@ export function PayChoice({
           {option("mitad", "50 % ahora y 50 % al recibir", `Pagas ${formatMoney(first, "GTQ")} hoy y ${formatMoney(total - first, "GTQ")} cuando tu trámite esté listo para entregar.`, first)}
         </fieldset>
       )}
+      <label className="flex items-start gap-2.5 text-sm">
+        <input type="checkbox" name="acceptLegal" required className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
+        <span className="text-ink-soft"><AcceptLegalLabel prefix="Al pagar acepto los" /></span>
+      </label>
       {state.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{state.error}</p>}
       <button
         type="submit"

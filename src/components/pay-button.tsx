@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { PayState } from "@/app/(sitio)/pagar/actions";
+import { AcceptLegalLabel } from "@/components/legal-doc";
 
 export function PayButton({
   action,
@@ -18,6 +19,10 @@ export function PayButton({
       {Object.entries(hidden).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
+      <label className="mb-3 flex items-start gap-2.5 text-sm">
+        <input type="checkbox" name="acceptLegal" required className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
+        <span className="text-ink-soft"><AcceptLegalLabel prefix="Al pagar acepto los" /></span>
+      </label>
       {state.error && <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{state.error}</p>}
       <button
         type="submit"

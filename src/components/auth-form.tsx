@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, signUp, type AuthState } from "@/app/(sitio)/cuenta/actions";
+import { AcceptLegalLabel } from "@/components/legal-doc";
 
 const input = "mt-1.5 w-full rounded-xl border border-line px-3 py-2.5 outline-none focus:border-brand";
 
@@ -43,6 +44,12 @@ export function AuthForm({ mode, next }: { mode: "ingresar" | "registro"; next: 
         <label className="block">
           <span className="text-sm font-medium">Confirma la contraseña</span>
           <input name="confirm" type="password" required autoComplete="new-password" className={input} />
+        </label>
+      )}
+      {mode === "registro" && (
+        <label className="flex items-start gap-2.5 text-sm">
+          <input type="checkbox" name="acceptLegal" required className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
+          <span className="text-ink-soft"><AcceptLegalLabel /></span>
         </label>
       )}
       {state.error && (

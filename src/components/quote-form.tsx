@@ -10,6 +10,7 @@ import {
   type PricingQuestion,
 } from "@/lib/quote/types";
 import { submitRequest, type SubmitState } from "@/app/(sitio)/servicios/[slug]/actions";
+import { AcceptLegalLabel } from "@/components/legal-doc";
 
 export function QuoteForm({
   slug,
@@ -78,7 +79,7 @@ export function QuoteForm({
               Entiendo que el precio es indicativo y que un abogado revisará mi solicitud antes de iniciar.
             </Check>
             <Check name="acceptPrivacy" error={fe.acceptPrivacy}>
-              Acepto el tratamiento confidencial de mis datos para atender esta solicitud.
+              <AcceptLegalLabel />
             </Check>
           </div>
         </fieldset>
