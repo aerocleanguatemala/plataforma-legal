@@ -1,5 +1,5 @@
 /**
- * Términos y condiciones y Política de privacidad de ARCO.
+ * Términos y condiciones y Política de privacidad de la plataforma (nombre en src/lib/brand.ts).
  *
  * BORRADOR redactado a partir de lo que hace hoy la plataforma. Pablo (abogado de la firma) valida
  * todo el contenido legal. Los puntos marcados con `pendiente` son decisiones suyas y se muestran
@@ -8,6 +8,8 @@
  * Al cambiar el texto de forma relevante, sube la versión: las aceptaciones guardan la versión
  * que el cliente aceptó (tabla legal_acceptances).
  */
+
+import { BRAND } from "@/lib/brand";
 
 export const LEGAL_DRAFT = true;
 export const TERMS_VERSION = "borrador-2026-12-21b";
@@ -28,7 +30,7 @@ export type LegalDoc = { title: string; intro: string[]; sections: LegalSection[
 export const TERMINOS: LegalDoc = {
   title: "Términos y condiciones",
   intro: [
-    "Estos términos explican cómo funciona ARCO, qué puedes esperar de nosotros y qué esperamos de ti. Al crear tu cuenta, pedir un servicio, pagar o contratar un plan, aceptas estos términos y la Política de privacidad.",
+    `Estos términos explican cómo funciona ${BRAND}, qué puedes esperar de nosotros y qué esperamos de ti. Al crear tu cuenta, pedir un servicio, pagar o contratar un plan, aceptas estos términos y la Política de privacidad.`,
     "Los escribimos en lenguaje sencillo. Si algo no queda claro, escríbenos antes de contratar.",
   ],
   sections: [
@@ -36,7 +38,7 @@ export const TERMINOS: LegalDoc = {
       id: "quienes-somos",
       title: "1. Quiénes somos",
       body: [
-        "ARCO es una plataforma en línea para pedir y dar seguimiento a servicios legales en Guatemala. Los servicios los prestan abogados y notarios colegiados activos, que revisan cada solicitud antes de iniciar.",
+        `${BRAND} es una plataforma en línea para pedir y dar seguimiento a servicios legales en Guatemala. Los servicios los prestan abogados y notarios colegiados activos, que revisan cada solicitud antes de iniciar.`,
       ],
       pending:
         "Definir quién presta el servicio y factura: la firma, una sociedad operadora de la marca o ambas. Agregar razón social, NIT, domicilio y correo oficial.",
@@ -90,7 +92,7 @@ export const TERMINOS: LegalDoc = {
       id: "pagos",
       title: "6. Pagos",
       list: [
-        "Pagas con tarjeta a través de una pasarela de pago. ARCO no guarda el número de tu tarjeta.",
+        `Pagas con tarjeta a través de una pasarela de pago. ${BRAND} no guarda el número de tu tarjeta.`,
         "Pagas el 100 % del servicio cuando el abogado te confirma el alcance y te envía el cobro, nunca antes. Con tarjeta de crédito puedes elegir cuotas (3, 6, 12, 18 o 24), según lo que ofrezca tu banco.",
         "Si pagas en cuotas, el plan de cuotas es un acuerdo entre tú y tu banco: para nosotros el servicio queda pagado completo.",
         "Te enviamos la factura electrónica por el monto de los honorarios.",
@@ -208,8 +210,10 @@ export const TERMINOS: LegalDoc = {
       id: "propiedad",
       title: "15. Propiedad del contenido",
       body: [
-        "La marca ARCO, el diseño del sitio, los textos y las plantillas son de sus titulares. Los documentos que preparamos para ti puedes usarlos para el fin para el que se contrataron.",
+        `El nombre ${BRAND}, el diseño del sitio, los textos y las plantillas pertenecen a quien opera la plataforma. Los documentos que preparamos para ti puedes usarlos para el fin para el que se contrataron.`,
       ],
+      pending:
+        `El nombre ${BRAND} aún no está registrado como marca en Guatemala, y existe una solicitud de marca "LegalFix" en EE.UU. Confirmar quién es el titular y si se registra antes de lanzar.`,
     },
     {
       id: "cambios",
@@ -239,13 +243,13 @@ export const TERMINOS: LegalDoc = {
 export const PRIVACIDAD: LegalDoc = {
   title: "Política de privacidad",
   intro: [
-    "Esta política explica qué datos personales recogemos en ARCO, para qué los usamos, con quién los compartimos y cómo puedes pedir que los corrijamos o eliminemos.",
+    `Esta política explica qué datos personales recogemos en ${BRAND}, para qué los usamos, con quién los compartimos y cómo puedes pedir que los corrijamos o eliminemos.`,
   ],
   sections: [
     {
       id: "responsable",
       title: "1. Quién es responsable de tus datos",
-      body: ["El responsable de tus datos es quien opera ARCO y presta los servicios legales."],
+      body: [`El responsable de tus datos es quien opera ${BRAND} y presta los servicios legales.`],
       pending: "Agregar razón social, NIT, domicilio y un correo para temas de privacidad.",
     },
     {
