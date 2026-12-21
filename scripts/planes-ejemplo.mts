@@ -90,7 +90,7 @@ const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: num
   {
     slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 450_000,
     description: "Para empresas con operación constante que quieren un departamento legal externo.",
-    features: ["10 documentos y 5 asesorías al mes, en línea o presenciales", "2 registros de marca, 1 sociedad y 2 litigios sencillos al año", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(45_000)],
+    features: ["10 documentos y 5 asesorías al mes", "Hasta 2 de tus 5 asesorías del mes pueden ser presenciales", "2 registros de marca, 1 sociedad y 2 litigios sencillos al año", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(45_000)],
     restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye hasta 2 litigios sencillos al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, AUDIENCIAS, "Incluye 1 constitución o modificación de sociedad al año.", ...LITIGIO_CANCELACION, ...COMUNES],
     allowances: [
       ["Documentos (incluye actas y nombramientos)", 10, [...DOCUMENTOS, ...CORPORATIVOS], "mes"],
