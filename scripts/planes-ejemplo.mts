@@ -40,13 +40,16 @@ const COMUNES = [
   // Días de gracia POR DECIDIR con Pablo (13 dic): se muestran 10 como propuesta.
   "Si un pago no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan, pero cuidamos los plazos de tus juicios en curso.",
   "Lo que no uses en el mes no se acumula.",
+  "Un solo plan vigente por empresa o persona (por NIT). Si necesitas más, cambias a un plan mayor.",
 ];
 // Aprobado por Pablo (13 dic, 16:40).
 const LITIGIO_CANCELACION = [
   "Permanencia mínima de 12 meses, porque el plan incluye litigio.",
   "Si cancelas o dejas de pagar antes de tiempo, pagas el litigio ya trabajado según la etapa en que va, o los meses que faltan del plan, lo que sea menor. Si no se paga, la firma renuncia al patrocinio del caso.",
 ];
-const LITIGIOS_GRANDES = "Los litigios de gran envergadura, montos muy altos o gran complejidad se cotizan aparte.";
+// Pablo (21 dic 2026): restricciones del litigio incluido, sin montos en quetzales.
+const LITIGIOS_GRANDES =
+  "Incluye litigios sencillos de cobro, desocupación, laborales y civiles, hasta 40 horas por litigio y hasta la sentencia de primera instancia. La firma evalúa cada caso y confirma por escrito si está incluido. Si por su valor, según el arancel, o por su complejidad supera lo que cubre el plan, te damos una cotización antes de empezar. No incluye asuntos penales, constitucionales, fiscales ni administrativos, arbitrajes ni casos con varias partes. No cubre conflictos anteriores al plan. Disponible después de 3 meses pagados.";
 type A = readonly [string, number, string[], "mes" | "año"];
 const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: number; description: string; features: string[]; restrictions: string[]; allowances: A[] }[] = [
   {

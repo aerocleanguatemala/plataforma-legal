@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { auditLog, creditUses, db, planAllowances, requestEvents, serviceRequests, subscriptions } from "@/db";
+import { auditLog, creditUses, db, planAllowances, requestEvents, serviceCategories, serviceRequests, services, subscriptions } from "@/db";
+import { isLitigationCategory } from "@/db/data/rubros";
 import type { FormState } from "@/components/action-form";
 import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
@@ -81,6 +82,37 @@ export async function applyCredit(_prev: FormState, fd: FormData): Promise<FormS
     if (!a.serviceIds.includes(r.serviceId)) return "Ese crédito no cubre este servicio.";
     const [already] = await tx.select({ id: creditUses.id }).from(creditUses).where(eq(creditUses.requestId, requestId)).limit(1);
     if (already) return "Esta solicitud ya está cubierta por el plan.";
+    // Pablo (21 dic 2026): el litigio del plan se usa solo después de 3 meses pagados, y la firma lo acepta
+    // caso por caso (solo el personal de la firma puede cubrir una solicitud con el plan).
+    const [cat] = await tx
+      .select({ slug: serviceCategories.slug })
+      .from(services)
+      .innerJoin(serviceCategories, eq(serviceCategories.id, services.categoryId))
+      .where(eq(services.id, r.serviceId))
+      .limit(1);
+    if (isLitigationCategory(cat?.slug)) {
+      const desde = new Date(sub.startedAt);
+      desde.setMonth(desde.getMonth() + 3);
+      if (desde > new Date()) return `El litigio del plan se puede usar después de 3 meses pagados (desde el ${desde.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" })}).`;
+    }
+    // Cupos anuales: se cuentan por cliente en los últimos 12 meses, con todas sus suscripciones, para que
+    // cancelar y volver a contratar no reinicie el cupo.
+    if (a.period === "año" && a.quantity != null) {
+      const [{ n }] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(creditUses)
+        .innerJoin(subscriptions, eq(subscriptions.id, creditUses.subscriptionId))
+        .innerJoin(planAllowances, eq(planAllowances.id, creditUses.allowanceId))
+        .where(
+          and(
+            eq(subscriptions.clientId, sub.clientId),
+            eq(planAllowances.period, "año"),
+            sql`${planAllowances.serviceIds} ?| array(select jsonb_array_elements_text(${JSON.stringify(a.serviceIds)}::jsonb))`,
+            sql`${creditUses.createdAt} > now() - interval '1 year'`,
+          ),
+        );
+      if (n >= a.quantity) return `Ya se usaron los ${a.quantity} créditos de "${a.name}" de los últimos 12 meses.`;
+    }
     const period = periodOf(sub.startedAt, a.period);
     if (a.quantity != null) {
       const [{ n }] = await tx
