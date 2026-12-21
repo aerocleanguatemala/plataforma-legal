@@ -1,0 +1,169 @@
+/**
+ * Cancelación de planes (Términos, sección 9; pedido de Pablo, 21 dic 2026):
+ * - Plan solicitado y sin pagar: se cancela al momento.
+ * - Sin litigio en el plan (Arranque): termina al final del mes pagado, nunca antes de cumplir 3 meses.
+ * - Con litigio en el plan (Pyme, Empresa) y sin litigio trabajado: termina al final del mes pagado y no debe nada.
+ * - Con litigio trabajado antes de los 12 meses: queda como solicitud; la firma revisa y le dice al cliente el monto.
+ *   El sistema no calcula ni cobra nada por su cuenta.
+ * En todos los casos se detienen los cobros futuros, se avisa al cliente y a la firma, y queda en la bitácora.
+ */
+import { and, eq, inArray } from "drizzle-orm";
+import { auditLog, creditUses, db, payments, planAllowances, serviceCategories, services, subscriptionPlans, subscriptions } from "@/db";
+import { isLitigationCategory } from "@/db/data/rubros";
+import { adminEmails, queueEmails } from "@/lib/email/send";
+import { templates } from "@/lib/email/templates";
+import { providerFor } from "@/lib/payments/providers";
+import { currentPeriod } from "./period";
+
+export type CancelPlan =
+  | { kind: "inmediata" }
+  | { kind: "programada"; endsAt: Date; minimo: boolean }
+  | { kind: "revision" };
+
+/** Regla pura (se prueba sin base de datos). */
+export function cancellationPlan(p: {
+  status: string;
+  startedAt: Date | null;
+  planHasLitigation: boolean;
+  litigationWorked: boolean;
+  now?: Date;
+}): CancelPlan {
+  const now = p.now ?? new Date();
+  if (p.status === "solicitada" || !p.startedAt) return { kind: "inmediata" };
+  let period = currentPeriod(p.startedAt, now);
+  if (p.planHasLitigation) {
+    if (p.litigationWorked && period.number <= 12) return { kind: "revision" };
+    return { kind: "programada", endsAt: period.end, minimo: false };
+  }
+  // Permanencia mínima de 3 meses: el plan corre al menos hasta el final del mes 3.
+  let minimo = false;
+  while (period.number < 3) {
+    period = currentPeriod(p.startedAt, period.end);
+    minimo = true;
+  }
+  return { kind: "programada", endsAt: period.end, minimo };
+}
+
+async function litigationFacts(subId: string, planId: string) {
+  const allowances = await db.select().from(planAllowances).where(eq(planAllowances.planId, planId));
+  const ids = [...new Set(allowances.flatMap((a) => a.serviceIds))];
+  const cats = ids.length
+    ? await db
+        .select({ id: services.id, slug: serviceCategories.slug })
+        .from(services)
+        .innerJoin(serviceCategories, eq(serviceCategories.id, services.categoryId))
+        .where(inArray(services.id, ids))
+    : [];
+  const litServices = new Set(cats.filter((c) => isLitigationCategory(c.slug)).map((c) => c.id));
+  const litAllowances = allowances.filter((a) => a.serviceIds.some((s) => litServices.has(s))).map((a) => a.id);
+  const used = litAllowances.length
+    ? await db
+        .select({ id: creditUses.id })
+        .from(creditUses)
+        .where(and(eq(creditUses.subscriptionId, subId), inArray(creditUses.allowanceId, litAllowances)))
+        .limit(1)
+    : [];
+  return { planHasLitigation: litAllowances.length > 0, litigationWorked: used.length > 0 };
+}
+
+/** Checkout del primer cobro del plan en la pasarela (de ahí se ubica la suscripción para detener los cobros). */
+async function recurringCheckout(subId: string) {
+  const [p] = await db
+    .select({ provider: payments.provider, checkoutId: payments.providerCheckoutId })
+    .from(payments)
+    .where(and(eq(payments.subscriptionId, subId), eq(payments.kind, "plan"), eq(payments.status, "pagado")))
+    .orderBy(payments.createdAt)
+    .limit(1);
+  return p?.checkoutId ? p : null;
+}
+
+/** Detiene los cobros futuros en la pasarela: en una fecha (fin del mes pagado), al momento, o deshace la cancelación. */
+export async function stopCharges(subId: string, at: Date | "ahora" | null) {
+  const c = await recurringCheckout(subId);
+  if (!c) return { ok: true as const, note: "sin cobro recurrente" };
+  try {
+    await providerFor(c.provider).scheduleCancel(c.checkoutId!, at);
+    return { ok: true as const };
+  } catch (e) {
+    console.error("detener cobros", e);
+    return { ok: false as const, note: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+const fecha = (d: Date) => d.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" });
+
+/** Lo que verá el cliente antes de confirmar. */
+export async function previewCancellation(subId: string) {
+  const [sub] = await db.select().from(subscriptions).where(eq(subscriptions.id, subId)).limit(1);
+  if (!sub) return null;
+  const facts = await litigationFacts(sub.id, sub.planId);
+  return { sub, plan: cancellationPlan({ status: sub.status, startedAt: sub.startedAt, ...facts }) };
+}
+
+export async function requestCancellation(subId: string, actor: string): Promise<{ error: string } | { plan: CancelPlan }> {
+  const pre = await previewCancellation(subId);
+  if (!pre) return { error: "No encontramos tu plan." };
+  const { sub, plan } = pre;
+  if (sub.status === "cancelada") return { error: "Tu plan ya está cancelado." };
+  if (sub.cancelAt || sub.cancelReview) return { error: "Ya pediste cancelar tu plan." };
+  const now = new Date();
+  const [planRow] = await db.select({ name: subscriptionPlans.name }).from(subscriptionPlans).where(eq(subscriptionPlans.id, sub.planId)).limit(1);
+  const planName = planRow?.name ?? "";
+
+  let stop: Awaited<ReturnType<typeof stopCharges>> = { ok: true };
+  if (plan.kind === "inmediata") {
+    await db.update(subscriptions).set({ status: "cancelada", endedAt: now, cancelRequestedAt: now, updatedAt: now }).where(eq(subscriptions.id, sub.id));
+  } else if (plan.kind === "programada") {
+    stop = await stopCharges(sub.id, plan.endsAt);
+    await db.update(subscriptions).set({ cancelAt: plan.endsAt, cancelRequestedAt: now, updatedAt: now }).where(eq(subscriptions.id, sub.id));
+  } else {
+    // Con litigio trabajado: no se detiene nada solo; la firma revisa el caso y le da el monto al cliente.
+    await db.update(subscriptions).set({ cancelReview: true, cancelRequestedAt: now, updatedAt: now }).where(eq(subscriptions.id, sub.id));
+  }
+  await db.insert(auditLog).values({
+    entity: "subscription",
+    entityId: sub.id,
+    action: "cancelacion_pedida",
+    actor,
+    data: { tipo: plan.kind, termina: plan.kind === "programada" ? plan.endsAt.toISOString() : null, cobros_detenidos: stop.ok, nota: "note" in stop ? stop.note : null },
+  });
+  const endsAt = plan.kind === "programada" ? fecha(plan.endsAt) : plan.kind === "inmediata" ? fecha(now) : null;
+  await queueEmails([
+    { kind: "plan_cancelacion", to: sub.contactEmail, ...templates.planCancelacion({ name: sub.contactName, planName, endsAt, review: plan.kind === "revision" }) },
+    ...(await adminEmails()).map((to) => ({
+      kind: "plan_cancelacion",
+      to,
+      ...templates.planCancelacionFirma({ planName, clientName: sub.contactName, clientId: sub.clientId, endsAt, review: plan.kind === "revision", chargesStopped: stop.ok }),
+    })),
+  ]).catch((e) => console.error("aviso de cancelación", e));
+  return { plan };
+}
+
+/** El cliente se arrepiente antes de la fecha de fin: el plan sigue y se reanudan los cobros. */
+export async function undoCancellation(subId: string, actor: string): Promise<{ error: string } | { ok: true }> {
+  const [sub] = await db.select().from(subscriptions).where(eq(subscriptions.id, subId)).limit(1);
+  if (!sub || sub.status === "cancelada") return { error: "Tu plan ya terminó. Puedes contratar uno nuevo." };
+  if (!sub.cancelAt && !sub.cancelReview) return { error: "Tu plan no tiene una cancelación pendiente." };
+  const stop = sub.cancelAt ? await stopCharges(sub.id, null) : { ok: true as const };
+  if (!stop.ok) return { error: "No pudimos reanudar los cobros con la pasarela. Escríbenos y lo arreglamos." };
+  const now = new Date();
+  await db.update(subscriptions).set({ cancelAt: null, cancelReview: false, cancelRequestedAt: null, updatedAt: now }).where(eq(subscriptions.id, sub.id));
+  await db.insert(auditLog).values({ entity: "subscription", entityId: sub.id, action: "cancelacion_retirada", actor, data: {} });
+  await queueEmails(
+    (await adminEmails()).map((to) => ({ kind: "plan_cancelacion", to, ...templates.planSigueFirma({ clientName: sub.contactName, clientId: sub.clientId }) })),
+  ).catch((e) => console.error("aviso de plan que sigue", e));
+  return { ok: true };
+}
+
+/** Lo corre el cron diario: cierra los planes cuya fecha de fin ya pasó. */
+export async function finishDueCancellations(now = new Date()) {
+  const due = await db.select().from(subscriptions).where(and(inArray(subscriptions.status, ["activa", "pausada"])));
+  let n = 0;
+  for (const s of due) {
+    if (!s.cancelAt || s.cancelAt > now) continue;
+    await db.update(subscriptions).set({ status: "cancelada", endedAt: s.cancelAt, updatedAt: now }).where(and(eq(subscriptions.id, s.id), eq(subscriptions.status, s.status)));
+    await db.insert(auditLog).values({ entity: "subscription", entityId: s.id, action: "cancelar", actor: "sistema:fin-de-plan", data: { de: s.status } });
+    n++;
+  }
+  return n;
+}

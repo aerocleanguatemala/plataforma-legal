@@ -78,26 +78,26 @@ const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: num
   {
     slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 290_000,
     description: "Para pequeñas y medianas empresas con contratos y trámites todos los meses.",
-    features: ["6 documentos y 3 asesorías en línea al mes", "1 registro de marca y 1 litigio sencillo al año", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(29_000)],
+    features: ["6 documentos y 3 asesorías en línea al mes", "1 registro de marca y 1 litigio sencillo al año (gastos aparte)", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(29_000)],
     restrictions: ["La atención y las asesorías son en línea (videollamada).", "Incluye 1 litigio sencillo al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, AUDIENCIAS, "No incluye constituir ni modificar sociedades: se cotizan aparte.", ...LITIGIO_CANCELACION, ...COMUNES],
     allowances: [
       ["Documentos (incluye actas y nombramientos)", 6, [...DOCUMENTOS, ...CORPORATIVOS], "mes"],
       ["Asesorías en línea (1 hora)", 3, ASESORIA, "mes"],
-      ["Registro de marca", 1, MARCA, "año"],
-      ["Litigio", 1, LITIGIO, "año"],
+      ["Registro de marca (gastos aparte)", 1, MARCA, "año"],
+      ["Litigio (gastos aparte)", 1, LITIGIO, "año"],
     ],
   },
   {
     slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 590_000,
     description: "Para empresas con operación constante que quieren un departamento legal externo.",
-    features: ["10 documentos y 5 asesorías al mes", "Hasta 2 de tus 5 asesorías del mes pueden ser presenciales", "2 registros de marca, 1 sociedad y 2 litigios sencillos al año", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(59_000)],
+    features: ["10 documentos y 5 asesorías al mes", "Hasta 2 de tus 5 asesorías del mes pueden ser presenciales", "2 registros de marca, 1 sociedad y 2 litigios sencillos al año (gastos aparte)", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(59_000)],
     restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye hasta 2 litigios sencillos al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, AUDIENCIAS, "Incluye 1 constitución o modificación de sociedad al año.", ...LITIGIO_CANCELACION, ...COMUNES],
     allowances: [
       ["Documentos (incluye actas y nombramientos)", 10, [...DOCUMENTOS, ...CORPORATIVOS], "mes"],
       ["Asesorías (1 hora), en línea o presenciales", 5, ASESORIA, "mes"],
-      ["Registro de marca", 2, MARCA, "año"],
-      ["Constitución o modificación de sociedad", 1, SOCIEDAD, "año"],
-      ["Litigios", 2, LITIGIO, "año"],
+      ["Registro de marca (gastos aparte)", 2, MARCA, "año"],
+      ["Constitución o modificación de sociedad (gastos aparte)", 1, SOCIEDAD, "año"],
+      ["Litigios (gastos aparte)", 2, LITIGIO, "año"],
     ],
   },
 ];
@@ -144,6 +144,10 @@ for (const p of PLANES) {
     "Asesorías en línea (1 hora)": ases,
     "Contratos y documentos sencillos": docs,
     "Contratos simples": docs,
+    "Registro de marca": "Registro de marca (gastos aparte)",
+    "Constitución o modificación de sociedad": "Constitución o modificación de sociedad (gastos aparte)",
+    Litigio: "Litigio (gastos aparte)",
+    Litigios: "Litigios (gastos aparte)",
   };
   for (const [oldName, newName] of Object.entries(RENAMED)) {
     const a = byName.get(oldName);

@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { and, eq } from "drizzle-orm";
-import { auditLog, db, subscriptions } from "@/db";
+import { auditLog, db, payments, subscriptions } from "@/db";
+import type { Payment } from "@/db/schema";
+import { currentPeriod } from "@/lib/subscriptions/period";
 import { findByCheckout, markPaid } from "@/lib/payments";
 import { verifySvixSignature } from "@/lib/payments/webhook-signature";
 
@@ -8,7 +10,8 @@ import { verifySvixSignature } from "@/lib/payments/webhook-signature";
  * Avisos de Recurrente (configurar en su panel: Desarrolladores > Webhooks, apuntando a /api/pagos/recurrente).
  * - intent.succeeded / payment_intent.succeeded: confirma el pago aunque el cliente no vuelva al sitio.
  * - subscription.past_due: pausa el plan (no se pueden usar créditos) hasta que se pague.
- * - subscription.cancel: cancela el plan.
+ * - subscription.cancel: el plan termina al final del mes pagado (no se corta antes).
+ * - Cobros mensuales siguientes: se registran como pagos del plan (cuentan para los "meses pagados").
  */
 export async function POST(req: NextRequest) {
   const secret = process.env.RECURRENTE_WEBHOOK_SECRET;
@@ -36,21 +39,55 @@ export async function POST(req: NextRequest) {
   if (!p) return NextResponse.json({ ok: true, desconocido: checkoutId });
 
   if (type === "intent.succeeded" || type === "payment_intent.succeeded") {
-    await markPaid(p.id);
-  } else if ((type === "subscription.past_due" || type === "subscription.cancel") && p.subscriptionId) {
-    const to = type === "subscription.cancel" ? "cancelada" : "pausada";
-    const from = type === "subscription.cancel" ? ["activa", "pausada", "solicitada"] : ["activa"];
+    if (p.status === "pagado" && p.subscriptionId) {
+      // Cobro mensual siguiente del plan: queda como un pago más. El id del aviso evita duplicarlo si llega dos veces.
+      await recordRenewal(p, req.headers.get("svix-id") ?? "");
+    } else {
+      await markPaid(p.id);
+    }
+  } else if (type === "subscription.cancel" && p.subscriptionId) {
     const [s] = await db.select().from(subscriptions).where(eq(subscriptions.id, p.subscriptionId)).limit(1);
-    if (s && from.includes(s.status)) {
+    if (s?.status === "solicitada") {
       const now = new Date();
-      await db
-        .update(subscriptions)
-        .set({ status: to, endedAt: to === "cancelada" ? now : s.endedAt, updatedAt: now })
-        .where(and(eq(subscriptions.id, s.id), eq(subscriptions.status, s.status)));
-      await db.insert(auditLog).values({ entity: "subscription", entityId: s.id, action: to === "cancelada" ? "cancelar" : "pausar", actor: "pasarela:recurrente", data: { evento: type } });
+      await db.update(subscriptions).set({ status: "cancelada", endedAt: now, updatedAt: now }).where(and(eq(subscriptions.id, s.id), eq(subscriptions.status, "solicitada")));
+      await db.insert(auditLog).values({ entity: "subscription", entityId: s.id, action: "cancelar", actor: "pasarela:recurrente", data: { evento: type } });
+    } else if (s && ["activa", "pausada"].includes(s.status) && !s.cancelAt && s.startedAt) {
+      // Se canceló en la pasarela sin pasar por el portal: el plan sigue hasta el final del mes pagado; el cron lo cierra.
+      const endsAt = currentPeriod(s.startedAt).end;
+      await db.update(subscriptions).set({ cancelAt: endsAt, cancelRequestedAt: new Date(), updatedAt: new Date() }).where(eq(subscriptions.id, s.id));
+      await db.insert(auditLog).values({ entity: "subscription", entityId: s.id, action: "cancelacion_pedida", actor: "pasarela:recurrente", data: { evento: type, termina: endsAt.toISOString() } });
+    }
+  } else if (type === "subscription.past_due" && p.subscriptionId) {
+    const [s] = await db.select().from(subscriptions).where(eq(subscriptions.id, p.subscriptionId)).limit(1);
+    if (s?.status === "activa") {
+      const now = new Date();
+      await db.update(subscriptions).set({ status: "pausada", updatedAt: now }).where(and(eq(subscriptions.id, s.id), eq(subscriptions.status, "activa")));
+      await db.insert(auditLog).values({ entity: "subscription", entityId: s.id, action: "pausar", actor: "pasarela:recurrente", data: { evento: type } });
     }
   }
   // Para el historial de la firma: cada aviso queda registrado.
   await db.insert(auditLog).values({ entity: "payment", entityId: p.id, action: `aviso:${type}`.slice(0, 60), actor: "pasarela:recurrente", data: {} });
   return NextResponse.json({ ok: true });
+}
+
+async function recordRenewal(first: Payment, eventId: string) {
+  if (!eventId) return;
+  const now = new Date();
+  await db
+    .insert(payments)
+    .values({
+      kind: "plan",
+      subscriptionId: first.subscriptionId,
+      clientId: first.clientId,
+      description: first.description,
+      amountCents: first.amountCents,
+      currency: first.currency,
+      status: "pagado",
+      provider: first.provider,
+      providerCheckoutId: `${first.providerCheckoutId}:${eventId}`,
+      createdBy: "pasarela",
+      payerEmail: first.payerEmail,
+      paidAt: now,
+    })
+    .onConflictDoNothing();
 }

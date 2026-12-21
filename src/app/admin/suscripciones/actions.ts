@@ -9,6 +9,7 @@ import type { FormState } from "@/components/action-form";
 import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
 import { periodOf } from "@/lib/subscriptions/period";
+import { stopCharges } from "@/lib/subscriptions/cancel";
 import { queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
 import { subscriptionPlans } from "@/db";
@@ -43,12 +44,22 @@ export async function changeSubscription(_prev: FormState, fd: FormData): Promis
         status: t.to,
         startedAt: op === "activar" ? now : sub.startedAt,
         endedAt: op === "cancelar" ? now : null,
+        ...(op === "cancelar" ? { cancelReview: false } : {}),
         notes: notes ? [sub.notes, notes].filter(Boolean).join("\n") : sub.notes,
         updatedAt: now,
       })
       .where(eq(subscriptions.id, id));
     await tx.insert(auditLog).values({ entity: "subscription", entityId: id, action: op, actor: actorOf(staff), data: { de: sub.status, a: t.to, notas: notes } });
   });
+  if (op === "cancelar") {
+    // Cancelar desde el panel también detiene los cobros en la pasarela, al momento.
+    const stop = await stopCharges(id, "ahora");
+    await db.insert(auditLog).values({ entity: "subscription", entityId: id, action: "cobros_detenidos", actor: actorOf(staff), data: { ok: stop.ok, nota: "note" in stop ? stop.note : null } });
+    if (!stop.ok) {
+      refresh();
+      return { error: "El plan quedó cancelado, pero no se pudo detener el cobro en la pasarela. Hazlo a mano en Recurrente." };
+    }
+  }
   if (op === "activar") {
     const [plan] = await db.select({ name: subscriptionPlans.name }).from(subscriptionPlans).where(eq(subscriptionPlans.id, sub.planId)).limit(1);
     await queueEmails([{ kind: "plan_activado", to: sub.contactEmail, ...templates.planActivado({ name: sub.contactName, planName: plan?.name ?? "" }) }]).catch((e) =>

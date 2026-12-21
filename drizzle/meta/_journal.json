@@ -127,6 +127,13 @@
       "when": 1797125557667,
       "tag": "0017_necesidades_adicionales",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797895000000,
+      "tag": "0019_cancelacion_planes",
+      "breakpoints": true
     }
   ]
 }

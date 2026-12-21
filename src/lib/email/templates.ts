@@ -68,6 +68,37 @@ export const templates = {
       label: "Abrir ficha del cliente",
       path: `/admin/clientes/${p.clientId}#suscripcion`,
     }),
+  planCancelacion: (p: { name: string; planName: string; endsAt: string | null; review: boolean }) =>
+    compose(
+      `Recibimos tu solicitud para cancelar el plan ${p.planName}`,
+      hola(p.name),
+      p.review
+        ? [
+            "Recibimos tu solicitud para cancelar tu plan. Como tu plan incluye un litigio que ya trabajamos y no han pasado 12 meses, revisaremos tu caso y te diremos por escrito cuánto queda por pagar, según los Términos. No se cobra nada sin que lo sepas antes.",
+          ]
+        : [
+            `Tu plan ${p.planName} termina el ${p.endsAt}. Hasta ese día sigues usando todo lo que incluye y no se te hará ningún cobro más.`,
+            "Si cambias de opinión antes de esa fecha, puedes mantener tu plan desde tu portal.",
+          ],
+      { label: "Ver mi plan", path: "/portal/plan" },
+    ),
+  planCancelacionFirma: (p: { planName: string; clientName: string; clientId: string; endsAt: string | null; review: boolean; chargesStopped: boolean }) =>
+    compose(
+      `${p.clientName} pidió cancelar su plan ${p.planName}`,
+      "Hola:",
+      [
+        p.review
+          ? "Tiene litigio trabajado antes de los 12 meses. Revisa el caso y dile por escrito al cliente el monto que queda, según la sección 9 de los Términos. Los cobros siguen hasta que la firma decida."
+          : `El plan termina el ${p.endsAt}.`,
+        ...(p.chargesStopped ? [] : ["OJO: no se pudo detener el cobro en la pasarela. Hazlo a mano en Recurrente."]),
+      ],
+      { label: "Abrir ficha del cliente", path: `/admin/clientes/${p.clientId}#suscripcion` },
+    ),
+  planSigueFirma: (p: { clientName: string; clientId: string }) =>
+    compose(`${p.clientName} decidió mantener su plan`, "Hola:", ["El cliente retiró su solicitud de cancelación. El plan sigue y los cobros continúan."], {
+      label: "Abrir ficha del cliente",
+      path: `/admin/clientes/${p.clientId}#suscripcion`,
+    }),
   planActivado: (p: { name: string; planName: string }) =>
     compose(`Tu plan ${p.planName} está activo`, hola(p.name), [`Tu plan ${p.planName} ya está activo. En tu portal ves los servicios incluidos y tu saldo del mes.`], {
       label: "Ver mi plan",
