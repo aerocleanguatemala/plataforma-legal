@@ -320,7 +320,7 @@ async function Detail({ params, searchParams }: PageProps<"/admin/solicitudes/[r
         </div>
 
         <aside className="min-w-0 space-y-6">
-          <PaymentSection requestId={r.id} serviceName={data.serviceName} box={box} />
+          <PaymentSection requestId={r.id} reference={r.reference} isAdmin={staff.role === "admin"} serviceName={data.serviceName} box={box} />
           <section className={box}>
             <h2 className="font-semibold">Estado</h2>
             <ActionForm action={changeStatus} submitLabel="Guardar estado" className="mt-3 text-sm">
@@ -406,7 +406,7 @@ function describe(type: string, d: Record<string, unknown>) {
   const st = (s: unknown) => STATUS_LABELS[s as keyof typeof STATUS_LABELS] ?? String(s);
   switch (type) {
     case "creada": return "Solicitud recibida";
-    case "pago_recibido": return `${d.parte === "anticipo" ? "Anticipo (50 %)" : d.parte === "saldo" ? "Saldo" : "Pago con tarjeta"} recibido: ${formatMoney(Number(d.amount), String(d.currency ?? "GTQ"))}${d.cuotas ? ` en ${d.cuotas} cuotas` : ""}`;
+    case "pago_recibido": return `${d.parte === "anticipo" ? "Anticipo (50 %)" : d.parte === "saldo" ? "Saldo" : d.medio === "transferencia" ? "Pago por transferencia" : "Pago con tarjeta"} recibido: ${formatMoney(Number(d.amount), String(d.currency ?? "GTQ"))}${d.cuotas ? ` en ${d.cuotas} cuotas` : ""}`;
     case "fase": return d.accion === "hecha" ? `Fase completada: ${d.fase}` : `Empezó la fase: ${d.fase}`;
     case "retraso": return `Aviso de retraso (${d.fase}): ${d.motivo}`;
     case "documento_entregado": return `Documento entregado al cliente: ${d.titulo}${d.marcaDeAgua ? " (con marca de agua)" : ""}`;

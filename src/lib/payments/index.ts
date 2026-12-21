@@ -21,9 +21,12 @@ import { adminEmails, queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
 import { siteUrl } from "@/lib/site-url";
 import { formForService } from "@/lib/intake/forms";
-import { MIN_CENTS, providerFor, providerName } from "./providers";
+import { MESES_PAGO_ANUAL } from "@/lib/legal/planes";
+import { MIN_CENTS, onlinePayments, providerFor, providerName } from "./providers";
 
-export { providerName, providerFor, MIN_CENTS };
+export { providerName, providerFor, onlinePayments, MIN_CENTS };
+
+const OFFLINE = "El pago en línea no está disponible. Tu abogado te indica cómo pagar por transferencia.";
 
 /** IVA de los planes (los precios de planes se muestran "+ IVA"). */
 export const PLAN_TAX_RATE = 0.12;
@@ -161,6 +164,7 @@ async function openCheckout(p: Payment, opts: { successPath: string; cancelPath:
 export const half = (cents: number) => Math.ceil(cents / 2);
 
 export async function startRequestPayment(reference: string, plan: "total" | "mitad" = "total") {
+  if (!onlinePayments()) return { error: OFFLINE } as const;
   const info = await paymentInfoForRequest(reference);
   if (!info?.due) return { error: "Esta solicitud no tiene un pago pendiente." } as const;
   if (info.intakePending) return { error: "Primero completa y envía tus datos; después pagas." } as const;
@@ -201,6 +205,7 @@ export async function startRequestPayment(reference: string, plan: "total" | "mi
 }
 
 export async function startPlanPayment(subscriptionId: string) {
+  if (!onlinePayments()) return { error: OFFLINE } as const;
   const info = await paymentInfoForSubscription(subscriptionId);
   if (!info?.due) return { error: "Este plan no tiene un pago pendiente." } as const;
   let [p] = await db
@@ -253,7 +258,7 @@ export async function findByCheckout(provider: string, checkoutId: string) {
  * - servicio: queda en el historial y la solicitud pasa a "aceptada" (en litigio, solo si la revisión de conflictos lo permite);
  * - plan: se activa la suscripción y empieza el primer periodo.
  */
-export async function markPaid(paymentId: string, opts: { installments?: number | null } = {}) {
+export async function markPaid(paymentId: string, opts: { installments?: number | null; actor?: string } = {}) {
   const now = new Date();
   const result = await db.transaction(async (tx) => {
     const [p] = await tx
@@ -275,8 +280,8 @@ export async function markPaid(paymentId: string, opts: { installments?: number 
       await tx.insert(requestEvents).values({
         requestId: r.id,
         type: "pago_recibido",
-        actor: "cliente",
-        data: { paymentId: p.id, amount: p.amountCents, currency: p.currency, parte: p.part, cuotas: p.installments ?? opts.installments ?? null },
+        actor: opts.actor ?? "cliente",
+        data: { paymentId: p.id, amount: p.amountCents, currency: p.currency, parte: p.part, medio: p.provider, cuotas: p.installments ?? opts.installments ?? null },
       });
       if (["nueva", "en_revision", "cotizada"].includes(r.status)) {
         const [check] = await tx
@@ -298,11 +303,11 @@ export async function markPaid(paymentId: string, opts: { installments?: number 
       const [s] = await tx.select().from(subscriptions).where(eq(subscriptions.id, p.subscriptionId)).for("update").limit(1);
       if (s.status === "solicitada") {
         await tx.update(subscriptions).set({ status: "activa", startedAt: now, updatedAt: now }).where(eq(subscriptions.id, s.id));
-        await tx.insert(auditLog).values({ entity: "subscription", entityId: s.id, action: "activar", actor: "sistema:pago", data: { paymentId: p.id } });
+        await tx.insert(auditLog).values({ entity: "subscription", entityId: s.id, action: "activar", actor: opts.actor ?? "sistema:pago", data: { paymentId: p.id } });
       }
       notify = { email: s.contactEmail, name: s.contactName, what: p.description };
     }
-    await tx.insert(auditLog).values({ entity: "payment", entityId: p.id, action: "pagado", actor: `pasarela:${p.provider}`, data: { amount: p.amountCents } });
+    await tx.insert(auditLog).values({ entity: "payment", entityId: p.id, action: "pagado", actor: opts.actor ?? `pasarela:${p.provider}`, data: { amount: p.amountCents } });
     return { p, notify };
   });
   if (!result) return null;
@@ -333,6 +338,83 @@ export async function markPaid(paymentId: string, opts: { installments?: number 
     }
   }
   return p;
+}
+
+const withReceipt = (description: string, receipt: string) => (receipt ? `${description} · Boleta ${receipt}` : description);
+
+/** Un administrador confirma que llegó la transferencia de una solicitud: se registra el pago y arranca el trabajo. */
+export async function recordRequestTransfer(reference: string, opts: { receipt: string; actor: string }) {
+  const info = await paymentInfoForRequest(reference);
+  if (!info?.due) return { error: "Esta solicitud no tiene un pago pendiente. Envía primero el cobro." } as const;
+  const { due, request } = info;
+  const now = new Date();
+  // El 50 % de anticipo ya no se usa: si quedó uno abierto, se registra el total en un cobro nuevo.
+  let id = due.existing && due.existing.part !== "anticipo" ? due.existing.id : null;
+  if (id) {
+    const [p] = await db
+      .update(payments)
+      .set({ provider: "transferencia", providerCheckoutId: null, description: withReceipt(due.description, opts.receipt), updatedAt: now })
+      .where(and(eq(payments.id, id), eq(payments.status, "pendiente")))
+      .returning({ id: payments.id });
+    if (!p) return { error: "Ese cobro ya no está pendiente." } as const;
+  } else {
+    await cancelPendingCharges(request.id);
+    const [p] = await db
+      .insert(payments)
+      .values({
+        kind: "servicio",
+        requestId: request.id,
+        clientId: request.clientId,
+        description: withReceipt(due.description, opts.receipt),
+        amountCents: due.amountCents,
+        breakdown: due.breakdown,
+        provider: "transferencia",
+        createdBy: opts.actor,
+        payerEmail: request.contactEmail,
+      })
+      .returning({ id: payments.id });
+    id = p.id;
+  }
+  const paid = await markPaid(id, { actor: opts.actor });
+  return paid ? ({ paid } as const) : ({ error: "Ese pago ya estaba registrado." } as const);
+}
+
+/** Lo que se transfiere por un plan, con IVA. */
+export const planTransferAmount = (priceMonthly: number, period: "mes" | "año") => {
+  const base = period === "año" ? priceMonthly * MESES_PAGO_ANUAL : priceMonthly;
+  return { base, tax: Math.round(base * PLAN_TAX_RATE), total: base + Math.round(base * PLAN_TAX_RATE) };
+};
+
+/**
+ * Un administrador confirma que llegó la transferencia de un plan (la primera lo activa; las siguientes quedan en el
+ * historial, que es de donde salen los "3 meses pagados" para usar el litigio y si el plan es anual).
+ */
+export async function recordPlanTransfer(subscriptionId: string, opts: { period: "mes" | "año"; receipt: string; actor: string }) {
+  const info = await paymentInfoForSubscription(subscriptionId);
+  if (!info) return { error: "La suscripción no existe." } as const;
+  if (info.subscription.status === "cancelada") return { error: "Ese plan ya está cancelado." } as const;
+  if (!info.plan.priceMonthly) return { error: "Este plan no tiene precio. Ponlo primero en Planes." } as const;
+  const { base, tax, total } = planTransferAmount(info.plan.priceMonthly, opts.period);
+  const label = opts.period === "año" ? "anual" : "mensual";
+  const [p] = await db
+    .insert(payments)
+    .values({
+      kind: "plan",
+      subscriptionId,
+      clientId: info.subscription.clientId,
+      description: withReceipt(`Plan ${info.plan.name} (${label})`, opts.receipt),
+      amountCents: total,
+      breakdown: [
+        { label: `Plan ${info.plan.name}, pago ${label}`, amount: base },
+        { label: "IVA", amount: tax },
+      ],
+      provider: "transferencia",
+      createdBy: opts.actor,
+      payerEmail: info.subscription.contactEmail,
+    })
+    .returning({ id: payments.id });
+  const paid = await markPaid(p.id, { actor: opts.actor });
+  return paid ? ({ paid } as const) : ({ error: "No se pudo registrar el pago." } as const);
 }
 
 /** La firma pide al cliente el pago de una solicitud (después de cotizar). Reemplaza un cobro pendiente anterior. */

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { paymentInfoForRequest, providerFor } from "@/lib/payments";
+import { onlinePayments, paymentInfoForRequest, providerFor } from "@/lib/payments";
 import { formatMoney } from "@/lib/quote/engine";
 import { getSession } from "@/lib/session";
 import { PaymentSummary, CardLogos } from "@/components/payment-summary";
+import { TransferInstructions } from "@/components/transfer-instructions";
 import { PayChoice } from "@/components/pay-choice";
 import { payRequest } from "../actions";
 
@@ -78,15 +79,21 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/[reference]">) {
                 : "El abogado confirmó tu caso. Al pagar, empezamos a trabajar."}
           </p>
           <PaymentSummary lines={info.due.breakdown} total={info.due.amountCents} currency="GTQ" />
-          <PayChoice
-            action={payRequest}
-            reference={reference}
-            total={info.due.amountCents}
-            halfAllowed={info.halfAllowed}
-            initial={info.due.existing?.part === "anticipo" ? "mitad" : "total"}
-          />
-          <CardLogos />
-          <p className={`text-center text-xs ${provider.name === "prueba" ? "font-medium text-amber-800" : "text-ink-soft"}`}>{provider.label}</p>
+          {onlinePayments() ? (
+            <>
+              <PayChoice
+                action={payRequest}
+                reference={reference}
+                total={info.due.amountCents}
+                halfAllowed={info.halfAllowed}
+                initial={info.due.existing?.part === "anticipo" ? "mitad" : "total"}
+              />
+              <CardLogos />
+              <p className={`text-center text-xs ${provider.name === "prueba" ? "font-medium text-amber-800" : "text-ink-soft"}`}>{provider.label}</p>
+            </>
+          ) : (
+            <TransferInstructions concept={reference} next="Cuando confirmemos el pago, empezamos a trabajar y te avisamos por correo." />
+          )}
           <p className="text-center text-xs text-ink-soft">
             Las tasas e impuestos de terceros que no aparecen arriba se cobran al costo, con su comprobante.
           </p>
@@ -96,7 +103,7 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/[reference]">) {
           <p className="font-medium">No hay nada que pagar todavía</p>
           <p className="mt-1 text-ink-soft">
             {info.awaitingConfirmation
-              ? "Primero te contacta un abogado, en menos de 24 horas, para confirmar tu caso y el precio. Después te enviamos el enlace de pago por correo y lo verás en tu portal."
+              ? "Primero te contacta un abogado, en menos de 24 horas, para confirmar tu caso y el precio. Después te avisamos por correo cómo pagar y lo verás en tu portal."
               : "Un abogado revisará tu caso y te enviará la propuesta con el monto. Te avisaremos por correo."}
           </p>
           <Link href={back} className="mt-3 inline-block font-medium text-brand">Ver mi solicitud →</Link>

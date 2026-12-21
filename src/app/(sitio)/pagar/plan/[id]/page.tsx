@@ -4,10 +4,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { paymentInfoForSubscription, providerFor } from "@/lib/payments";
+import { onlinePayments, paymentInfoForSubscription, planTransferAmount, providerFor } from "@/lib/payments";
 import { formatMoney } from "@/lib/quote/engine";
 import { requireUser } from "@/lib/session";
 import { PaymentSummary, CardLogos } from "@/components/payment-summary";
+import { TransferInstructions } from "@/components/transfer-instructions";
 import { PayButton } from "@/components/pay-button";
 import { payPlan } from "../../actions";
 import { planTermsHref } from "@/lib/subscriptions/terms-link";
@@ -48,15 +49,31 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/plan/[id]">) {
       ) : info.due ? (
         <div className="mt-6 space-y-5">
           <p className="text-ink-soft">
-            Pagas el primer mes ahora y tu plan se activa de inmediato. Después se cobra el mismo monto cada mes a la misma tarjeta. Para cancelar se avisa con por lo menos 2 meses de anticipación y esas mensualidades se cobran (en Arranque, además, mínimo 3 meses). El pago anual no tiene devolución.{" "}
+            {onlinePayments()
+              ? "Pagas el primer mes ahora y tu plan se activa de inmediato. Después se cobra el mismo monto cada mes a la misma tarjeta."
+              : "Pagas el primer mes por transferencia y activamos tu plan cuando confirmemos el pago. Después transfieres el mismo monto cada mes."}{" "}
+            Para cancelar se avisa con por lo menos 2 meses de anticipación y esas mensualidades se cobran (en Arranque, además, mínimo 3 meses). El pago anual no tiene devolución.{" "}
             <Link href={planTermsHref(info.plan.slug)} className="font-medium text-brand underline">Términos y condiciones del plan {info.plan.name}</Link>.
           </p>
           <PlanGastosAviso />
           <PlanCancelacionAviso />
           <PaymentSummary lines={info.due.breakdown} total={info.due.amountCents} currency="GTQ" />
-          <PayButton action={payPlan} hidden={{ subscriptionId: id }} plan={{ slug: info.plan.slug, name: info.plan.name }} label={`Pagar ${formatMoney(info.due.amountCents, "GTQ")} y activar`} />
-          <CardLogos />
-          <p className={`text-center text-xs ${provider.name === "prueba" ? "font-medium text-amber-800" : "text-ink-soft"}`}>{provider.label}</p>
+          {onlinePayments() ? (
+            <>
+              <PayButton action={payPlan} hidden={{ subscriptionId: id }} plan={{ slug: info.plan.slug, name: info.plan.name }} label={`Pagar ${formatMoney(info.due.amountCents, "GTQ")} y activar`} />
+              <CardLogos />
+              <p className={`text-center text-xs ${provider.name === "prueba" ? "font-medium text-amber-800" : "text-ink-soft"}`}>{provider.label}</p>
+            </>
+          ) : (
+            <>
+              {info.plan.priceMonthly != null && (
+                <p className="text-sm text-ink-soft">
+                  Si prefieres pagar el año completo son {formatMoney(planTransferAmount(info.plan.priceMonthly, "año").total, "GTQ")} con IVA: dos meses gratis.
+                </p>
+              )}
+              <TransferInstructions concept={`Plan ${info.plan.name}`} next="Cuando confirmemos el pago, tu plan queda activo y te avisamos por correo." />
+            </>
+          )}
         </div>
       ) : (
         <div className="mt-6 rounded-2xl border border-line p-5 text-sm">

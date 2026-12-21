@@ -1,6 +1,8 @@
 /**
- * Pasarelas de pago. Se elige con PAYMENT_PROVIDER:
- * - vacío o "prueba": pago simulado dentro del sitio, no cobra nada (para demostraciones).
+ * Formas de cobro. Se elige con PAYMENT_PROVIDER:
+ * - vacío o "transferencia": sin pago en línea. El cliente paga por transferencia y un administrador registra el pago.
+ *   Es lo que queda si nadie configura nada, para que nunca se dé por pagado algo que no se cobró.
+ * - "prueba": pago simulado dentro del sitio, no cobra nada (para demostraciones). No funciona en el sitio publicado.
  * - "recurrente": Recurrente (Guatemala). Requiere RECURRENTE_SECRET_KEY y, para los avisos, RECURRENTE_WEBHOOK_SECRET.
  * Para agregar otra pasarela (p. ej. la de un banco): implementar PaymentProvider y registrarla en providerFor().
  */
@@ -18,7 +20,7 @@ export type CheckoutInput = {
 };
 
 export interface PaymentProvider {
-  name: "prueba" | "recurrente";
+  name: "transferencia" | "prueba" | "recurrente";
   /** Texto para el cliente junto al botón de pago. */
   label: string;
   createCheckout(input: CheckoutInput): Promise<{ checkoutId: string; url: string }>;
@@ -32,6 +34,19 @@ export interface PaymentProvider {
 
 /** Monto mínimo que aceptan las pasarelas en quetzales (Q 5.00). */
 export const MIN_CENTS = 500;
+
+const transferencia: PaymentProvider = {
+  name: "transferencia",
+  label: "Pago por transferencia o depósito bancario.",
+  async createCheckout() {
+    throw new Error("El pago en línea está apagado");
+  },
+  async getCheckoutStatus() {
+    return "unpaid";
+  },
+  // No hay cobros automáticos que detener.
+  async scheduleCancel() {},
+};
 
 const prueba: PaymentProvider = {
   name: "prueba",
@@ -111,9 +126,15 @@ const recurrente: PaymentProvider = {
 };
 
 export function providerName(): PaymentProvider["name"] {
-  return process.env.PAYMENT_PROVIDER === "recurrente" ? "recurrente" : "prueba";
+  if (process.env.PAYMENT_PROVIDER === "recurrente") return "recurrente";
+  // En el sitio publicado el modo de prueba activaría planes y trámites sin cobrar.
+  if (process.env.PAYMENT_PROVIDER === "prueba" && process.env.VERCEL_ENV !== "production") return "prueba";
+  return "transferencia";
 }
 
+/** ¿Se puede pagar dentro del sitio? Si no, el cliente paga por transferencia y la firma registra el pago. */
+export const onlinePayments = () => providerName() !== "transferencia";
+
 export function providerFor(name: string = providerName()): PaymentProvider {
-  return name === "recurrente" ? recurrente : prueba;
+  return name === "recurrente" ? recurrente : name === "prueba" ? prueba : transferencia;
 }

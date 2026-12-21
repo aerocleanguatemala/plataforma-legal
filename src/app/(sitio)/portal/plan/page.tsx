@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SubscriptionUsage } from "@/components/subscription-usage";
 import { requireUser } from "@/lib/session";
-import { paymentInfoForSubscription } from "@/lib/payments";
+import { onlinePayments, paymentInfoForSubscription } from "@/lib/payments";
 import { formatMoney } from "@/lib/quote/engine";
 import { getCreditHistory, getOpenSubscriptionForUser } from "@/lib/subscriptions/data";
 import { planTermsHref } from "@/lib/subscriptions/terms-link";
@@ -52,7 +52,7 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
           (pay?.due ? (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
               <span>Falta el pago del primer mes ({formatMoney(pay.due.amountCents, "GTQ")}) para activar tu plan.</span>
-              <Link href={`/pagar/plan/${v.sub.id}`} className="rounded-lg bg-ink px-4 py-2 font-medium text-white hover:bg-black">Pagar con tarjeta</Link>
+              <Link href={`/pagar/plan/${v.sub.id}`} className="rounded-lg bg-ink px-4 py-2 font-medium text-white hover:bg-black">{onlinePayments() ? "Pagar con tarjeta" : "Ver cómo pagar"}</Link>
             </div>
           ) : (
             <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">En trámite: un abogado te contactará para activarlo.</p>

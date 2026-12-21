@@ -5,7 +5,7 @@ import { desc, eq } from "drizzle-orm";
 import { db, payments, serviceRequests } from "@/db";
 import { requireStaff } from "@/lib/staff";
 import { formatMoney } from "@/lib/quote/engine";
-import { providerName } from "@/lib/payments";
+import { onlinePayments, providerName } from "@/lib/payments";
 
 export const metadata: Metadata = { title: "Panel · Pagos", robots: { index: false } };
 
@@ -20,8 +20,8 @@ const STATUS = {
 export default function Page() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-5">
-      <h1 className="text-2xl font-semibold tracking-tight">Pagos con tarjeta</h1>
-      <p className="mt-1 text-sm text-ink-soft">Pagos de servicios (al pedir o después de cotizar) y de planes mensuales.</p>
+      <h1 className="text-2xl font-semibold tracking-tight">Pagos</h1>
+      <p className="mt-1 text-sm text-ink-soft">Pagos de servicios y de planes, por transferencia o con tarjeta.</p>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
         <List />
       </Suspense>
@@ -48,6 +48,11 @@ async function List() {
       {providerName() === "prueba" && (
         <p className="mt-6 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
           La pasarela está en <strong>modo de prueba</strong>: los pagos se simulan y no se cobra dinero. Para cobrar de verdad, configura PAYMENT_PROVIDER y las llaves de la pasarela.
+        </p>
+      )}
+      {!onlinePayments() && (
+        <p className="mt-6 rounded-xl bg-paper p-4 text-sm ring-1 ring-line">
+          El pago con tarjeta está apagado. Cuando llegue una transferencia, regístrala en la ficha de la solicitud o, si es de un plan, en la ficha del cliente.
         </p>
       )}
       <dl className="mt-6 grid gap-4 sm:grid-cols-2">

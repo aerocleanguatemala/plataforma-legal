@@ -9,12 +9,12 @@ import { isLitigationCategory } from "@/db/data/rubros";
 import { conflictGate } from "@/lib/requests/conflict-gate";
 import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
-import { cancelPendingCharges, createFirmCharge, MIN_CENTS } from "@/lib/payments";
+import { cancelPendingCharges, createFirmCharge, MIN_CENTS, onlinePayments, recordRequestTransfer } from "@/lib/payments";
 
 const done = (ok: string): FormState => ({ ok, nonce: Date.now() });
 
 /**
- * El abogado envía al cliente el monto a pagar con tarjeta (servicios con precio por confirmar).
+ * El abogado envía al cliente el monto a pagar (servicios con precio por confirmar).
  * Cuenta como enviar la propuesta: en litigio exige la revisión de conflictos "sin conflicto".
  */
 export async function sendCharge(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -34,7 +34,7 @@ export async function sendCharge(_prev: FormState, fd: FormData): Promise<FormSt
   const { requestId, amount, concept } = parsed.data;
   await requireRequestAccess(staff, requestId);
   const cents = Math.round(amount * 100);
-  if (cents < MIN_CENTS) return { error: "El monto mínimo para cobrar con tarjeta es Q 5.00." };
+  if (cents < MIN_CENTS) return { error: "El monto mínimo para cobrar es Q 5.00." };
 
   const [row] = await db
     .select({ r: serviceRequests, categorySlug: serviceCategories.slug })
@@ -61,7 +61,20 @@ export async function sendCharge(_prev: FormState, fd: FormData): Promise<FormSt
     await db.insert(requestEvents).values({ requestId, type: "estado_cambiado", actor, data: { de: row.r.status, a: "cotizada" } });
   }
   refresh();
-  return done("Cobro enviado. El cliente recibió un correo con el enlace para pagar.");
+  return done(onlinePayments() ? "Cobro enviado. El cliente recibió un correo con el enlace para pagar." : "Cobro enviado. Cuando llegue la transferencia, un administrador registra el pago aquí.");
+}
+
+/** Confirma que llegó la transferencia (solo administradores, que son quienes ven los pagos). */
+export async function registerTransfer(_prev: FormState, fd: FormData): Promise<FormState> {
+  const staff = await requireStaffAction({ adminOnly: true });
+  const parsed = z
+    .object({ reference: z.string().regex(/^NF-[A-Z0-9]{8}$/), receipt: z.string().trim().max(60).optional().default("") })
+    .safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: "Datos inválidos." };
+  const r = await recordRequestTransfer(parsed.data.reference, { receipt: parsed.data.receipt, actor: actorOf(staff) });
+  if ("error" in r) return { error: r.error };
+  refresh();
+  return done("Pago registrado. Le avisamos al cliente por correo.");
 }
 
 export async function cancelCharge(_prev: FormState, fd: FormData): Promise<FormState> {

@@ -66,7 +66,7 @@ async function Confirmation({ params }: { params: PageProps<"/solicitud/[referen
       <ol className="mt-3 space-y-3 text-sm text-ink-soft">
         <li><b className="text-ink">1.</b> Verificamos tu información y que no exista conflicto de interés.</li>
         <li><b className="text-ink">2.</b> Te confirmamos el precio final o te enviamos una propuesta.</li>
-        <li><b className="text-ink">3.</b> Pagas con tarjeta desde el enlace que te enviamos e iniciamos el trabajo.</li>
+        <li><b className="text-ink">3.</b> Pagas como te indique tu abogado e iniciamos el trabajo.</li>
       </ol>
 
       <div className="mt-10 rounded-2xl bg-paper p-5 text-sm">

@@ -7,6 +7,7 @@ import { auditLog, clients, db, subscriptionPlans, subscriptions } from "@/db";
 import { resolveClient } from "@/lib/clients";
 import { getSession } from "@/lib/session";
 import { adminEmails, queueEmails } from "@/lib/email/send";
+import { planAcceptanceVersion, recordAcceptance } from "@/lib/legal/acceptance";
 import { templates } from "@/lib/email/templates";
 
 export type SubscribeState = { error?: string };
@@ -59,10 +60,11 @@ export async function requestSubscription(_prev: SubscribeState, fd: FormData): 
     return { clientId, subscriptionId: s.id };
   });
   if (typeof result === "string") return { error: result };
+  await recordAcceptance({ context: "plan", userId: u.id, email: u.email, subject: result.subscriptionId, termsVersion: planAcceptanceVersion(plan.slug) });
   await queueEmails(
     (await adminEmails()).map((to) => ({ kind: "plan_pedido", to, ...templates.planPedido({ planName: plan.name, clientName: companyName ?? u.name, clientId: result.clientId }) })),
   ).catch((e) => console.error("aviso de plan pedido", e));
-  // Plan con precio publicado: se paga el primer mes con tarjeta y se activa solo.
+  // Plan con precio publicado: se le muestra cómo pagar el primer mes (con tarjeta se activa solo; por transferencia, al registrarla).
   if (plan.priceMonthly != null && plan.priceMonthly > 0) redirect(`/pagar/plan/${result.subscriptionId}`);
   redirect("/portal/plan?nuevo=1");
 }

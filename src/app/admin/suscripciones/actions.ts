@@ -9,6 +9,7 @@ import type { FormState } from "@/components/action-form";
 import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
 import { periodOf } from "@/lib/subscriptions/period";
+import { recordPlanTransfer } from "@/lib/payments";
 import { stopCharges } from "@/lib/subscriptions/cancel";
 import { queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
@@ -68,6 +69,20 @@ export async function changeSubscription(_prev: FormState, fd: FormData): Promis
   }
   refresh();
   return done(t.ok);
+}
+
+/** Confirma que llegó la transferencia de un plan (solo administradores). La primera lo activa. */
+export async function registerPlanTransfer(_prev: FormState, fd: FormData): Promise<FormState> {
+  const staff = await requireStaffAction({ adminOnly: true });
+  const parsed = z
+    .object({ id: z.uuid(), period: z.enum(["mes", "año"]), receipt: z.string().trim().max(60).optional().default("") })
+    .safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return { error: "Datos inválidos." };
+  const { id, period, receipt } = parsed.data;
+  const r = await recordPlanTransfer(id, { period, receipt, actor: actorOf(staff) });
+  if ("error" in r) return { error: r.error };
+  refresh();
+  return done("Pago registrado. Le avisamos al cliente por correo.");
 }
 
 /** Cubre una solicitud con un crédito del plan del cliente. Se bloquea la suscripción para no pasarse del saldo. */

@@ -52,7 +52,7 @@ async function Subscribe({ params }: PageProps<"/planes/[slug]">) {
       <p className="mt-3 text-sm">
         <Link href={planTermsHref(plan.slug)} className="font-medium text-brand underline">Términos y condiciones del plan {plan.name}</Link>
       </p>
-      <SubscribeForm planId={plan.id} name={user.name} email={user.email} />
+      <SubscribeForm planId={plan.id} plan={{ slug: plan.slug, name: plan.name }} name={user.name} email={user.email} />
     </>
   );
 }

@@ -12,8 +12,8 @@
 import { BRAND } from "@/lib/brand";
 
 export const LEGAL_DRAFT = true;
-export const TERMS_VERSION = "borrador-2026-12-21g";
-export const PRIVACY_VERSION = "borrador-2026-12-21g";
+export const TERMS_VERSION = "borrador-2026-12-21h";
+export const PRIVACY_VERSION = "borrador-2026-12-21h";
 export const LEGAL_UPDATED = "21 de diciembre de 2026";
 
 export type LegalSection = {
@@ -47,7 +47,7 @@ export const TERMINOS: LegalDoc = {
       id: "plataforma",
       title: "2. Qué es y qué no es la plataforma",
       body: [
-        "La plataforma te permite ver el catálogo de servicios con sus precios, cotizar, crear tu cuenta, entregar los datos que necesitamos, pagar con tarjeta y seguir el avance de tu trámite desde tu portal.",
+        "La plataforma te permite ver el catálogo de servicios con sus precios, cotizar, crear tu cuenta, entregar los datos que necesitamos y seguir el avance de tu trámite desde tu portal.",
         "La información general del sitio (descripciones, guías, preguntas frecuentes, el buscador \"¿Qué necesitas?\") es orientativa y no es asesoría legal para tu caso. La asesoría empieza cuando un abogado revisa tu solicitud y la acepta.",
       ],
     },
@@ -68,7 +68,7 @@ export const TERMINOS: LegalDoc = {
         "Eliges el servicio y respondes las preguntas del cotizador. El precio que ves es indicativo.",
         "Envías tu solicitud y, si el servicio lo pide, completas el formulario de requisitos. En este paso todavía no pagas nada.",
         "Un abogado se pone en contacto contigo, revisa tu caso y te confirma el alcance y el precio final. Si el caso es distinto de lo que muestra la cotización, te propone el ajuste antes de cobrar.",
-        "Cuando estás de acuerdo, el abogado te envía el cobro y pagas desde tu portal. El trabajo inicia cuando tenemos tus datos completos y el pago.",
+        "Cuando estás de acuerdo, el abogado te envía el cobro y te indica cómo pagar. El trabajo inicia cuando tenemos tus datos completos y el pago.",
         "Sigues el avance por fases en tu portal y recibes avisos por correo.",
       ],
       body: [
@@ -92,14 +92,14 @@ export const TERMINOS: LegalDoc = {
       id: "pagos",
       title: "6. Pagos",
       list: [
-        `Pagas con tarjeta a través de una pasarela de pago. ${BRAND} no guarda el número de tu tarjeta.`,
-        "Pagas el 100 % del servicio cuando el abogado te confirma el alcance y te envía el cobro, nunca antes. Con tarjeta de crédito puedes elegir cuotas (3, 6, 12, 18 o 24), según lo que ofrezca tu banco.",
-        "Si pagas en cuotas, el plan de cuotas es un acuerdo entre tú y tu banco: para nosotros el servicio queda pagado completo.",
+        "Pagas por transferencia o depósito a la cuenta que te indicamos en tu portal o por medio de tu abogado. Por ahora no recibimos pagos con tarjeta en el sitio.",
+        "Pagas el 100 % del servicio cuando el abogado te confirma el alcance y te envía el cobro, nunca antes.",
+        "El servicio queda pagado cuando confirmamos que el dinero llegó a la cuenta. Te avisamos por correo.",
         "Te enviamos la factura electrónica por el monto de los honorarios.",
       ],
       body: [],
       pending:
-        "Confirmar la pasarela (recomendada: Recurrente), cómo se emite la factura (FEL) y si se aceptan transferencias o depósitos.",
+        "Confirmar la cuenta bancaria y cómo se emite la factura (FEL). Cuando se active el pago con tarjeta hay que actualizar esta sección.",
     },
     {
       id: "reembolsos",
@@ -256,7 +256,7 @@ export const PRIVACIDAD: LegalDoc = {
         "Datos del servicio: lo que respondes en el cotizador y en los formularios de requisitos, por ejemplo DPI, NIT, direcciones, datos de socios, representantes, bienes, contratos o del conflicto.",
         "Documentos que subes: copias de DPI, escrituras, contratos, comprobantes y otros.",
         "Datos de terceros que nos das (socios, contrapartes, trabajadores, testigos). Al dárnoslos confirmas que puedes compartirlos con nosotros para este fin.",
-        "Datos de pago: la pasarela procesa tu tarjeta. Nosotros solo vemos el resultado, el monto, la fecha y, a veces, los últimos 4 dígitos.",
+        "Datos de pago: el monto, la fecha y el número de boleta o transferencia. No recibimos datos de tarjetas.",
         "Datos técnicos: registros de acceso, dirección IP, tipo de navegador y la fecha en que aceptaste estos documentos, para la seguridad de tu cuenta.",
       ],
       body: [],
@@ -284,12 +284,12 @@ export const PRIVACIDAD: LegalDoc = {
       list: [
         "Con el abogado asignado a tu caso y el personal que lo apoya. Cada abogado solo ve los casos que tiene asignados.",
         "Con las entidades ante las que hacemos tu trámite (por ejemplo, Registro Mercantil, Registro de la Propiedad, Registro de la Propiedad Intelectual, SAT, IGSS o juzgados), solo con lo que el trámite requiere.",
-        "Con proveedores que nos ayudan a operar: alojamiento del sitio y la base de datos, almacenamiento de documentos, envío de correos y pasarela de pago. Solo reciben lo necesario para su función.",
+        "Con proveedores que nos ayudan a operar: alojamiento del sitio y la base de datos, almacenamiento de documentos y envío de correos. Solo reciben lo necesario para su función.",
         "Con autoridades, cuando la ley o una orden competente lo exijan.",
       ],
       body: [],
       pending:
-        "Confirmar la lista de proveedores (previstos: Vercel, Neon, Resend y Recurrente) e indicar que algunos guardan datos fuera de Guatemala.",
+        "Confirmar la lista de proveedores (previstos: Vercel, Neon y Resend) e indicar que algunos guardan datos fuera de Guatemala.",
     },
     {
       id: "seguridad",

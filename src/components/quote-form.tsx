@@ -201,8 +201,8 @@ export function QuoteForm({
           </button>
           <p className="mt-2 text-center text-xs text-ink-soft">
             {priceConfirmed && quote.status === "priced"
-              ? "No pagas nada todavía. Llenas tus datos, un abogado te contacta en menos de 24 horas para confirmar tu caso y después pagas con tarjeta (de una vez o en cuotas)."
-              : "No se te cobra nada todavía. Si aceptas la propuesta, pagas con tarjeta desde tu portal."}
+              ? "No pagas nada todavía. Llenas tus datos, un abogado te contacta en menos de 24 horas para confirmar tu caso y el precio, y después pagas."
+              : "No se te cobra nada todavía. Si aceptas la propuesta, tu abogado te dice cómo pagar."}
           </p>
         </div>
       </aside>

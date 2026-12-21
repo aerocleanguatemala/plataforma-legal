@@ -1,3 +1,4 @@
+import { onlinePayments } from "@/lib/payments/providers";
 import { BRAND } from "@/lib/brand";
 import { siteUrl } from "@/lib/site-url";
 /**
@@ -133,12 +134,16 @@ export const templates = {
     compose(
       p.reference ? `Pago recibido: ${p.reference}` : `Pago recibido: ${p.what}`,
       "Hola:",
-      [`Se recibió un pago con tarjeta de ${money(p.amount, p.currency)} por "${p.what}".`],
+      [`Se recibió un pago de ${money(p.amount, p.currency)} por "${p.what}".`],
       p.reference ? { label: "Abrir en el panel", path: `/admin/solicitudes/${p.reference}` } : { label: "Ver pagos", path: "/admin/pagos" },
     ),
   cobroPendiente: (p: { name: string; reference: string; amount: number; currency: string }) =>
-    compose(`Pago pendiente de tu solicitud ${p.reference}`, hola(p.name), [`Tu propuesta está lista. Para empezar, paga ${money(p.amount, p.currency)} con tarjeta.`], {
-      label: "Pagar con tarjeta",
+    compose(`Pago pendiente de tu solicitud ${p.reference}`, hola(p.name), [
+      onlinePayments()
+        ? `Tu propuesta está lista. Para empezar, paga ${money(p.amount, p.currency)} con tarjeta.`
+        : `Tu propuesta está lista. Para empezar, paga ${money(p.amount, p.currency)} por transferencia o depósito.`,
+    ], {
+      label: onlinePayments() ? "Pagar con tarjeta" : "Ver cómo pagar",
       path: `/pagar/${p.reference}`,
     }),
   agenda: (p: { name: string; overdue: number; upcoming: { when: string; title: string; reference: string }[] }) =>

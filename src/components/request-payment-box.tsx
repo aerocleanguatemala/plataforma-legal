@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { paymentInfoForRequest } from "@/lib/payments";
+import { onlinePayments, paymentInfoForRequest } from "@/lib/payments";
 import { formatMoney } from "@/lib/quote/engine";
 
 const day = (d: Date) => d.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "medium" });
@@ -19,7 +19,7 @@ export async function RequestPaymentBox({ reference }: { reference: string }) {
           {info.paidTotal > 0 && <p className="mt-0.5 text-xs text-ink-soft">Ya pagaste {formatMoney(info.paidTotal, "GTQ")}.</p>}
         </div>
         <Link href={`/pagar/${reference}`} className="rounded-sm bg-ink px-5 py-2.5 font-medium text-white hover:bg-black">
-          Pagar con tarjeta
+          {onlinePayments() ? "Pagar con tarjeta" : "Ver cómo pagar"}
         </Link>
       </section>
     );
@@ -28,7 +28,7 @@ export async function RequestPaymentBox({ reference }: { reference: string }) {
       <section className="mt-6 rounded-2xl border border-line bg-white p-5 text-sm">
         <p className="font-semibold">Todavía no pagas nada</p>
         <p className="mt-0.5 text-ink-soft">
-          Un abogado te contactará en menos de 24 horas para confirmar tu caso y el precio. Después te enviamos el enlace de pago.
+          Un abogado te contactará en menos de 24 horas para confirmar tu caso y el precio. Después te decimos cómo pagar.
         </p>
       </section>
     );
@@ -39,7 +39,7 @@ export async function RequestPaymentBox({ reference }: { reference: string }) {
     <div className="mt-6 rounded-2xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
       {paidParts.map((p) => (
         <p key={p.id}>
-          {p.part === "anticipo" ? "Anticipo (50 %) pagado" : p.part === "saldo" ? "Saldo pagado" : "Pagado con tarjeta"}:{" "}
+          {p.part === "anticipo" ? "Anticipo (50 %) pagado" : p.part === "saldo" ? "Saldo pagado" : p.provider === "transferencia" ? "Pago recibido" : "Pagado con tarjeta"}:{" "}
           <span className="font-semibold tabular-nums">{formatMoney(p.amountCents, p.currency)}</span>
           {p.installments ? ` en ${p.installments} cuotas` : ""}
           {p.paidAt && ` · ${day(p.paidAt)}`}

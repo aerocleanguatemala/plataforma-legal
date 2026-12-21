@@ -11,7 +11,7 @@ import { formatMoney } from "@/lib/quote/engine";
 import type { LegalDoc, LegalSection } from "./documentos";
 
 /** Sube esta versión al cambiar el texto de estas páginas; se guarda con cada aceptación al pagar un plan. */
-export const PLAN_TERMS_VERSION = "plan-borrador-2026-12-21c";
+export const PLAN_TERMS_VERSION = "plan-borrador-2026-12-21d";
 
 /** El pago anual equivale a 10 mensualidades (2 meses gratis). Aprobado por Pablo, 21 dic. */
 export const MESES_PAGO_ANUAL = 10;
@@ -58,7 +58,7 @@ export function planTerms(plan: PlanForTerms & { slug: PlanSlug }, allowances: A
         : [
             `Pago mensual: ${formatMoney(mensual, cur)} al mes, más IVA.`,
             `Pago anual: ${formatMoney(mensual * MESES_PAGO_ANUAL, cur)} al año, más IVA. Equivale a ${MESES_PAGO_ANUAL} mensualidades: dos meses gratis.`,
-            "El plan se cobra a la misma tarjeta cada mes o cada año, según la forma de pago que elijas.",
+            "Pagas por transferencia o depósito, cada mes o cada año, según la forma de pago que elijas. El plan se activa cuando confirmamos el primer pago.",
           ],
     body: [],
   });

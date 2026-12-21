@@ -7,9 +7,10 @@ import { clientContacts, clients, db, serviceRequests, services, user } from "@/
 import { ActionForm } from "@/components/action-form";
 import { StatusPill } from "@/components/status-pill";
 import { formatMoney } from "@/lib/quote/engine";
+import { onlinePayments } from "@/lib/payments";
 import { requireStaff } from "@/lib/staff";
 import { addContact, mergeClient, removeContact, saveClient } from "./actions";
-import { changeSubscription } from "@/app/admin/suscripciones/actions";
+import { changeSubscription, registerPlanTransfer } from "@/app/admin/suscripciones/actions";
 import { STATUS_STYLE, SubscriptionUsage } from "@/components/subscription-usage";
 import { getCreditHistory, getOpenSubscriptionForClient, SUBSCRIPTION_STATUS_LABELS } from "@/lib/subscriptions/data";
 
@@ -51,7 +52,7 @@ async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
   ]);
   const history = subView ? await getCreditHistory(subView.sub.id) : [];
   const OPS = { solicitada: ["activar", "cancelar"], activa: ["pausar", "cancelar"], pausada: ["reanudar", "cancelar"], cancelada: [] } as const;
-  const OP_LABELS = { activar: "Activar (cobro acordado)", pausar: "Pausar", reanudar: "Reanudar", cancelar: "Cancelar" } as const;
+  const OP_LABELS = { activar: "Activar sin registrar pago", pausar: "Pausar", reanudar: "Reanudar", cancelar: "Cancelar" } as const;
   const billed = requests
     .filter(({ r }) => ["aceptada", "en_proceso", "completada"].includes(r.status) && r.quoteSnapshot.status === "priced")
     .reduce((s, { r }) => s + r.quoteSnapshot.total, 0);
@@ -130,7 +131,7 @@ async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
                 <div className="mt-3"><SubscriptionUsage v={subView} /></div>
                 {subView.sub.status === "solicitada" && (
                   <p className="mt-3 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">
-                    Pedido por {subView.sub.contactName} ({subView.sub.contactEmail}). Acuerda el cobro con el cliente y luego actívalo.
+                    Pedido por {subView.sub.contactName} ({subView.sub.contactEmail}). Cuando llegue su pago, regístralo y el plan se activa.
                   </p>
                 )}
                 {history.length > 0 && (
@@ -141,6 +142,17 @@ async function Detail({ params }: PageProps<"/admin/clientes/[id]">) {
                       </li>
                     ))}
                   </ul>
+                )}
+                {staff.role === "admin" && !onlinePayments() && subView.sub.status !== "cancelada" && (
+                  <ActionForm action={registerPlanTransfer} submitLabel="Registrar pago recibido" className="mt-4 space-y-2 border-t border-line pt-3 text-sm">
+                    <input type="hidden" name="id" value={subView.sub.id} />
+                    <select name="period" aria-label="Qué pagó" className={field} defaultValue="mes">
+                      <option value="mes">Un mes</option>
+                      <option value="año">Un año (10 mensualidades)</option>
+                    </select>
+                    <input name="receipt" maxLength={60} placeholder="Número de boleta o transferencia" className={field} />
+                    <p className="text-xs text-ink-soft">{subView.sub.status === "solicitada" ? "Al registrar el primer pago, el plan se activa." : "Registra aquí cada mensualidad que llegue."}</p>
+                  </ActionForm>
                 )}
                 {staff.role === "admin" && OPS[subView.sub.status].length > 0 && (
                   <ActionForm action={changeSubscription} submitLabel="Aplicar" className="mt-4 space-y-2 border-t border-line pt-3 text-sm">
