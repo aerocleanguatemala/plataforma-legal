@@ -12,8 +12,8 @@
 import { BRAND } from "@/lib/brand";
 
 export const LEGAL_DRAFT = true;
-export const TERMS_VERSION = "borrador-2026-12-21c";
-export const PRIVACY_VERSION = "borrador-2026-12-21c";
+export const TERMS_VERSION = "borrador-2026-12-21d";
+export const PRIVACY_VERSION = "borrador-2026-12-21d";
 export const LEGAL_UPDATED = "21 de diciembre de 2026";
 
 export type LegalSection = {
@@ -132,6 +132,10 @@ export const TERMINOS: LegalDoc = {
       title: "9. Permanencia, cancelación y pagos atrasados de los planes",
       list: [
         "Los planes que incluyen litigio tienen una permanencia mínima de 12 meses.",
+        "El litigio incluido en un plan cubre solo casos sencillos de cobro, desocupación, laborales y civiles, hasta 40 horas de trabajo por litigio y hasta la sentencia de primera instancia.",
+        "Ningún caso queda incluido en el plan hasta que la firma lo evalúa y te lo confirma por escrito. Si por su valor (según el arancel) o por su complejidad supera lo que cubre el plan, te lo cotizamos antes de empezar.",
+        "Quedan fuera del plan los asuntos penales, constitucionales, fiscales y administrativos, los arbitrajes y los casos con varias partes. Tampoco cubre conflictos que empezaron antes de contratar el plan.",
+        "El litigio incluido está disponible después de 3 meses pagados del plan.",
         "Si cancelas un plan con litigio antes de los 12 meses, o dejas de pagarlo, pagas lo que sea menor: el litigio ya trabajado, según la etapa en que vaya, o las mensualidades que faltan para completar los 12 meses.",
         "Si ese monto no se paga, la firma puede renunciar al patrocinio del caso. Te avisa con anticipación razonable para que puedas nombrar a otro abogado, te entrega el expediente y avisa al tribunal, sin dejarte sin defensa.",
         "Si un cobro mensual no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan hasta que pagues. Mientras tanto cuidamos los plazos de tus procesos, para no dejarte sin defensa de un día para otro.",
