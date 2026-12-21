@@ -17,7 +17,7 @@ import { currentPeriod } from "./period";
 
 export type CancelPlan =
   | { kind: "inmediata" }
-  | { kind: "programada"; endsAt: Date; minimo: boolean }
+  | { kind: "programada"; endsAt: Date; minimo: boolean; /** Mensualidades que todavía se cobran antes de terminar (permanencia). */ pendientes: number }
   | { kind: "revision" };
 
 /** Regla pura (se prueba sin base de datos). */
@@ -33,15 +33,15 @@ export function cancellationPlan(p: {
   let period = currentPeriod(p.startedAt, now);
   if (p.planHasLitigation) {
     if (p.litigationWorked && period.number <= 12) return { kind: "revision" };
-    return { kind: "programada", endsAt: period.end, minimo: false };
+    return { kind: "programada", endsAt: period.end, minimo: false, pendientes: 0 };
   }
   // Permanencia mínima de 3 meses: el plan corre al menos hasta el final del mes 3.
-  let minimo = false;
+  let pendientes = 0;
   while (period.number < 3) {
     period = currentPeriod(p.startedAt, period.end);
-    minimo = true;
+    pendientes++;
   }
-  return { kind: "programada", endsAt: period.end, minimo };
+  return { kind: "programada", endsAt: period.end, minimo: pendientes > 0, pendientes };
 }
 
 async function litigationFacts(subId: string, planId: string) {
@@ -90,6 +90,18 @@ export async function stopCharges(subId: string, at: Date | "ahora" | null) {
   }
 }
 
+/** Mensualidades que faltan por cobrar antes de la fecha de fin (0 si termina con el mes en curso). */
+export function pendingCharges(startedAt: Date | null, cancelAt: Date, now = new Date()) {
+  if (!startedAt) return 0;
+  let period = currentPeriod(startedAt, now);
+  let n = 0;
+  while (period.end < cancelAt && n < 24) {
+    period = currentPeriod(startedAt, period.end);
+    n++;
+  }
+  return n;
+}
+
 const fecha = (d: Date) => d.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" });
 
 /** Lo que verá el cliente antes de confirmar. */
@@ -129,7 +141,7 @@ export async function requestCancellation(subId: string, actor: string): Promise
   });
   const endsAt = plan.kind === "programada" ? fecha(plan.endsAt) : plan.kind === "inmediata" ? fecha(now) : null;
   await queueEmails([
-    { kind: "plan_cancelacion", to: sub.contactEmail, ...templates.planCancelacion({ name: sub.contactName, planName, endsAt, review: plan.kind === "revision" }) },
+    { kind: "plan_cancelacion", to: sub.contactEmail, ...templates.planCancelacion({ name: sub.contactName, planName, endsAt, review: plan.kind === "revision", pendientes: plan.kind === "programada" ? plan.pendientes : 0 }) },
     ...(await adminEmails()).map((to) => ({
       kind: "plan_cancelacion",
       to,

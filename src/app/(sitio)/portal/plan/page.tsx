@@ -1,6 +1,6 @@
 import { PlanGastosAviso } from "@/components/plan-aviso";
 import { ActionForm } from "@/components/action-form";
-import { previewCancellation } from "@/lib/subscriptions/cancel";
+import { pendingCharges, previewCancellation } from "@/lib/subscriptions/cancel";
 import { cancelMyPlan, keepMyPlan } from "./actions";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -57,7 +57,7 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
         <SubscriptionUsage v={v} showServices />
         <p className="mt-4 text-xs text-ink-soft">Al pedir un servicio incluido, tu abogado lo aplica a tu plan y lo verás en la solicitud.</p>
       </section>
-      <CancelSection subId={v.sub.id} cancelAt={v.sub.cancelAt} review={v.sub.cancelReview} />
+      <CancelSection subId={v.sub.id} startedAt={v.sub.startedAt} cancelAt={v.sub.cancelAt} review={v.sub.cancelReview} />
       {history.length > 0 && (
         <>
           <h2 className="mt-8 font-semibold">Solicitudes cubiertas por el plan</h2>
@@ -79,14 +79,20 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
 const fecha = (d: Date) => d.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" });
 
 /** Cancelar el plan: muestra la fecha de fin antes de confirmar y deja arrepentirse antes de esa fecha. */
-async function CancelSection({ subId, cancelAt, review }: { subId: string; cancelAt: Date | null; review: boolean }) {
+const cobros = (n: number) => (n === 1 ? "1 mensualidad" : `${n} mensualidades`);
+
+async function CancelSection({ subId, startedAt, cancelAt, review }: { subId: string; startedAt: Date | null; cancelAt: Date | null; review: boolean }) {
   if (cancelAt || review) {
     return (
       <section id="cancelar" className="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-900">
         {cancelAt ? (
-          <p><span className="font-medium">Pediste cancelar tu plan.</span> Termina el {fecha(cancelAt)}. Hasta ese día lo sigues usando y no se te cobra nada más.</p>
+          pendingCharges(startedAt, cancelAt) > 0 ? (
+            <p><span className="font-medium">Pediste cancelar tu plan.</span> Termina el {fecha(cancelAt)}, por la permanencia mínima de 3 meses. Hasta esa fecha se siguen cobrando las mensualidades: falta cobrar {cobros(pendingCharges(startedAt, cancelAt))}. Después no se te cobra nada más.</p>
+          ) : (
+            <p><span className="font-medium">Pediste cancelar tu plan.</span> Termina el {fecha(cancelAt)}. Hasta ese día lo sigues usando y no se te cobra nada más.</p>
+          )
         ) : (
-          <p><span className="font-medium">Pediste cancelar tu plan.</span> Como incluye un litigio que ya trabajamos, la firma revisará tu caso y te dirá por escrito el monto pendiente antes de cerrar el plan.</p>
+          <p><span className="font-medium">Pediste cancelar tu plan.</span> Como incluye un litigio que ya trabajamos, la firma revisará tu caso y te dirá por escrito el monto pendiente antes de cerrar el plan. Mientras tanto, tu mensualidad se sigue cobrando.</p>
         )}
         <ActionForm action={keepMyPlan} submitLabel="Mantener mi plan" pendingLabel="Un momento…" buttonClassName="rounded-lg border border-amber-400 bg-white px-4 py-2 font-medium hover:bg-amber-100">
           <input type="hidden" name="id" value={subId} />
@@ -105,12 +111,15 @@ async function CancelSection({ subId, cancelAt, review }: { subId: string; cance
         {plan.kind === "programada" && (
           <>
             <p>Si cancelas, tu plan termina el <span className="font-medium text-ink">{fecha(plan.endsAt)}</span>. Hasta ese día sigues usando todo lo que incluye.</p>
-            {plan.minimo && <p>Esa fecha incluye la permanencia mínima de 3 meses del plan.</p>}
-            <p>No se te hará ningún cobro después de esa fecha. Puedes arrepentirte antes de que llegue.</p>
+            {plan.minimo ? (
+              <p>Esa fecha incluye la permanencia mínima de 3 meses: hasta entonces se siguen cobrando las mensualidades (falta cobrar {cobros(plan.pendientes)}). Después no se te cobra nada más. Puedes arrepentirte antes de que llegue.</p>
+            ) : (
+              <p>No se te hará ningún cobro más. Puedes arrepentirte antes de esa fecha.</p>
+            )}
           </>
         )}
         {plan.kind === "revision" && (
-          <p>Tu plan incluye un litigio que ya trabajamos y no han pasado 12 meses. Si cancelas, según los Términos pagas lo menor entre el litigio trabajado y los meses que faltan. La firma revisará tu caso y te dirá el monto por escrito antes de cerrar el plan.</p>
+          <p>Tu plan incluye un litigio que ya trabajamos y no han pasado 12 meses. Si cancelas, según los Términos pagas lo menor entre el litigio trabajado y los meses que faltan. La firma revisará tu caso y te dirá el monto por escrito antes de cerrar el plan. Mientras revisa, tu mensualidad se sigue cobrando.</p>
         )}
         <p>Detalle en los <Link href="/terminos#cancelacion-planes" className="font-medium text-brand underline">Términos y condiciones</Link>.</p>
       </div>

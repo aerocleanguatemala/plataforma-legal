@@ -68,16 +68,19 @@ export const templates = {
       label: "Abrir ficha del cliente",
       path: `/admin/clientes/${p.clientId}#suscripcion`,
     }),
-  planCancelacion: (p: { name: string; planName: string; endsAt: string | null; review: boolean }) =>
+  planCancelacion: (p: { name: string; planName: string; endsAt: string | null; review: boolean; pendientes: number }) =>
     compose(
       `Recibimos tu solicitud para cancelar el plan ${p.planName}`,
       hola(p.name),
       p.review
         ? [
-            "Recibimos tu solicitud para cancelar tu plan. Como tu plan incluye un litigio que ya trabajamos y no han pasado 12 meses, revisaremos tu caso y te diremos por escrito cuánto queda por pagar, según los Términos. No se cobra nada sin que lo sepas antes.",
+            "Recibimos tu solicitud para cancelar tu plan. Como tu plan incluye un litigio que ya trabajamos y no han pasado 12 meses, revisaremos tu caso y te diremos por escrito cuánto queda por pagar, según los Términos.",
+            "Mientras la firma revisa, tu mensualidad se sigue cobrando y sigues usando tu plan.",
           ]
         : [
-            `Tu plan ${p.planName} termina el ${p.endsAt}. Hasta ese día sigues usando todo lo que incluye y no se te hará ningún cobro más.`,
+            p.pendientes > 0
+              ? `Tu plan ${p.planName} termina el ${p.endsAt}, por la permanencia mínima de 3 meses. Hasta esa fecha se siguen cobrando las mensualidades: faltan ${p.pendientes === 1 ? "1 cobro" : `${p.pendientes} cobros`}. Después no se te cobra nada más.`
+              : `Tu plan ${p.planName} termina el ${p.endsAt}. Hasta ese día sigues usando todo lo que incluye y no se te hará ningún cobro más.`,
             "Si cambias de opinión antes de esa fecha, puedes mantener tu plan desde tu portal.",
           ],
       { label: "Ver mi plan", path: "/portal/plan" },

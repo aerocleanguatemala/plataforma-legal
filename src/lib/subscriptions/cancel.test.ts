@@ -4,7 +4,7 @@ vi.mock("@/db", () => ({}));
 vi.mock("@/lib/email/send", () => ({}));
 vi.mock("@/lib/payments/providers", () => ({}));
 
-const { cancellationPlan } = await import("./cancel");
+const { cancellationPlan, pendingCharges } = await import("./cancel");
 
 // Fechas en hora de Guatemala (UTC−6).
 const d = (s: string) => new Date(`${s}T12:00:00-06:00`);
@@ -20,6 +20,7 @@ describe("cancelación de planes", () => {
     if (r.kind === "programada") {
       expect(day(r.endsAt)).toBe("2027-04-10");
       expect(r.minimo).toBe(true);
+      expect(r.pendientes).toBe(2);
     }
   });
   it("Arranque en el mes 5: al final del mes pagado", () => {
@@ -35,5 +36,9 @@ describe("cancelación de planes", () => {
   });
   it("Pyme con litigio trabajado después de 12 meses: al final del mes pagado", () => {
     expect(cancellationPlan({ status: "activa", startedAt: d("2027-01-10"), planHasLitigation: true, litigationWorked: true, now: d("2028-02-15") }).kind).toBe("programada");
+  });
+  it("cuenta las mensualidades que faltan hasta la fecha de fin", () => {
+    expect(pendingCharges(d("2027-01-10"), new Date("2027-04-10T06:00:00Z"), d("2027-01-20"))).toBe(2);
+    expect(pendingCharges(d("2027-01-10"), new Date("2027-02-10T06:00:00Z"), d("2027-01-20"))).toBe(0);
   });
 });
