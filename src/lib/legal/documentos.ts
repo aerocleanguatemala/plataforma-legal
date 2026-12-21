@@ -12,8 +12,8 @@
 import { BRAND } from "@/lib/brand";
 
 export const LEGAL_DRAFT = true;
-export const TERMS_VERSION = "borrador-2026-12-21f";
-export const PRIVACY_VERSION = "borrador-2026-12-21f";
+export const TERMS_VERSION = "borrador-2026-12-21g";
+export const PRIVACY_VERSION = "borrador-2026-12-21g";
 export const LEGAL_UPDATED = "21 de diciembre de 2026";
 
 export type LegalSection = {
@@ -116,41 +116,26 @@ export const TERMINOS: LegalDoc = {
       id: "planes",
       title: "8. Planes",
       list: [
-        "Cada plan incluye una cantidad de servicios por mes o por año (cupos), descritos en la página del plan junto con sus restricciones.",
+        "Cada plan (Arranque, Pyme y Empresa) tiene sus propios términos y condiciones: precio mensual y anual, qué incluye, restricciones, litigio, permanencia, cancelación y pagos atrasados. Los encuentras en la página de cada plan y los aceptas al contratarlo. Si algo no coincide con estos términos generales, mandan los del plan.",
         "Puedes pagar el plan cada mes o una vez al año. El pago anual equivale a 10 mensualidades: dos meses gratis.",
-        "El cupo de documentos es uno solo y lo puedes usar en contratos simples, pagarés, revisiones de contratos, cartas y legalizaciones. Las actas y los nombramientos entran en el cupo solo en los planes Pyme y Empresa.",
-        "El análisis de un conflicto usa una de tus asesorías del plan.",
-        "Los documentos que pasen de tu cupo se cobran aparte, al precio publicado en la página del plan.",
         "Los planes cubren solo honorarios y asesoría. Los gastos (registros, timbres, publicaciones, aranceles, notificaciones, impuestos y pagos a terceros) nunca están incluidos y se pagan aparte, al costo.",
-        "Lo que no uses en el período no se acumula ni se reembolsa.",
-        "Lo que el plan no incluye se cotiza aparte, con los precios del catálogo o los que acordemos.",
-        "Las reuniones son virtuales. En los planes que lo indican, pueden ser presenciales según disponibilidad.",
-        "En litigio, el plan cubre lo que indica la sección 9. El resto del proceso se cotiza aparte.",
-        "El plan se cobra a la misma tarjeta cada mes o cada año, según la forma de pago que elijas.",
+        "Cada persona o empresa, identificada por su NIT, puede tener un solo plan vigente. Cancelar un plan y volver a contratarlo no reinicia los cupos anuales.",
+        "Lo que no uses en el período no se acumula ni se reembolsa. Lo que el plan no incluye se cotiza aparte.",
       ],
       body: [],
     },
     {
       id: "cancelacion-planes",
-      title: "9. Permanencia, cancelación y pagos atrasados de los planes",
+      title: "9. Permanencia y cancelación de los planes",
       list: [
-        "Los planes que incluyen litigio tienen una permanencia mínima de 12 meses.",
-        "El litigio incluido en un plan cubre solo casos sencillos de cobro, desocupación, laborales y civiles, hasta 40 horas de trabajo por litigio y hasta la sentencia de primera instancia.",
-        "Ningún caso queda incluido en el plan hasta que la firma lo evalúa y te lo confirma por escrito. Si por su valor (según el arancel) o por su complejidad supera lo que cubre el plan, te lo cotizamos antes de empezar.",
-        "Quedan fuera del plan los asuntos penales, constitucionales, fiscales y administrativos, los arbitrajes y los casos con varias partes. Tampoco cubre conflictos que empezaron antes de contratar el plan.",
-        "El litigio incluido está disponible después de 3 meses pagados del plan.",
-        "Si cancelas un plan con litigio antes de los 12 meses, o dejas de pagarlo, pagas lo que sea menor: el litigio ya trabajado, según la etapa en que vaya, o las mensualidades que faltan para completar los 12 meses.",
-        "Si ese monto no se paga, la firma puede renunciar al patrocinio del caso. Te avisa con anticipación razonable para que puedas nombrar a otro abogado, te entrega el expediente y avisa al tribunal, sin dejarte sin defensa.",
-        "Si un cobro mensual no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan hasta que pagues. Mientras tanto cuidamos los plazos de tus procesos, para no dejarte sin defensa de un día para otro.",
-        "Cada persona o empresa, identificada por su NIT, puede tener un solo plan vigente. Si necesitas más servicios de los que cubre tu plan, puedes cambiar a un plan mayor o pagar lo adicional.",
-        "Cancelar un plan y volver a contratarlo no reinicia los cupos anuales.",
-        "Planes con pago mensual: para cancelar debes pedirlo con al menos 2 meses de aviso. El plan termina al cierre del primer mes del plan que se cumpla 2 meses o más después de tu solicitud, y esas mensualidades se cobran. En el plan Arranque, que tiene una permanencia mínima de 3 meses, termina en la fecha que llegue más tarde: ese aviso o el final del mes 3.",
+        "La permanencia mínima es de 12 meses en los planes que incluyen litigio y de 3 meses en el plan Arranque. El detalle está en los términos de cada plan.",
+        "Planes con pago mensual: para cancelar debes pedirlo con al menos 2 meses de aviso, y esas mensualidades se cobran.",
         "Planes con pago anual: no hay devolución si cancelas. El plan sigue activo hasta que termina el año pagado y ya no se renueva.",
-        "Cuando el plan termina, la firma deja de atender los litigios y demás asuntos que el plan cubría, y debes nombrar a otro abogado antes de esa fecha. Esos 2 meses de aviso son tu tiempo para hacerlo. Hasta entonces cuidamos los plazos de tus procesos. Te entregamos tu expediente y, si hay un juicio en curso, avisamos al tribunal, sin dejarte sin defensa. Los asuntos que pagaste aparte del plan no se afectan.",
+        "Cuando el plan termina, la firma deja de atender los asuntos que el plan cubría y debes nombrar a otro abogado antes de esa fecha. Hasta entonces cuidamos los plazos de tus procesos, te entregamos tu expediente y, si hay un juicio en curso, avisamos al tribunal.",
       ],
       body: [],
       pending:
-        "Confirmar los 10 días de gracia y cómo se valora el litigio ya trabajado en cada etapa. Validar qué exige la ley para que la firma deje la dirección de un proceso ya iniciado cuando termina el plan (avisos al tribunal y al cliente, y plazos).",
+        "Confirmar los 10 días de gracia y cómo se valora el litigio ya trabajado en cada etapa.",
     },
     {
       id: "tu-parte",

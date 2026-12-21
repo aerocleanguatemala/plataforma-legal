@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LEGAL_DRAFT, LEGAL_UPDATED, type LegalDoc } from "@/lib/legal/documentos";
+import { planTermsHref } from "@/lib/legal/planes";
 
 /** Página de un documento legal (términos o privacidad) con índice y, en borrador, los puntos por decidir. */
 export function LegalDocPage({ doc, other }: { doc: LegalDoc; other: { href: string; label: string } }) {
@@ -59,11 +60,18 @@ export function LegalDocPage({ doc, other }: { doc: LegalDoc; other: { href: str
 }
 
 /** Texto de la casilla de aceptación, con enlaces que abren en otra pestaña para no perder el formulario. */
-export function AcceptLegalLabel({ prefix = "Acepto los" }: { prefix?: string }) {
+export function AcceptLegalLabel({ prefix = "Acepto los", plan }: { prefix?: string; plan?: { slug: string; name: string } }) {
   return (
     <>
       {prefix}{" "}
-      <Link href="/terminos" target="_blank" className="font-medium text-brand underline">Términos y condiciones</Link> y la{" "}
+      <Link href="/terminos" target="_blank" className="font-medium text-brand underline">Términos y condiciones</Link>
+      {plan ? (
+        <>
+          , los{" "}
+          <Link href={planTermsHref(plan.slug)} target="_blank" className="font-medium text-brand underline">Términos del Plan {plan.name}</Link>
+        </>
+      ) : null}{" "}
+      y la{" "}
       <Link href="/privacidad" target="_blank" className="font-medium text-brand underline">Política de privacidad</Link>. Autorizo el uso confidencial
       de la información y los datos que comparta para los servicios que me presten, actuales o futuros.
     </>
