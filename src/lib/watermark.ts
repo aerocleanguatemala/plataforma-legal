@@ -3,7 +3,7 @@ import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 
 /**
  * Agrega una marca de agua diagonal y discreta a cada página de un PDF
- * (p. ej. "Copia para María López · ARCO"). Si el PDF no se puede leer, devuelve null.
+ * (p. ej. "Copia para María López · LegalFix"). Si el PDF no se puede leer, devuelve null.
  */
 export async function watermarkPdf(buf: Buffer, text: string): Promise<Buffer | null> {
   try {
