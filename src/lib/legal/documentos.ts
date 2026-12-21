@@ -12,8 +12,8 @@
 import { BRAND } from "@/lib/brand";
 
 export const LEGAL_DRAFT = true;
-export const TERMS_VERSION = "borrador-2026-12-21e";
-export const PRIVACY_VERSION = "borrador-2026-12-21e";
+export const TERMS_VERSION = "borrador-2026-12-21f";
+export const PRIVACY_VERSION = "borrador-2026-12-21f";
 export const LEGAL_UPDATED = "21 de diciembre de 2026";
 
 export type LegalSection = {
@@ -129,7 +129,6 @@ export const TERMINOS: LegalDoc = {
         "El plan se cobra a la misma tarjeta cada mes o cada año, según la forma de pago que elijas.",
       ],
       body: [],
-      pending: "Definir qué se devuelve si alguien cancela un plan anual antes de que termine el año."
     },
     {
       id: "cancelacion-planes",
@@ -145,11 +144,13 @@ export const TERMINOS: LegalDoc = {
         "Si un cobro mensual no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan hasta que pagues. Mientras tanto cuidamos los plazos de tus procesos, para no dejarte sin defensa de un día para otro.",
         "Cada persona o empresa, identificada por su NIT, puede tener un solo plan vigente. Si necesitas más servicios de los que cubre tu plan, puedes cambiar a un plan mayor o pagar lo adicional.",
         "Cancelar un plan y volver a contratarlo no reinicia los cupos anuales.",
-        "El plan Arranque, que no incluye litigio, tiene una permanencia mínima de 3 meses. Después puedes cancelar cuando quieras, con aviso antes del siguiente cobro, y el plan sigue activo hasta el final del período ya pagado.",
+        "Planes con pago mensual: para cancelar debes pedirlo con al menos 2 meses de aviso. El plan termina al cierre del primer mes del plan que se cumpla 2 meses o más después de tu solicitud, y esas mensualidades se cobran. En el plan Arranque, que tiene una permanencia mínima de 3 meses, termina en la fecha que llegue más tarde: ese aviso o el final del mes 3.",
+        "Planes con pago anual: no hay devolución si cancelas. El plan sigue activo hasta que termina el año pagado y ya no se renueva.",
+        "Cuando el plan termina, la firma deja de atender los litigios y demás asuntos que el plan cubría, y debes nombrar a otro abogado antes de esa fecha. Hasta entonces cuidamos los plazos de tus procesos y te entregamos el expediente. Los asuntos que pagaste aparte del plan no se afectan.",
       ],
       body: [],
       pending:
-        "Confirmar los 10 días de gracia y cómo se valora el litigio ya trabajado en cada etapa.",
+        "Confirmar los 10 días de gracia y cómo se valora el litigio ya trabajado en cada etapa. Validar qué exige la ley para que la firma deje la dirección de un proceso ya iniciado cuando termina el plan (avisos al tribunal y al cliente, y plazos).",
     },
     {
       id: "tu-parte",
