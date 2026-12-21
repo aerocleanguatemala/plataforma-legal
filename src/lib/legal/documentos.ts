@@ -10,9 +10,9 @@
  */
 
 export const LEGAL_DRAFT = true;
-export const TERMS_VERSION = "borrador-2026-12-17";
-export const PRIVACY_VERSION = "borrador-2026-12-17";
-export const LEGAL_UPDATED = "17 de diciembre de 2026";
+export const TERMS_VERSION = "borrador-2026-12-21";
+export const PRIVACY_VERSION = "borrador-2026-12-21";
+export const LEGAL_UPDATED = "21 de diciembre de 2026";
 
 export type LegalSection = {
   id: string;
@@ -64,8 +64,9 @@ export const TERMINOS: LegalDoc = {
       title: "4. Cómo contratas un servicio",
       list: [
         "Eliges el servicio y respondes las preguntas del cotizador. El precio que ves es indicativo.",
-        "Un abogado revisa tu solicitud y la acepta, te pide información adicional o te propone un ajuste si el caso es distinto de lo que muestra la cotización.",
-        "Completas el formulario de requisitos y pagas. El trabajo inicia cuando tenemos tus datos completos y el pago.",
+        "Envías tu solicitud y, si el servicio lo pide, completas el formulario de requisitos. En este paso todavía no pagas nada.",
+        "Un abogado se pone en contacto contigo, revisa tu caso y te confirma el alcance y el precio final. Si el caso es distinto de lo que muestra la cotización, te propone el ajuste antes de cobrar.",
+        "Cuando estás de acuerdo, el abogado te envía el cobro y pagas desde tu portal. El trabajo inicia cuando tenemos tus datos completos y el pago.",
         "Sigues el avance por fases en tu portal y recibes avisos por correo.",
       ],
       body: [
@@ -90,7 +91,7 @@ export const TERMINOS: LegalDoc = {
       title: "6. Pagos",
       list: [
         "Pagas con tarjeta a través de una pasarela de pago. ARCO no guarda el número de tu tarjeta.",
-        "Pagas el 100 % del servicio al contratarlo. Con tarjeta de crédito puedes elegir cuotas (3, 6, 12, 18 o 24), según lo que ofrezca tu banco.",
+        "Pagas el 100 % del servicio cuando el abogado te confirma el alcance y te envía el cobro, nunca antes. Con tarjeta de crédito puedes elegir cuotas (3, 6, 12, 18 o 24), según lo que ofrezca tu banco.",
         "Si pagas en cuotas, el plan de cuotas es un acuerdo entre tú y tu banco: para nosotros el servicio queda pagado completo.",
         "Te enviamos la factura electrónica por el monto de los honorarios.",
       ],
@@ -102,7 +103,8 @@ export const TERMINOS: LegalDoc = {
       id: "reembolsos",
       title: "7. Cancelaciones y reembolsos",
       body: [
-        "Puedes cancelar una solicitud antes de que el abogado empiece a trabajar en ella y te devolvemos lo pagado.",
+        "Mientras no hayas pagado, puedes cancelar tu solicitud sin ningún costo.",
+        "Si ya pagaste y el abogado aún no empieza a trabajar, te devolvemos lo pagado.",
         "Una vez iniciado el trabajo, lo ya realizado y los costos oficiales ya pagados a terceros no son reembolsables.",
       ],
       pending:
