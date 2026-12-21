@@ -6,6 +6,8 @@ import {
   type Quote,
 } from "./types";
 
+export { formatMoney } from "./money";
+
 /**
  * Motor de cotización. Función pura: misma entrada, mismo resultado.
  * Se usa en el navegador (precio en vivo) y en el servidor (precio que se guarda),
@@ -138,12 +140,4 @@ export function startingPrice(config: PricingConfig): number | null {
 
 function sum(lines: PriceLine[]) {
   return lines.reduce((a, l) => a + l.amount, 0);
-}
-
-export function formatMoney(cents: number, currency: string) {
-  return new Intl.NumberFormat("es-GT", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 2,
-  }).format(cents / 100);
 }

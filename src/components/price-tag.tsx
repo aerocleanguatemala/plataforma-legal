@@ -1,4 +1,4 @@
-import { formatMoney } from "@/lib/quote/engine";
+import { formatMoney } from "@/lib/quote/money";
 
 export function PriceTag({
   pricingType,
