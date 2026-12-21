@@ -140,13 +140,10 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Cierre: la frase de la marca va al final de la página (Pablo, 13 dic). */}
+      {/* Cierre: solo el botón de contacto, sin frase (Pablo, 21 dic). */}
       <section className="tx-madera text-white">
         <div className="mx-auto max-w-4xl px-5 py-20 text-center">
-          <h2 className="text-4xl leading-tight sm:text-5xl">
-            Todos tus asuntos legales, <span className="text-gold">bajo un mismo techo.</span>
-          </h2>
-          <Link href="/contacto" className="mt-9 inline-block rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-ink hover:brightness-110">
+          <Link href="/contacto" className="inline-block rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-ink hover:brightness-110">
             Contáctanos
           </Link>
         </div>
