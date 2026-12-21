@@ -1,7 +1,8 @@
 /**
  * Se corre antes de compilar en la nube (script "vercel-build"):
  * 1. Aplica las migraciones pendientes.
- * 2. Si la base está vacía, carga el catálogo propuesto (precios por confirmar); si no, agrega solo los servicios nuevos.
+ * 2. Si la base está vacía, carga el catálogo propuesto; si no, no lo toca.
+ *    En los dos casos agrega los servicios nuevos y aplica los precios aprobados a los que siguen en borrador.
  * 3. Carga planes y plantillas de EJEMPLO si no existen (no toca los que ya estén).
  * Nunca borra datos de una base que ya tenga servicios.
  */
@@ -31,7 +32,8 @@ if (n === 0) {
   run("npx tsx src/db/seed.ts");
 } else {
   console.log(`La base ya tiene ${n} servicios: solo se agregan los servicios nuevos del catálogo.`);
-  run("npx tsx scripts/servicios-nuevos.mts");
 }
+// También con la base recién cargada: aquí se aplican los precios aprobados y los textos.
+run("npx tsx scripts/servicios-nuevos.mts");
 run("npx tsx scripts/planes-ejemplo.mts");
 run("npx tsx scripts/plantillas-ejemplo.mts");

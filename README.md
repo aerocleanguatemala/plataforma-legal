@@ -126,6 +126,9 @@ npx vitest run                    # pruebas del motor de cotización
 3. Variables: `BETTER_AUTH_SECRET` (aleatorio), `CRON_SECRET` (aleatorio), `STORAGE_DRIVER=db`, `ADMIN_INICIAL=<correo del primer admin>`. La dirección del sitio se toma de Vercel si no se define `APP_URL`.
 4. Registrarse con el correo de `ADMIN_INICIAL`: esa cuenta nace como admin y se le pide activar la verificación en dos pasos.
 
+5. Archivos de hasta 10 MB: Vercel limita las subidas a 4.5 MB. Para subir más (plan Pro): Fluid compute, memoria "Performance (4 GB)", `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` y volver a desplegar ([detalle](https://vercel.com/changelog/vercel-functions-now-support-request-bodies-up-to-20mib)).
+6. Sitio público: `APP_URL=https://<dominio>`, `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`, `NEXT_PUBLIC_CONTACT_WHATSAPP`, `NEXT_PUBLIC_CONTACT_EMAIL` y `TRANSFER_INFO`. Dejar `PAYMENT_PROVIDER` vacío mientras se cobre por transferencia.
+
 `vercel.json` programa el resumen diario de agenda (7:00 a. m. de Guatemala). Sin proveedor de correo, los avisos quedan en `/admin/correos` y la recuperación de contraseña no llega.
 
 ## Entrega 17: lista para firma y planes con precio
