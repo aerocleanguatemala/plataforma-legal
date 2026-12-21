@@ -4,6 +4,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db, services, serviceCategories, serviceAreas, clientNeeds, needServices, type Service } from "@/db";
 import { pricingConfigSchema } from "@/lib/quote/types";
 import { startingPrice } from "@/lib/quote/engine";
+import { CONFLICT_CHOICES } from "@/db/data/conflictos";
+import type { SearchItem } from "@/lib/search";
 
 export const CATALOG_TAG = "catalog";
 
@@ -47,6 +49,41 @@ export async function getCatalog() {
       return { ...c, areas: catAreas, count: inCat.length };
     })
     .filter((c) => c.count > 0);
+}
+
+/** Datos del buscador: cada servicio con las frases del cliente que llevan a él. */
+export async function getSearchIndex(): Promise<SearchItem[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+  const [catalog, needs] = await Promise.all([
+    getCatalog(),
+    db
+      .select({ title: clientNeeds.title, slug: services.slug })
+      .from(needServices)
+      .innerJoin(clientNeeds, eq(needServices.needId, clientNeeds.id))
+      .innerJoin(services, eq(needServices.serviceId, services.id))
+      .where(eq(needServices.extra, false)),
+  ]);
+  return catalog.flatMap((c) =>
+    c.areas.flatMap((a) =>
+      a.services.map(({ slug, name, summary, pricingType, priceConfirmed, from, currency }) => ({
+        slug,
+        name,
+        summary,
+        category: c.name,
+        area: a.name,
+        phrases: [
+          ...needs.filter((n) => n.slug === slug).map((n) => n.title),
+          ...CONFLICT_CHOICES.filter((ch) => ch.service === slug).map((ch) => `${ch.title} ${ch.help}`),
+        ],
+        pricingType,
+        priceConfirmed,
+        from,
+        currency,
+      })),
+    ),
+  );
 }
 
 export async function getNeeds() {

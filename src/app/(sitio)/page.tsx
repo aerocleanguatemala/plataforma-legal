@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TrustNote } from "@/components/trust-note";
 import { RubroGrid } from "@/components/rubro-grid";
 import { getCatalog, getNeeds } from "@/lib/catalog";
+import { ServiceSearch } from "@/components/service-search";
 import { NeedGrid } from "@/components/need-grid";
 import { cacheLife, cacheTag } from "next/cache";
 import { formatMoney } from "@/lib/quote/engine";
@@ -59,7 +60,8 @@ export default async function Home() {
             <p className="mt-6 max-w-xl text-lg font-light leading-relaxed text-ink-soft">
               Precios claros · Atención personalizada · Avances desde tu portal · Te respondemos en menos de 24 horas.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <ServiceSearch className="mt-9 max-w-2xl" />
+            <div className="mt-6 flex flex-wrap gap-3">
               <a href="#necesito" className={dark}>Empezar</a>
               <Link href="/servicios" className={darkLine}>Ver servicios</Link>
             </div>
