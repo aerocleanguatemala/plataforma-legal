@@ -9,6 +9,7 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { eq, inArray } from "drizzle-orm";
 import * as schema from "../src/db/schema";
+import { TARJETA } from "../src/db/data/planes-restricciones";
 
 config({ path: ".env.local" });
 const sql = postgres(process.env.DATABASE_URL!);
@@ -36,35 +37,8 @@ const LITIGIO = [
   "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir", "litigio-laboral",
 ];
 
-// Planes según lo que pidió la firma (12 dic). Donde dio rangos, el valor es una propuesta por validar:
-// 13 dic: Pablo aprobó Arranque Q990, Pyme Q2,500 y Empresa Q4,500 (sin IVA), con litigio incluido en Pyme y Empresa.
-// Los cupos se bajaron en proporción al precio: PROPUESTA por validar.
-const COMUNES = [
-  "Contratos simples: hasta 10 páginas, dos partes y términos estándar. Los contratos largos, con varias partes o complejos tienen costo adicional.",
-  "Cada asesoría equivale a 1 hora. El análisis de un conflicto usa una asesoría.",
-  "Documento extra, fuera del cupo: Q450 + IVA.",
-  "Legalizaciones de documentos de hasta 10 páginas; si es más largo, tiene costo adicional.",
-  "No trabajamos por recuperación ni por porcentaje de éxito: todo se cubre con el plan o con honorarios fijos.",
-  "El plan cubre solo honorarios y asesoría. Los gastos (registros, timbres, publicaciones, aranceles, notificaciones, impuestos y pagos a terceros) nunca están incluidos y se pagan aparte.",
-  // Días de gracia POR DECIDIR con Pablo (13 dic): se muestran 10 como propuesta.
-  "Si un pago no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan, pero cuidamos los plazos de tus juicios en curso.",
-  "Lo que no uses en el mes no se acumula.",
-  "Un solo plan vigente por empresa o persona (por NIT). Si necesitas más, cambias a un plan mayor.",
-  // Pablo (21 dic 2026): reglas para cancelar.
-  "Para cancelar un plan mensual se avisa con por lo menos 2 meses de anticipación; esas mensualidades se cobran.",
-  "El pago anual no tiene devolución: si cancelas, el plan sigue hasta el final del año pagado y no se renueva.",
-  "Si al cancelar tienes litigios u otros asuntos abiertos del plan, la firma deja de atenderlos cuando termina el plan y debes nombrar a otro abogado antes de esa fecha.",
-];
-// Aprobado por Pablo (13 dic, 16:40).
-const LITIGIO_CANCELACION = [
-  "Permanencia mínima de 12 meses, porque el plan incluye litigio.",
-  "Si cancelas o dejas de pagar antes de tiempo, pagas el litigio ya trabajado según la etapa en que va, o los meses que faltan del plan, lo que sea menor. Si no se paga, la firma renuncia al patrocinio del caso.",
-];
-// Pablo (21 dic 2026): en Pyme y Empresa.
-const AUDIENCIAS = "Las audiencias y diligencias del litigio incluido se atienden como lo pida el tribunal.";
-// Pablo (21 dic 2026): restricciones del litigio incluido, sin montos en quetzales.
-const LITIGIOS_GRANDES =
-  "Incluye litigios sencillos de cobro, desocupación, laborales y civiles, hasta 40 horas por litigio y hasta la sentencia de primera instancia. La firma evalúa cada caso y confirma por escrito si está incluido. Si por su valor, según el arancel, o por su complejidad supera lo que cubre el plan, te damos una cotización antes de empezar. No incluye asuntos penales, constitucionales, fiscales ni administrativos, arbitrajes ni casos con varias partes. No cubre conflictos anteriores al plan. Disponible después de 3 meses pagados.";
+// Restricciones: viven en src/db/data/planes-restricciones.ts (la tarjeta muestra las 8 principales;
+// los términos de cada plan leen la lista completa de ahí).
 type A = readonly [string, number, string[], "mes" | "año"];
 // Pablo aprobó los planes completos el 21 dic 2026; precios Pyme Q2,900 y Empresa Q5,900 ("probemos así", 21 dic). Pago anual = 10 mensualidades (2 meses gratis), sin botón de cobro todavía.
 const anual = (q: number) => `Pago anual: Q${q.toLocaleString("en-US")} + IVA (2 meses gratis). Pídelo a la firma.`;
@@ -73,7 +47,7 @@ const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: num
     slug: "arranque", name: "Arranque", sortOrder: 1, priceMonthly: 99_000,
     description: "Para emprendedores y negocios pequeños que necesitan a su abogado a mano.",
     features: ["3 documentos y 1 asesoría en línea al mes", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(9_900)],
-    restrictions: ["Permanencia mínima de 3 meses.", "La atención y las asesorías son en línea (videollamada).", "Las actas y los nombramientos no cuentan como documento en este plan.", "No incluye registro de marca, sociedades ni litigios: se cotizan aparte.", ...COMUNES],
+    restrictions: TARJETA.arranque,
     allowances: [
       ["Documentos", 3, DOCUMENTOS, "mes"],
       ["Asesorías en línea (1 hora)", 1, ASESORIA, "mes"],
@@ -83,7 +57,7 @@ const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: num
     slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 290_000,
     description: "Para pequeñas y medianas empresas con contratos y trámites todos los meses.",
     features: ["6 documentos y 3 asesorías en línea al mes", "1 registro de marca y 1 litigio sencillo al año (gastos aparte)", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(29_000)],
-    restrictions: ["La atención y las asesorías son en línea (videollamada).", "Incluye 1 litigio sencillo al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, AUDIENCIAS, "No incluye constituir ni modificar sociedades: se cotizan aparte.", ...LITIGIO_CANCELACION, ...COMUNES],
+    restrictions: TARJETA.pyme,
     allowances: [
       ["Documentos (incluye actas y nombramientos)", 6, [...DOCUMENTOS, ...CORPORATIVOS], "mes"],
       ["Asesorías en línea (1 hora)", 3, ASESORIA, "mes"],
@@ -95,7 +69,7 @@ const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: num
     slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 590_000,
     description: "Para empresas con operación constante que quieren un departamento legal externo.",
     features: ["10 documentos y 5 asesorías al mes", "Hasta 2 de tus 5 asesorías del mes pueden ser presenciales", "2 registros de marca, 1 sociedad y 2 litigios sencillos al año (gastos aparte)", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(59_000)],
-    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye hasta 2 litigios sencillos al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, AUDIENCIAS, "Incluye 1 constitución o modificación de sociedad al año.", ...LITIGIO_CANCELACION, ...COMUNES],
+    restrictions: TARJETA.empresa,
     allowances: [
       ["Documentos (incluye actas y nombramientos)", 10, [...DOCUMENTOS, ...CORPORATIVOS], "mes"],
       ["Asesorías (1 hora), en línea o presenciales", 5, ASESORIA, "mes"],
