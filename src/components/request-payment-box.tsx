@@ -23,6 +23,15 @@ export async function RequestPaymentBox({ reference }: { reference: string }) {
         </Link>
       </section>
     );
+  if (!info.paid && info.awaitingConfirmation && info.request.priceShownToClient)
+    return (
+      <section className="mt-6 rounded-2xl border border-line bg-white p-5 text-sm">
+        <p className="font-semibold">Todavía no pagas nada</p>
+        <p className="mt-0.5 text-ink-soft">
+          Un abogado te contactará en menos de 24 horas para confirmar tu caso y el precio. Después te enviamos el enlace de pago.
+        </p>
+      </section>
+    );
   if (!info.paid) return null;
   const paidParts = info.history.filter((p) => p.status === "pagado").reverse();
   const advanceOnly = info.request.paymentPlan === "mitad" && !paidParts.some((p) => p.part === "saldo");

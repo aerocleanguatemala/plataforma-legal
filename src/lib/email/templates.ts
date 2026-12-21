@@ -41,7 +41,7 @@ export const templates = {
       `Recibimos tu solicitud ${p.reference}`,
       hola(p.name),
       [
-        `Recibimos tu solicitud de "${p.serviceName}". Un abogado la revisará y te contactará.`,
+        `Recibimos tu solicitud de "${p.serviceName}". Un abogado la revisará y te contactará en menos de 24 horas. No pagas nada hasta que el abogado confirme tu caso.`,
         p.hasAccount ? "Puedes ver el avance y subir documentos en tu portal." : `Te contactaremos por correo o teléfono. Guarda tu referencia: ${p.reference}.`,
       ],
       p.hasAccount ? { label: "Ver mi solicitud", path: `/portal/solicitudes/${p.reference}` } : undefined,
@@ -77,7 +77,7 @@ export const templates = {
     compose(
       p.reference ? `Recibimos tu pago de la solicitud ${p.reference}` : "Recibimos tu pago",
       hola(p.name),
-      [`Recibimos tu pago de ${money(p.amount, p.currency)}. Gracias.`, p.reference ? "Ya puedes completar los requisitos en tu portal para que el abogado empiece." : "Tu plan quedó activo."],
+      [`Recibimos tu pago de ${money(p.amount, p.currency)}. Gracias.`, p.reference ? "Tu abogado empieza a trabajar. Verás el avance en tu portal." : "Tu plan quedó activo."],
       p.reference ? { label: "Ver mi solicitud", path: `/portal/solicitudes/${p.reference}` } : { label: "Ver mi plan", path: "/portal/plan" },
     ),
   pagoRecibidoFirma: (p: { what: string; amount: number; currency: string; reference?: string }) =>

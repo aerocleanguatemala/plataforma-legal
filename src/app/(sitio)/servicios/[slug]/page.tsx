@@ -153,9 +153,9 @@ function IntakePreview({ form, slug }: { form: NonNullable<ReturnType<typeof for
   const docs = [...new Map(steps.flatMap((st) => st.items.filter((i) => i.file && !i.label.endsWith(": Archivo"))).map((i) => [i.label, i])).values()];
   return (
     <section className="mt-6 rounded-2xl border border-brand/30 bg-brand-soft/40 p-5 text-sm">
-      <h2 className="font-semibold">Lo que te vamos a pedir antes de pagar</h2>
+      <h2 className="font-semibold">Lo que te vamos a pedir</h2>
       <p className="mt-1 text-ink-soft">
-        Después de crear tu cuenta llenas un formulario corto por pasos y luego pagas. Si algo no lo sabes, lo marcas y un abogado te ayuda.
+        Después de crear tu cuenta llenas un formulario corto por pasos. Un abogado revisa tus datos, te contacta para confirmar tu caso y solo entonces pagas. Si algo no lo sabes, lo marcas y el abogado te ayuda.
       </p>
       <ul className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
         {form.summary.map((i) => (
