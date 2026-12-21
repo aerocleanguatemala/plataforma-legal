@@ -366,6 +366,11 @@ export const subscriptions = pgTable(
     /** Inicio del primer periodo. Los periodos se cuentan por mes desde aquí. */
     startedAt: timestamp("started_at", { withTimezone: true }),
     endedAt: timestamp("ended_at", { withTimezone: true }),
+    /** Cancelación pedida por el cliente: el plan sigue hasta esta fecha (fin del mes pagado o de la permanencia). */
+    cancelAt: timestamp("cancel_at", { withTimezone: true }),
+    cancelRequestedAt: timestamp("cancel_requested_at", { withTimezone: true }),
+    /** Hubo litigio trabajado antes de los 12 meses: la firma revisa y le dice al cliente el monto. */
+    cancelReview: boolean("cancel_review").notNull().default(false),
     notes: text("notes").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

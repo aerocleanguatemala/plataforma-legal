@@ -75,7 +75,7 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/[reference]">) {
               ? "Tu trámite está listo para entregar. Este es el 50 % restante."
               : info.due.existing?.createdBy.startsWith("firma")
                 ? "El abogado revisó tu caso. Al pagar, empezamos a trabajar."
-                : "Tus datos ya están con nosotros. Al pagar, tu abogado empieza a revisarlos."}
+                : "El abogado confirmó tu caso. Al pagar, empezamos a trabajar."}
           </p>
           <PaymentSummary lines={info.due.breakdown} total={info.due.amountCents} currency="GTQ" />
           <PayChoice
@@ -94,7 +94,11 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/[reference]">) {
       ) : (
         <div className="mt-6 rounded-2xl border border-line p-5 text-sm">
           <p className="font-medium">No hay nada que pagar todavía</p>
-          <p className="mt-1 text-ink-soft">Un abogado revisará tu caso y te enviará la propuesta con el monto. Te avisaremos por correo.</p>
+          <p className="mt-1 text-ink-soft">
+            {info.awaitingConfirmation
+              ? "Primero te contacta un abogado, en menos de 24 horas, para confirmar tu caso y el precio. Después te enviamos el enlace de pago por correo y lo verás en tu portal."
+              : "Un abogado revisará tu caso y te enviará la propuesta con el monto. Te avisaremos por correo."}
+          </p>
           <Link href={back} className="mt-3 inline-block font-medium text-brand">Ver mi solicitud →</Link>
         </div>
       )}

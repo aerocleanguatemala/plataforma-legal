@@ -153,6 +153,23 @@ export const DELIVERABLES_BY_SERVICE: Record<string, string[]> = {
   "acta-notarial-de-hechos-presencia-notificacion-o-sobrevivencia": ["Acta notarial firmada y sellada"],
   "declaracion-jurada": ["Declaración jurada en acta notarial"],
   "apostilla-de-documentos": ["Documento apostillado"],
+  // Nuevos (21 dic). BORRADOR por validar con la firma.
+  "cumplimiento-del-decreto-15-2026-administradores-gerentes-y-beneficiario-final": ["Revisión de lo que tu sociedad debe actualizar", "Avisos e inscripciones que correspondan", "Registro de accionistas al día"],
+  "constitucion-de-asociacion-civil-ong-o-fundacion": ["Escritura constitutiva", "Inscripción en el Registro de las Personas Jurídicas", "Nombramiento del representante inscrito"],
+  "inscripcion-como-proveedor-del-estado-rgae": ["Expediente revisado", "Inscripción o precalificación en el RGAE"],
+  "registro-sanitario-o-licencia-sanitaria-mspas": ["Expediente armado", "Gestión ante el Ministerio de Salud"],
+  "queja-ante-diaco-defensa-del-consumidor": ["Queja redactada y presentada", "Acompañamiento en la audiencia de conciliación, si la hay"],
+  "titulacion-supletoria": ["Evaluación del caso", "Proceso de titulación según lo acordado"],
+  "regimen-de-propiedad-horizontal-condominios-y-edificios": ["Escritura de propiedad horizontal", "Reglamento de copropiedad", "Inscripción en el Registro de la Propiedad"],
+  "proceso-sucesorio-extrajudicial-intestado-o-testamentario-ante-notario": ["Proceso sucesorio ante notario", "Inscripción de los bienes a nombre de los herederos"],
+  "divorcio-voluntario-mutuo-acuerdo": ["Convenio de divorcio", "Proceso ante el juzgado", "Inscripción del divorcio en RENAP"],
+  "pension-alimenticia-convenio-o-demanda": ["Convenio de pensión o demanda", "Acompañamiento en el proceso"],
+  "identificacion-de-persona-o-de-tercero-jurisdiccion-voluntaria-notarial": ["Acta y resolución notarial de identificación", "Aviso a RENAP y a los registros que correspondan"],
+  "rectificacion-de-partida-o-asiento-en-renap": ["Expediente de rectificación", "Partida corregida en RENAP"],
+  "declaracion-de-union-de-hecho-ante-notario": ["Acta notarial de unión de hecho", "Inscripción en RENAP"],
+  "matrimonio-civil-ante-notario": ["Celebración del matrimonio", "Acta notarial", "Inscripción en RENAP"],
+  "permiso-de-trabajo-para-extranjeros-mintrab-y-residencia-migracion": ["Expediente armado", "Gestión del permiso de trabajo", "Gestión de la residencia, si aplica"],
+  "autorizacion-notarial-para-salida-del-pais-de-menores": ["Autorización notarial lista para presentar en Migración"],
 };
 
 /** Entregables del panel si los hay; si no, los de este archivo. */

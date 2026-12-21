@@ -30,8 +30,15 @@ export const PLAN_TAX_RATE = 0.12;
 
 type Line = { label: string; amount: number };
 
-/** Estados en los que el cliente todavía puede pagar el servicio. */
-const PAYABLE_STATUSES = ["nueva", "en_revision", "cotizada", "aceptada"] as const;
+/**
+ * Estados en los que el cliente puede pagar el precio fijo del catálogo.
+ * Decisión de Pablo (21 dic 2026): el cliente paga solo después de que un abogado lo contacta y confirma
+ * el alcance y el precio. Por eso "nueva" y "en_revision" ya no se pueden pagar: el abogado envía el cobro
+ * desde el panel (o pasa la solicitud a "Propuesta enviada") y recién ahí se habilita el pago.
+ */
+const PAYABLE_STATUSES = ["cotizada", "aceptada"] as const;
+/** Estados en los que la solicitud espera que el abogado confirme antes de habilitar el pago. */
+const AWAITING_STATUSES = ["nueva", "en_revision"] as const;
 
 async function loadRequest(reference: string) {
   const [row] = await db
@@ -92,6 +99,7 @@ export async function paymentInfoForRequest(reference: string) {
   // Decisión de Pablo (17 dic 2026): se cobra el 100 % al pedir, con opción de cuotas en la pasarela; ya no hay 50 % de anticipo.
   // El código del anticipo se conserva solo para pagos que ya existían con esa modalidad.
   const halfAllowed = false;
+  const awaitingConfirmation = !paid && !due && (AWAITING_STATUSES as readonly string[]).includes(r.status);
   return {
     request: r,
     serviceName: row.serviceName,
@@ -100,6 +108,7 @@ export async function paymentInfoForRequest(reference: string) {
     paidTotal,
     due,
     intakePending,
+    awaitingConfirmation,
     halfAllowed,
     history: list,
   };

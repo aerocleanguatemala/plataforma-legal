@@ -20,6 +20,11 @@ export function SubscribeForm({ planId, name, email }: { planId: string; name: s
       <p className="text-sm text-ink-soft">A nombre de <span className="font-medium text-ink">{name}</span> ({email})</p>
       <label className="block text-sm">Empresa (si el plan es para una empresa)<input name="companyName" className={field} /></label>
       <label className="block text-sm">Teléfono<input name="contactPhone" required inputMode="tel" className={field} /></label>
+      <label className="block text-sm">
+        NIT (de la empresa o de la persona que contrata)
+        <input name="taxId" required autoComplete="off" placeholder="Ej.: 1234567-8" className={field} />
+        <span className="mt-1 block text-xs text-ink-soft">Solo puede haber un plan vigente por NIT.</span>
+      </label>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="accept" className="mt-1" />
         Entiendo que los créditos son mensuales, no se acumulan, y que lo no incluido se cotiza aparte.

@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { PlanGastosAviso } from "@/components/plan-aviso";
 import { formatMoney } from "@/lib/quote/engine";
 import { getPublicPlans } from "@/lib/subscriptions/data";
+import { planTermsHref } from "@/lib/subscriptions/terms-link";
 
 export const metadata: Metadata = {
   title: "Planes mensuales",
@@ -59,6 +60,7 @@ export default async function Page() {
                   </ul>
                 </details>
               )}
+              <Link href={planTermsHref(p.slug)} className="mt-2 text-xs font-medium text-brand underline">Términos y condiciones del plan {p.name}</Link>
               <div className="mt-auto pt-6">
                 <Link href={`/planes/${p.slug}`} className="block rounded-sm bg-ink px-5 py-3 text-center font-medium text-white hover:bg-black">
                   Quiero este plan

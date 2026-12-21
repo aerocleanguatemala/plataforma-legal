@@ -1,5 +1,5 @@
 import { desc, eq } from "drizzle-orm";
-import { db, payments } from "@/db";
+import { db, payments, serviceRequests } from "@/db";
 import { ActionForm } from "@/components/action-form";
 import { formatMoney } from "@/lib/quote/engine";
 import { providerName } from "@/lib/payments";
@@ -12,6 +12,11 @@ export async function PaymentSection({ requestId, serviceName, box }: { requestI
   const list = await db.select().from(payments).where(eq(payments.requestId, requestId)).orderBy(desc(payments.createdAt));
   const paid = list.find((p) => p.status === "pagado");
   const pending = list.find((p) => p.status === "pendiente");
+  // Precio del catálogo que vio el cliente: se propone como monto del cobro. El cliente solo puede pagar
+  // después de que el abogado lo contacta y envía este cobro (decisión de Pablo, 21 dic 2026).
+  const [req] = await db.select({ q: serviceRequests.quoteSnapshot, status: serviceRequests.status }).from(serviceRequests).where(eq(serviceRequests.id, requestId)).limit(1);
+  const suggested = req?.q.status === "priced" && req.q.total > 0 ? (req.q.total / 100).toFixed(2) : undefined;
+  const waiting = !paid && !pending && (req?.status === "nueva" || req?.status === "en_revision");
   return (
     <section className={box} id="pago">
       <h2 className="font-semibold">Pago con tarjeta</h2>
@@ -32,12 +37,17 @@ export async function PaymentSection({ requestId, serviceName, box }: { requestI
           ))}
         </ul>
       )}
+      {waiting && (
+        <p className="mt-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
+          El cliente todavía no puede pagar. Contáctalo, confirma el alcance y el precio, y envía el cobro: ahí se le habilita el pago.
+        </p>
+      )}
       {!paid && (
         <ActionForm action={sendCharge} submitLabel={pending ? "Reemplazar el cobro" : "Enviar cobro al cliente"} className="mt-4 border-t border-line pt-4 text-sm">
           <input type="hidden" name="requestId" value={requestId} />
           <label className="block">
             <span className="text-ink-soft">Monto total a cobrar (Q, IVA incluido)</span>
-            <input name="amount" inputMode="decimal" placeholder="Ej.: 5,600.00" className={field} />
+            <input name="amount" inputMode="decimal" placeholder="Ej.: 5,600.00" defaultValue={suggested} className={field} />
           </label>
           <label className="mt-3 block">
             <span className="text-ink-soft">Concepto</span>

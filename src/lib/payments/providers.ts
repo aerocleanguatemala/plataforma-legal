@@ -23,6 +23,11 @@ export interface PaymentProvider {
   label: string;
   createCheckout(input: CheckoutInput): Promise<{ checkoutId: string; url: string }>;
   getCheckoutStatus(checkoutId: string): Promise<CheckoutStatus>;
+  /**
+   * Cobro mensual de un plan: detenerlo en una fecha (fin del mes pagado), al momento ("ahora"),
+   * o deshacer una cancelación programada (null).
+   */
+  scheduleCancel(checkoutId: string, at: Date | "ahora" | null): Promise<void>;
 }
 
 /** Monto mínimo que aceptan las pasarelas en quetzales (Q 5.00). */
@@ -38,6 +43,8 @@ const prueba: PaymentProvider = {
   async getCheckoutStatus() {
     return "unpaid";
   },
+  // En modo de prueba no hay cobros recurrentes que detener.
+  async scheduleCancel() {},
 };
 
 const RECURRENTE_API = "https://app.recurrente.com/api";
@@ -80,6 +87,26 @@ const recurrente: PaymentProvider = {
     if (status === "payment_in_progress") return "in_progress";
     if (status === "expired") return "expired";
     return "unpaid";
+  },
+  async scheduleCancel(checkoutId, at) {
+    // Recurrente no filtra por checkout: se recorre la lista (más nuevas primero) hasta dar con la suscripción.
+    let subId: string | null = null;
+    for (let page = 1; page <= 20 && !subId; page++) {
+      const res = await fetch(`${RECURRENTE_API}/subscriptions?page=${page}&items=100`, { headers: { "X-SECRET-KEY": recurrenteKey() }, cache: "no-store" });
+      if (!res.ok) throw new Error(`Recurrente respondió ${res.status} al buscar la suscripción`);
+      const list = (await res.json()) as { id: string; checkout?: { id?: string } }[];
+      subId = list.find((s) => s.checkout?.id === checkoutId)?.id ?? null;
+      if (list.length < 100) break;
+    }
+    if (!subId) throw new Error("No se encontró la suscripción en Recurrente");
+    const url = `${RECURRENTE_API}/subscriptions/${encodeURIComponent(subId)}`;
+    const headers = { "Content-Type": "application/json", "X-SECRET-KEY": recurrenteKey() };
+    // https://docs.recurrente.com/referencia-api/api-reference/subscriptions/update-subscription y cancel-subscription
+    const res =
+      at === "ahora"
+        ? await fetch(url, { method: "DELETE", headers, body: "{}" })
+        : await fetch(url, { method: "PUT", headers, body: JSON.stringify({ cancel_at: at ? at.toISOString() : "" }) });
+    if (!res.ok) throw new Error(`Recurrente respondió ${res.status}: ${(await res.text()).slice(0, 300)}`);
   },
 };
 

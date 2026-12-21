@@ -3,11 +3,13 @@
 import { refresh } from "next/cache";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { auditLog, creditUses, db, planAllowances, requestEvents, serviceRequests, subscriptions } from "@/db";
+import { auditLog, creditUses, db, payments, planAllowances, requestEvents, serviceCategories, serviceRequests, services, subscriptions } from "@/db";
+import { isLitigationCategory } from "@/db/data/rubros";
 import type { FormState } from "@/components/action-form";
 import { requireRequestAccess } from "@/lib/access";
 import { actorOf, requireStaffAction } from "@/lib/staff";
 import { periodOf } from "@/lib/subscriptions/period";
+import { stopCharges } from "@/lib/subscriptions/cancel";
 import { queueEmails } from "@/lib/email/send";
 import { templates } from "@/lib/email/templates";
 import { subscriptionPlans } from "@/db";
@@ -42,12 +44,22 @@ export async function changeSubscription(_prev: FormState, fd: FormData): Promis
         status: t.to,
         startedAt: op === "activar" ? now : sub.startedAt,
         endedAt: op === "cancelar" ? now : null,
+        ...(op === "cancelar" ? { cancelReview: false } : {}),
         notes: notes ? [sub.notes, notes].filter(Boolean).join("\n") : sub.notes,
         updatedAt: now,
       })
       .where(eq(subscriptions.id, id));
     await tx.insert(auditLog).values({ entity: "subscription", entityId: id, action: op, actor: actorOf(staff), data: { de: sub.status, a: t.to, notas: notes } });
   });
+  if (op === "cancelar") {
+    // Cancelar desde el panel también detiene los cobros en la pasarela, al momento.
+    const stop = await stopCharges(id, "ahora");
+    await db.insert(auditLog).values({ entity: "subscription", entityId: id, action: "cobros_detenidos", actor: actorOf(staff), data: { ok: stop.ok, nota: "note" in stop ? stop.note : null } });
+    if (!stop.ok) {
+      refresh();
+      return { error: "El plan quedó cancelado, pero no se pudo detener el cobro en la pasarela. Hazlo a mano en Recurrente." };
+    }
+  }
   if (op === "activar") {
     const [plan] = await db.select({ name: subscriptionPlans.name }).from(subscriptionPlans).where(eq(subscriptionPlans.id, sub.planId)).limit(1);
     await queueEmails([{ kind: "plan_activado", to: sub.contactEmail, ...templates.planActivado({ name: sub.contactName, planName: plan?.name ?? "" }) }]).catch((e) =>
@@ -81,6 +93,43 @@ export async function applyCredit(_prev: FormState, fd: FormData): Promise<FormS
     if (!a.serviceIds.includes(r.serviceId)) return "Ese crédito no cubre este servicio.";
     const [already] = await tx.select({ id: creditUses.id }).from(creditUses).where(eq(creditUses.requestId, requestId)).limit(1);
     if (already) return "Esta solicitud ya está cubierta por el plan.";
+    // Pablo (21 dic 2026): el litigio del plan se usa solo después de 3 meses pagados, y la firma lo acepta
+    // caso por caso (solo el personal de la firma puede cubrir una solicitud con el plan).
+    const [plan] = await tx.select({ priceMonthly: subscriptionPlans.priceMonthly }).from(subscriptionPlans).where(eq(subscriptionPlans.id, sub.planId)).limit(1);
+    const [cat] = await tx
+      .select({ slug: serviceCategories.slug })
+      .from(services)
+      .innerJoin(serviceCategories, eq(serviceCategories.id, services.categoryId))
+      .where(eq(services.id, r.serviceId))
+      .limit(1);
+    if (isLitigationCategory(cat?.slug)) {
+      // Meses pagados = cobros del plan pagados en esta suscripción (un pago anual cuenta como 12).
+      const pagados = await tx
+        .select({ amount: payments.amountCents })
+        .from(payments)
+        .where(and(eq(payments.subscriptionId, sub.id), eq(payments.kind, "plan"), eq(payments.status, "pagado")));
+      const mensual = plan?.priceMonthly ?? 0;
+      const meses = pagados.reduce((n, p) => n + (mensual > 0 && p.amount >= mensual * 10 ? 12 : 1), 0);
+      if (meses < 3) return `El litigio del plan se puede usar después de 3 meses pagados. Este cliente lleva ${meses}.`;
+    }
+    // Cupos anuales: se cuentan por cliente en los últimos 12 meses, con todas sus suscripciones, para que
+    // cancelar y volver a contratar no reinicie el cupo.
+    if (a.period === "año" && a.quantity != null) {
+      const [{ n }] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(creditUses)
+        .innerJoin(subscriptions, eq(subscriptions.id, creditUses.subscriptionId))
+        .innerJoin(planAllowances, eq(planAllowances.id, creditUses.allowanceId))
+        .where(
+          and(
+            eq(subscriptions.clientId, sub.clientId),
+            eq(planAllowances.period, "año"),
+            sql`${planAllowances.serviceIds} ?| array(select jsonb_array_elements_text(${JSON.stringify(a.serviceIds)}::jsonb))`,
+            sql`${creditUses.createdAt} > now() - interval '1 year'`,
+          ),
+        );
+      if (n >= a.quantity) return `Ya se usaron los ${a.quantity} créditos de "${a.name}" de los últimos 12 meses.`;
+    }
     const period = periodOf(sub.startedAt, a.period);
     if (a.quantity != null) {
       const [{ n }] = await tx
