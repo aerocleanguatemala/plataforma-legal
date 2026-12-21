@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { auditLog, creditUses, db, planAllowances, requestEvents, serviceCategories, serviceRequests, services, subscriptions } from "@/db";
+import { auditLog, creditUses, db, payments, planAllowances, requestEvents, serviceCategories, serviceRequests, services, subscriptions } from "@/db";
 import { isLitigationCategory } from "@/db/data/rubros";
 import type { FormState } from "@/components/action-form";
 import { requireRequestAccess } from "@/lib/access";
@@ -84,6 +84,7 @@ export async function applyCredit(_prev: FormState, fd: FormData): Promise<FormS
     if (already) return "Esta solicitud ya está cubierta por el plan.";
     // Pablo (21 dic 2026): el litigio del plan se usa solo después de 3 meses pagados, y la firma lo acepta
     // caso por caso (solo el personal de la firma puede cubrir una solicitud con el plan).
+    const [plan] = await tx.select({ priceMonthly: subscriptionPlans.priceMonthly }).from(subscriptionPlans).where(eq(subscriptionPlans.id, sub.planId)).limit(1);
     const [cat] = await tx
       .select({ slug: serviceCategories.slug })
       .from(services)
@@ -91,9 +92,14 @@ export async function applyCredit(_prev: FormState, fd: FormData): Promise<FormS
       .where(eq(services.id, r.serviceId))
       .limit(1);
     if (isLitigationCategory(cat?.slug)) {
-      const desde = new Date(sub.startedAt);
-      desde.setMonth(desde.getMonth() + 3);
-      if (desde > new Date()) return `El litigio del plan se puede usar después de 3 meses pagados (desde el ${desde.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" })}).`;
+      // Meses pagados = cobros del plan pagados en esta suscripción (un pago anual cuenta como 12).
+      const pagados = await tx
+        .select({ amount: payments.amountCents })
+        .from(payments)
+        .where(and(eq(payments.subscriptionId, sub.id), eq(payments.kind, "plan"), eq(payments.status, "pagado")));
+      const mensual = plan?.priceMonthly ?? 0;
+      const meses = pagados.reduce((n, p) => n + (mensual > 0 && p.amount >= mensual * 10 ? 12 : 1), 0);
+      if (meses < 3) return `El litigio del plan se puede usar después de 3 meses pagados. Este cliente lleva ${meses}.`;
     }
     // Cupos anuales: se cuentan por cliente en los últimos 12 meses, con todas sus suscripciones, para que
     // cancelar y volver a contratar no reinicie el cupo.
