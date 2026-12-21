@@ -34,7 +34,7 @@ const money = (cents: number, currency: string) =>
   new Intl.NumberFormat("es-GT", { style: "currency", currency, minimumFractionDigits: 2 }).format(cents / 100);
 
 /** Textos de la cancelación de un plan, iguales en el portal y en el correo. */
-export function cancelacionTextos(p: { endsAt: string; review: boolean; pendientes: number; anual: boolean; matters: string[] }) {
+export function cancelacionTextos(p: { endsAt: string; review: boolean; extras?: string[]; pendientes: number; anual: boolean; matters: string[] }) {
   const out: string[] = [];
   if (p.anual) out.push(`Tu plan está pagado por año: sigue activo hasta el ${p.endsAt} y no se renueva. El pago anual no tiene devolución.`);
   else if (p.pendientes > 0)
@@ -44,6 +44,10 @@ export function cancelacionTextos(p: { endsAt: string; review: boolean; pendient
   else out.push(`Tu plan termina el ${p.endsAt}. Después no se te cobra nada más.`);
   if (p.review)
     out.push("Como tu plan incluye un litigio que ya trabajamos y no han pasado 12 meses, la firma revisará tu caso y te dirá por escrito cuánto queda por pagar, según los Términos. Mientras tanto, tu mensualidad se sigue cobrando.");
+  if (p.extras?.length)
+    out.push(
+      `Ya usaste estos servicios anuales del plan: ${p.extras.join("; ")}. Como cancelas antes de 12 meses, según los Términos se pagan a precio normal. La firma te dirá el monto por escrito; no se cobra nada sin que lo sepas antes.`,
+    );
   if (p.matters.length)
     out.push(
       `Al terminar tu plan el ${p.endsAt}, la firma ya no atenderá estos asuntos: ${p.matters.join("; ")}. Debes nombrar a otro abogado antes de esa fecha. Hasta entonces seguimos cuidando tus plazos. Te entregaremos tu expediente y, si hay un juicio en curso, avisaremos al tribunal.`,
@@ -86,7 +90,7 @@ export const templates = {
       label: "Abrir ficha del cliente",
       path: `/admin/clientes/${p.clientId}#suscripcion`,
     }),
-  planCancelacion: (p: { name: string; planName: string; endsAt: string; review: boolean; pendientes: number; anual: boolean; matters: string[] }) =>
+  planCancelacion: (p: { name: string; planName: string; endsAt: string; review: boolean; extras: string[]; pendientes: number; anual: boolean; matters: string[] }) =>
     compose(
       `Recibimos tu solicitud para cancelar el plan ${p.planName}`,
       hola(p.name),
@@ -96,13 +100,14 @@ export const templates = {
       ],
       { label: "Ver mi plan", path: "/portal/plan" },
     ),
-  planCancelacionFirma: (p: { planName: string; clientName: string; clientId: string; endsAt: string; review: boolean; pendientes: number; anual: boolean; matters: string[]; chargesStopped: boolean }) =>
+  planCancelacionFirma: (p: { planName: string; clientName: string; clientId: string; endsAt: string; review: boolean; extras: string[]; pendientes: number; anual: boolean; matters: string[]; chargesStopped: boolean }) =>
     compose(
       `${p.clientName} pidió cancelar su plan ${p.planName}`,
       "Hola:",
       [
         `El plan termina el ${p.endsAt}${p.anual ? " (pagado por año, sin devolución)" : p.pendientes > 0 ? `; faltan ${p.pendientes} mensualidades por cobrar (aviso de 2 meses)` : ""}.`,
         ...(p.review ? ["Tiene litigio trabajado antes de los 12 meses. Revisa el caso y dile por escrito al cliente el monto que queda, según la sección 9 de los Términos."] : []),
+        ...(p.extras.length ? [`Usó cupos anuales antes de 12 meses: ${p.extras.join("; ")}. Según los Términos se pagan a precio normal: dile por escrito al cliente el monto.`] : []),
         ...(p.matters.length ? [`Asuntos abiertos que la firma deja de atender en esa fecha (el cliente aceptó el aviso): ${p.matters.join("; ")}. Antes de esa fecha: avisar al tribunal y entregar el expediente. El sistema no cierra estos asuntos: quedan abiertos en el panel hasta que un abogado los cierre.`] : []),
         ...(p.chargesStopped ? [] : ["OJO: no se pudo programar el fin del cobro en la pasarela. Hazlo a mano en Recurrente."]),
       ],
