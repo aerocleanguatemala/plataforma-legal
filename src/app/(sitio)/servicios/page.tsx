@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCatalog } from "@/lib/catalog";
+import { ServiceSearch } from "@/components/service-search";
 import { RubroGrid } from "@/components/rubro-grid";
 
 export const metadata: Metadata = { title: "Servicios" };
@@ -14,6 +15,7 @@ export default async function ServiciosPage() {
       <p className="mt-3 max-w-2xl text-ink-soft">
         {total} servicios en {catalog.length} áreas. Elige un área para ver qué incluye cada servicio, cuánto tarda y cuánto cuesta.
       </p>
+      <ServiceSearch className="mt-6 max-w-2xl" />
       <div className="mt-8">
         <RubroGrid rubros={catalog} />
       </div>
