@@ -10,8 +10,8 @@
  */
 
 export const LEGAL_DRAFT = true;
-export const TERMS_VERSION = "borrador-2026-12-21";
-export const PRIVACY_VERSION = "borrador-2026-12-21";
+export const TERMS_VERSION = "borrador-2026-12-21b";
+export const PRIVACY_VERSION = "borrador-2026-12-21b";
 export const LEGAL_UPDATED = "21 de diciembre de 2026";
 
 export type LegalSection = {
@@ -84,7 +84,7 @@ export const TERMINOS: LegalDoc = {
         "Si al revisar tu caso resulta más complejo que lo que indicaste (más partes, más páginas, más bienes, urgencia), te avisamos y te pedimos autorización antes de cobrar cualquier diferencia.",
       ],
       pending:
-        "Confirmar cómo se cobran los costos oficiales: hoy el sitio dice \"al costo, con su comprobante\". Definir si la firma los adelanta o si se pide un depósito antes de pagarlos.",
+        "Confirmar cómo se cobran los costos oficiales: hoy el sitio dice \"al costo, con su comprobante\". Definir si la firma los adelanta o si se pide un depósito antes de pagarlos. Revisar que los honorarios de servicios de abogado (no notariales) no queden por debajo del arancel (Decreto 111-96, artículo 1).",
     },
     {
       id: "pagos",
@@ -131,7 +131,7 @@ export const TERMINOS: LegalDoc = {
       list: [
         "Los planes que incluyen litigio tienen una permanencia mínima de 12 meses.",
         "Si cancelas un plan con litigio antes de los 12 meses, o dejas de pagarlo, pagas lo que sea menor: el litigio ya trabajado, según la etapa en que vaya, o las mensualidades que faltan para completar los 12 meses.",
-        "Si ese monto no se paga, la firma renuncia al patrocinio del caso y te entrega el expediente, avisándote a ti y al tribunal.",
+        "Si ese monto no se paga, la firma puede renunciar al patrocinio del caso. Te avisa con anticipación razonable para que puedas nombrar a otro abogado, te entrega el expediente y avisa al tribunal, sin dejarte sin defensa.",
         "Si un cobro mensual no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan hasta que pagues. Mientras tanto cuidamos los plazos de tus procesos, para no dejarte sin defensa de un día para otro.",
         "Los planes sin litigio tienen la permanencia mínima que indica su página. Después puedes cancelar cuando quieras, con aviso antes del siguiente cobro, y el plan sigue activo hasta el final del período ya pagado.",
       ],
@@ -164,14 +164,20 @@ export const TERMINOS: LegalDoc = {
     },
     {
       id: "confidencialidad",
-      title: "12. Confidencialidad",
-      body: [
-        "Para atender tu caso nos compartirás información confidencial y datos personales, tuyos y a veces de terceros (socios, trabajadores, contrapartes). Al aceptar estos términos nos autorizas a usar esa información para prestarte el servicio, como lo explica la Política de privacidad. Si compartes datos de otras personas, confirmas que tienes su autorización o un motivo legítimo para hacerlo.",
-        "Todo lo que nos cuentas es confidencial. Solo lo conocen el abogado asignado a tu caso y el personal que lo apoya, y solo lo usamos para prestarte el servicio. Antes de aceptar un caso revisamos que no tengamos un conflicto de interés.",
-        "La confidencialidad no impide que entreguemos información cuando la ley o una autoridad competente lo exijan.",
+      title: "12. Tus datos y la confidencialidad",
+      list: [
+        "Al usar la plataforma aceptas darnos tus datos y la información de tu caso, tuyos y a veces de terceros (socios, trabajadores, contrapartes). Si compartes datos de otras personas, confirmas que tienes su autorización o un motivo legítimo para hacerlo.",
+        "Conoces y aceptas que tus datos e información son confidenciales, y así los trataremos. Están protegidos por el secreto profesional del abogado, también después de que termine el servicio. Solo los conocen el abogado asignado y el personal que lo apoya.",
+        "Nos autorizas a usar tus datos para todo lo relacionado con los servicios que te prestamos, actuales o futuros: atender tu caso, preparar documentos, hacer trámites, darte seguimiento y ofrecerte otros servicios que te puedan servir. Puedes pedirnos en cualquier momento que no te enviemos ofertas.",
+        "Nunca usamos tus datos para fines ajenos a tus servicios y no los vendemos.",
+        "La confidencialidad tiene las excepciones que establece la ley. Por ejemplo, cuando lo ordena un juez o una autoridad competente, cuando aplican las obligaciones de prevención de lavado de dinero, o cuando un dato debe constar en un registro público para hacer tu trámite, como una escritura o una inscripción.",
+        "Puedes retirar tus datos cuando quieras: pide que los eliminemos desde tu cuenta o por los medios de contacto. Si los datos son necesarios para un servicio en curso, retirarlos significa que no podremos continuar con ese servicio.",
+        "Podemos eliminar de la plataforma tus datos y documentos sin previo aviso, por ejemplo cuando el servicio terminó o la cuenta está inactiva. Conservamos lo que la ley nos obliga a guardar y lo de un asunto en curso. Por eso te recomendamos guardar tu propia copia de los documentos que te entregamos.",
+        "Antes de aceptar un caso revisamos que no tengamos un conflicto de interés.",
       ],
+      body: [],
       pending:
-        "Revisar el alcance del secreto profesional y las excepciones legales aplicables.",
+        "Definir cuánto tiempo se conservan los datos después de terminar un servicio y cuándo se considera inactiva una cuenta. Confirmar qué obligaciones del Decreto 15-2026 aplican a la firma (debida diligencia y conservación de registros).",
     },
     {
       id: "responsabilidad",
@@ -259,16 +265,17 @@ export const PRIVACIDAD: LegalDoc = {
       id: "para-que",
       title: "3. Para qué los usamos",
       list: [
-        "Prestarte el servicio que pediste: revisar tu caso, preparar documentos, hacer trámites y representarte.",
+        "Prestarte los servicios que nos pidas, ahora o en el futuro: revisar tu caso, preparar documentos, hacer trámites y representarte.",
         "Revisar que no tengamos conflicto de interés antes de aceptar tu caso.",
         "Cobrar, emitir facturas y llevar la contabilidad.",
         "Enviarte avisos sobre tu trámite, tu plan y tu cuenta.",
         "Cumplir obligaciones legales, incluidas las de identificación del cliente.",
+        "Ofrecerte otros servicios relacionados con tu caso o tu empresa. Puedes pedir que no te enviemos ofertas.",
         "Mejorar la plataforma con datos agregados que no te identifican.",
       ],
       body: [
         "Al aceptar esta política autorizas estos usos. Los necesarios para prestarte el servicio no se pueden quitar mientras el servicio siga activo.",
-        "No vendemos tus datos. No te enviaremos publicidad sin tu permiso.",
+        "Tus datos son confidenciales y están protegidos por el secreto profesional. No los usamos para fines ajenos a tus servicios ni los vendemos.",
       ],
     },
     {
@@ -301,7 +308,7 @@ export const PRIVACIDAD: LegalDoc = {
       id: "plazos",
       title: "6. Cuánto tiempo los guardamos",
       body: [
-        "Guardamos tus datos mientras tengas la cuenta activa y, después, el tiempo que exijan las obligaciones legales, fiscales y profesionales de la firma.",
+        "Guardamos tus datos mientras tengas la cuenta activa o un servicio en curso. Después podemos eliminarlos de la plataforma sin previo aviso, salvo lo que debamos conservar por obligaciones legales, fiscales o profesionales, como los documentos notariales y la facturación.",
       ],
       pending:
         "Definir los plazos de conservación (por ejemplo, de expedientes, documentos notariales y facturación).",
@@ -310,8 +317,8 @@ export const PRIVACIDAD: LegalDoc = {
       id: "derechos",
       title: "7. Tus derechos",
       body: [
-        "Puedes pedirnos ver tus datos, corregirlos, actualizarlos o eliminarlos, y retirar tu consentimiento para usos que no sean necesarios para el servicio. Atendemos tu pedido en un plazo razonable.",
-        "Algunos datos no se pueden eliminar mientras haya un trámite en curso o mientras la ley nos obligue a guardarlos. Si es así, te lo explicamos.",
+        "Puedes pedirnos ver tus datos, corregirlos, actualizarlos o retirarlos cuando quieras, y pedir que no te enviemos ofertas. Atendemos tu pedido en un plazo razonable.",
+        "Si retiras datos necesarios para un servicio en curso, no podremos continuarlo. Algunos datos no se pueden eliminar porque la ley nos obliga a guardarlos o porque ya constan en un registro público. Si es así, te lo explicamos.",
       ],
       pending: "Definir el plazo de respuesta y el canal para estos pedidos, y validar el marco legal aplicable en Guatemala.",
     },
