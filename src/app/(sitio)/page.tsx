@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BrandMark } from "@/components/brand-mark";
 import { BRAND } from "@/lib/brand";
 import { TrustNote } from "@/components/trust-note";
 import { RubroGrid } from "@/components/rubro-grid";
@@ -31,12 +30,11 @@ export default async function Home() {
   const [catalog, needs, planList] = await Promise.all([getCatalog(), getNeeds(), plans()]);
   return (
     <>
-      {/* Portada: la pared de nogal con el isotipo dorado y el nombre en tamaño moderado (Pablo, 13 dic). */}
+      {/* Portada: la pared de nogal con solo el nombre y "Servicios legales", sin isotipo (Pablo, 21 dic). */}
       <section className="tx-madera relative overflow-hidden text-white">
         <div className="relative mx-auto grid min-h-[340px] max-w-6xl place-items-center px-5 py-16 sm:min-h-[420px]">
           <div className="text-center">
-            <BrandMark className="mx-auto h-16 w-16 text-gold drop-shadow-[0_0_14px_rgba(255,200,120,0.7)] sm:h-20 sm:w-20" />
-            <h1 className="mt-4 text-4xl tracking-[0.06em] text-white sm:text-5xl">{BRAND}</h1>
+            <h1 className="text-4xl tracking-[0.06em] text-white sm:text-5xl">{BRAND}</h1>
             <p className="mt-4 pl-[0.4em] text-xs uppercase tracking-[0.4em] text-gold sm:text-sm">Servicios legales</p>
           </div>
         </div>
@@ -145,8 +143,7 @@ export default async function Home() {
       {/* Cierre: la frase de la marca va al final de la página (Pablo, 13 dic). */}
       <section className="tx-madera text-white">
         <div className="mx-auto max-w-4xl px-5 py-20 text-center">
-          <BrandMark className="mx-auto h-12 w-12 text-gold" />
-          <h2 className="mt-5 text-4xl leading-tight sm:text-5xl">
+          <h2 className="text-4xl leading-tight sm:text-5xl">
             Todos tus asuntos legales, <span className="text-gold">bajo un mismo techo.</span>
           </h2>
           <Link href="/contacto" className="mt-9 inline-block rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-ink hover:brightness-110">
