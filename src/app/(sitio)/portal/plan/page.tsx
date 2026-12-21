@@ -88,7 +88,7 @@ const fecha = (d: Date) => new Date(d.getTime() - 1).toLocaleDateString("es-GT",
 async function CancelSection({ planSlug, subId, startedAt, cancelAt, review }: { planSlug: string; subId: string; startedAt: Date | null; cancelAt: Date | null; review: boolean }) {
   const pre = await previewCancellation(subId);
   if (!pre) return null;
-  const { plan, matters } = pre;
+  const { plan, matters, extras, litigationWorked } = pre;
   const asuntos = matters.map((m) => `${m.reference} · ${m.serviceName}`);
   if (cancelAt) {
     const pendientes = pendingCharges(startedAt, cancelAt);
@@ -96,7 +96,7 @@ async function CancelSection({ planSlug, subId, startedAt, cancelAt, review }: {
     return (
       <section id="cancelar" className="mt-6 space-y-2 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-900">
         <p className="font-medium">Pediste cancelar tu plan.</p>
-        {cancelacionTextos({ endsAt: fecha(cancelAt), review, pendientes: anual ? 0 : pendientes, anual, matters: asuntos }).map((t) => <p key={t}>{t}</p>)}
+        {cancelacionTextos({ endsAt: fecha(cancelAt), review: review && litigationWorked, extras: review ? extras : [], pendientes: anual ? 0 : pendientes, anual, matters: asuntos }).map((t) => <p key={t}>{t}</p>)}
         <ActionForm action={keepMyPlan} submitLabel="Mantener mi plan" pendingLabel="Un momento…" buttonClassName="rounded-lg border border-amber-400 bg-white px-4 py-2 font-medium hover:bg-amber-100">
           <input type="hidden" name="id" value={subId} />
         </ActionForm>
@@ -110,7 +110,7 @@ async function CancelSection({ planSlug, subId, startedAt, cancelAt, review }: {
         {plan.kind === "inmediata" ? (
           <p>Tu plan todavía no está pagado. Si lo cancelas, se cierra hoy y no se cobra nada.</p>
         ) : (
-          cancelacionTextos({ endsAt: fecha(plan.endsAt), review: plan.revision, pendientes: plan.pendientes, anual: plan.anual, matters: [] }).map((t) => <p key={t}>{t}</p>)
+          cancelacionTextos({ endsAt: fecha(plan.endsAt), review: plan.revision && litigationWorked, extras, pendientes: plan.pendientes, anual: plan.anual, matters: [] }).map((t) => <p key={t}>{t}</p>)
         )}
         <p>Puedes arrepentirte antes de esa fecha. Detalle en los <Link href={planTermsHref(planSlug)} className="font-medium text-brand underline">Términos y condiciones</Link>.</p>
       </div>

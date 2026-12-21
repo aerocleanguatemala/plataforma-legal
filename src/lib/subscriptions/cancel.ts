@@ -26,7 +26,7 @@ export type CancelPlan =
       pendientes: number;
       /** Pagado por año: sin devolución y sin más cobros. */
       anual: boolean;
-      /** Litigio trabajado antes de 12 meses: la firma revisa el monto pendiente. */
+      /** Litigio trabajado, o marca o sociedad usadas, antes de 12 meses: la firma revisa el monto pendiente. */
       revision: boolean;
     };
 
@@ -38,13 +38,15 @@ export function cancellationPlan(p: {
   startedAt: Date | null;
   planHasLitigation: boolean;
   litigationWorked: boolean;
+  /** Usó cupos anuales de marca o sociedad: si cancela antes de 12 meses, los paga a precio normal (lo dice la firma). */
+  annualExtrasUsed?: boolean;
   annual?: boolean;
   now?: Date;
 }): CancelPlan {
   const now = p.now ?? new Date();
   if (p.status === "solicitada" || !p.startedAt) return { kind: "inmediata" };
   let period = currentPeriod(p.startedAt, now);
-  const revision = p.planHasLitigation && p.litigationWorked && period.number <= 12;
+  const revision = ((p.planHasLitigation && p.litigationWorked) || !!p.annualExtrasUsed) && period.number <= 12;
   if (p.annual) return { kind: "programada", endsAt: currentYear(p.startedAt, now).end, pendientes: 0, anual: true, revision };
   const aviso = new Date(now);
   aviso.setMonth(aviso.getMonth() + MESES_DE_AVISO);
@@ -76,7 +78,22 @@ async function litigationFacts(subId: string, planId: string) {
         .where(and(eq(creditUses.subscriptionId, subId), inArray(creditUses.allowanceId, litAllowances)))
         .limit(1)
     : [];
-  return { planHasLitigation: litAllowances.length > 0, litigationWorked: used.length > 0 };
+  // Cupos anuales que no son litigio (marca, sociedad) ya usados en esta suscripción.
+  const extraIds = allowances.filter((a) => a.period === "año" && !litAllowances.includes(a.id)).map((a) => a.id);
+  const extras = extraIds.length
+    ? await db
+        .select({ name: planAllowances.name, reference: serviceRequests.reference })
+        .from(creditUses)
+        .innerJoin(planAllowances, eq(planAllowances.id, creditUses.allowanceId))
+        .innerJoin(serviceRequests, eq(serviceRequests.id, creditUses.requestId))
+        .where(and(eq(creditUses.subscriptionId, subId), inArray(creditUses.allowanceId, extraIds)))
+    : [];
+  return {
+    planHasLitigation: litAllowances.length > 0,
+    litigationWorked: used.length > 0,
+    annualExtrasUsed: extras.length > 0,
+    extras: extras.map((e) => `${e.reference} · ${e.name.replace(/ \(gastos aparte\)$/, "")}`),
+  };
 }
 
 /** Pagado por año: el último cobro del plan pagado cubre 10 mensualidades o más (2 meses gratis). */
@@ -145,13 +162,15 @@ export async function previewCancellation(subId: string) {
   const [sub] = await db.select().from(subscriptions).where(eq(subscriptions.id, subId)).limit(1);
   if (!sub) return null;
   const [facts, annual, matters] = await Promise.all([litigationFacts(sub.id, sub.planId), paidAnnually(sub.id, sub.planId), openPlanMatters(sub.id)]);
-  return { sub, matters, plan: cancellationPlan({ status: sub.status, startedAt: sub.startedAt, annual, ...facts }) };
+  const { extras, ...rule } = facts;
+  const plan = cancellationPlan({ status: sub.status, startedAt: sub.startedAt, annual, ...rule });
+  return { sub, matters, plan, extras: plan.kind === "programada" && plan.revision ? extras : [], litigationWorked: facts.litigationWorked };
 }
 
 export async function requestCancellation(subId: string, actor: string, opts: { acceptedMatters?: boolean } = {}): Promise<{ error: string } | { plan: CancelPlan }> {
   const pre = await previewCancellation(subId);
   if (!pre) return { error: "No encontramos tu plan." };
-  const { sub, plan, matters } = pre;
+  const { sub, plan, matters, extras, litigationWorked } = pre;
   if (plan.kind === "programada" && matters.length > 0 && !opts.acceptedMatters) return { error: "Marca la casilla sobre tus asuntos abiertos para continuar." };
   if (sub.status === "cancelada") return { error: "Tu plan ya está cancelado." };
   if (sub.cancelAt || sub.cancelReview) return { error: "Ya pediste cancelar tu plan." };
@@ -180,7 +199,9 @@ export async function requestCancellation(subId: string, actor: string, opts: { 
       termina: endsAtIso,
       mensualidades_pendientes: plan.kind === "programada" ? plan.pendientes : 0,
       anual: plan.kind === "programada" && plan.anual,
-      revision_litigio: plan.kind === "programada" && plan.revision,
+      revision_monto: plan.kind === "programada" && plan.revision,
+      litigio_trabajado: litigationWorked,
+      cupos_anuales_usados: extras,
       asuntos_abiertos: matters.map((m) => m.reference),
       acepto_aviso_asuntos: matters.length > 0 ? !!opts.acceptedMatters : null,
       cobros_detenidos: stop.ok,
@@ -191,7 +212,8 @@ export async function requestCancellation(subId: string, actor: string, opts: { 
   const info = {
     planName,
     endsAt,
-    review: plan.kind === "programada" && plan.revision,
+    review: plan.kind === "programada" && plan.revision && litigationWorked,
+    extras,
     pendientes: plan.kind === "programada" ? plan.pendientes : 0,
     anual: plan.kind === "programada" && plan.anual,
     matters: plan.kind === "programada" ? matters.map((m) => `${m.reference} · ${m.serviceName}`) : [],
