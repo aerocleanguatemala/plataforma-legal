@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountLink } from "@/components/account-link";
+import { SearchButton } from "@/components/service-search";
 import { BRAND } from "@/lib/brand";
 import { ArcoMark } from "@/components/brand-mark";
 
-const item = "whitespace-nowrap rounded-sm px-3 py-2 text-white/75 hover:bg-white/5 hover:text-white";
+const item = "whitespace-nowrap rounded-sm px-2 py-2 text-white/75 hover:bg-white/5 hover:text-white sm:px-3";
 
 export function SiteHeader() {
   return (
     <header className="tx-madera sticky top-0 z-20 border-b border-gold/25 text-white">
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-2 px-4 sm:px-5">
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-1 px-3 sm:gap-2 sm:px-5">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <ArcoMark className="h-7 w-7 text-gold" />
           <span className="font-display text-xl tracking-[0.22em]">{BRAND}</span>
@@ -22,6 +23,7 @@ export function SiteHeader() {
           <Suspense fallback={<span className="w-[72px]" />}>
             <AccountLink className={item} />
           </Suspense>
+          <SearchButton className={item} />
           <Link href="/servicios" className="ml-1 hidden whitespace-nowrap rounded-sm bg-gold px-4 py-2 font-medium text-ink hover:bg-[#dbb977] sm:block">
             Cotizar
           </Link>
