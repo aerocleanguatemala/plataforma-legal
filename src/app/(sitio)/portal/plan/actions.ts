@@ -13,10 +13,10 @@ export async function cancelMyPlan(_prev: FormState, fd: FormData): Promise<Form
   const v = await getOpenSubscriptionForUser(user.id);
   if (!v || v.sub.id !== fd.get("id")) return { error: "No encontramos tu plan." };
   if (fd.get("confirmo") !== "si") return { error: "Marca la casilla para confirmar." };
-  const r = await requestCancellation(v.sub.id, `cliente:${user.id}`);
+  const r = await requestCancellation(v.sub.id, `cliente:${user.id}`, { acceptedMatters: fd.get("asuntos") === "si" });
   if ("error" in r) return { error: r.error };
   refresh();
-  return { ok: r.plan.kind === "revision" ? "Recibimos tu solicitud. Te escribiremos con el detalle." : "Listo. Te mandamos un correo con la fecha de fin." };
+  return { ok: "Listo. Te mandamos un correo con la fecha de fin." };
 }
 
 export async function keepMyPlan(_prev: FormState, fd: FormData): Promise<FormState> {

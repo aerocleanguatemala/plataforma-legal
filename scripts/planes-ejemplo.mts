@@ -50,6 +50,10 @@ const COMUNES = [
   "Si un pago no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan, pero cuidamos los plazos de tus juicios en curso.",
   "Lo que no uses en el mes no se acumula.",
   "Un solo plan vigente por empresa o persona (por NIT). Si necesitas más, cambias a un plan mayor.",
+  // Pablo (21 dic 2026): reglas para cancelar.
+  "Para cancelar un plan mensual se avisa con por lo menos 2 meses de anticipación; esas mensualidades se cobran.",
+  "El pago anual no tiene devolución: si cancelas, el plan sigue hasta el final del año pagado y no se renueva.",
+  "Si al cancelar tienes litigios u otros asuntos abiertos del plan, la firma deja de atenderlos cuando termina el plan y debes nombrar a otro abogado antes de esa fecha.",
 ];
 // Aprobado por Pablo (13 dic, 16:40).
 const LITIGIO_CANCELACION = [
@@ -69,7 +73,7 @@ const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: num
     slug: "arranque", name: "Arranque", sortOrder: 1, priceMonthly: 99_000,
     description: "Para emprendedores y negocios pequeños que necesitan a su abogado a mano.",
     features: ["3 documentos y 1 asesoría en línea al mes", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(9_900)],
-    restrictions: ["Permanencia mínima de 3 meses. Después puedes cancelar cuando quieras, con aviso antes de tu siguiente cobro.", "La atención y las asesorías son en línea (videollamada).", "Las actas y los nombramientos no cuentan como documento en este plan.", "No incluye registro de marca, sociedades ni litigios: se cotizan aparte.", ...COMUNES],
+    restrictions: ["Permanencia mínima de 3 meses.", "La atención y las asesorías son en línea (videollamada).", "Las actas y los nombramientos no cuentan como documento en este plan.", "No incluye registro de marca, sociedades ni litigios: se cotizan aparte.", ...COMUNES],
     allowances: [
       ["Documentos", 3, DOCUMENTOS, "mes"],
       ["Asesorías en línea (1 hora)", 1, ASESORIA, "mes"],

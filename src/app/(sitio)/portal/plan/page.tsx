@@ -1,6 +1,7 @@
 import { PlanGastosAviso } from "@/components/plan-aviso";
 import { ActionForm } from "@/components/action-form";
 import { pendingCharges, previewCancellation } from "@/lib/subscriptions/cancel";
+import { cancelacionTextos } from "@/lib/email/templates";
 import { cancelMyPlan, keepMyPlan } from "./actions";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -78,53 +79,46 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
 
 const fecha = (d: Date) => d.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" });
 
-/** Cancelar el plan: muestra la fecha de fin antes de confirmar y deja arrepentirse antes de esa fecha. */
-const cobros = (n: number) => (n === 1 ? "1 mensualidad" : `${n} mensualidades`);
-
+/** Cancelar el plan: muestra la fecha de fin y lo que implica antes de confirmar, y deja arrepentirse antes de esa fecha. */
 async function CancelSection({ subId, startedAt, cancelAt, review }: { subId: string; startedAt: Date | null; cancelAt: Date | null; review: boolean }) {
-  if (cancelAt || review) {
+  const pre = await previewCancellation(subId);
+  if (!pre) return null;
+  const { plan, matters } = pre;
+  const asuntos = matters.map((m) => `${m.reference} · ${m.serviceName}`);
+  if (cancelAt) {
+    const pendientes = pendingCharges(startedAt, cancelAt);
+    const anual = plan.kind === "programada" && plan.anual;
     return (
-      <section id="cancelar" className="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-900">
-        {cancelAt ? (
-          pendingCharges(startedAt, cancelAt) > 0 ? (
-            <p><span className="font-medium">Pediste cancelar tu plan.</span> Termina el {fecha(cancelAt)}, por la permanencia mínima de 3 meses. Hasta esa fecha se siguen cobrando las mensualidades: falta cobrar {cobros(pendingCharges(startedAt, cancelAt))}. Después no se te cobra nada más.</p>
-          ) : (
-            <p><span className="font-medium">Pediste cancelar tu plan.</span> Termina el {fecha(cancelAt)}. Hasta ese día lo sigues usando y no se te cobra nada más.</p>
-          )
-        ) : (
-          <p><span className="font-medium">Pediste cancelar tu plan.</span> Como incluye un litigio que ya trabajamos, la firma revisará tu caso y te dirá por escrito el monto pendiente antes de cerrar el plan. Mientras tanto, tu mensualidad se sigue cobrando.</p>
-        )}
+      <section id="cancelar" className="mt-6 space-y-2 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-900">
+        <p className="font-medium">Pediste cancelar tu plan.</p>
+        {cancelacionTextos({ endsAt: fecha(cancelAt), review, pendientes: anual ? 0 : pendientes, anual, matters: asuntos }).map((t) => <p key={t}>{t}</p>)}
         <ActionForm action={keepMyPlan} submitLabel="Mantener mi plan" pendingLabel="Un momento…" buttonClassName="rounded-lg border border-amber-400 bg-white px-4 py-2 font-medium hover:bg-amber-100">
           <input type="hidden" name="id" value={subId} />
         </ActionForm>
       </section>
     );
   }
-  const pre = await previewCancellation(subId);
-  if (!pre) return null;
-  const { plan } = pre;
   return (
     <details id="cancelar" className="mt-6 rounded-2xl border border-line p-6 text-sm">
       <summary className="cursor-pointer font-medium">Cancelar mi plan</summary>
       <div className="mt-3 space-y-2 text-ink-soft">
-        {plan.kind === "inmediata" && <p>Tu plan todavía no está pagado. Si lo cancelas, se cierra hoy y no se cobra nada.</p>}
-        {plan.kind === "programada" && (
-          <>
-            <p>Si cancelas, tu plan termina el <span className="font-medium text-ink">{fecha(plan.endsAt)}</span>. Hasta ese día sigues usando todo lo que incluye.</p>
-            {plan.minimo ? (
-              <p>Esa fecha incluye la permanencia mínima de 3 meses: hasta entonces se siguen cobrando las mensualidades (falta cobrar {cobros(plan.pendientes)}). Después no se te cobra nada más. Puedes arrepentirte antes de que llegue.</p>
-            ) : (
-              <p>No se te hará ningún cobro más. Puedes arrepentirte antes de esa fecha.</p>
-            )}
-          </>
+        {plan.kind === "inmediata" ? (
+          <p>Tu plan todavía no está pagado. Si lo cancelas, se cierra hoy y no se cobra nada.</p>
+        ) : (
+          cancelacionTextos({ endsAt: fecha(plan.endsAt), review: plan.revision, pendientes: plan.pendientes, anual: plan.anual, matters: [] }).map((t) => <p key={t}>{t}</p>)
         )}
-        {plan.kind === "revision" && (
-          <p>Tu plan incluye un litigio que ya trabajamos y no han pasado 12 meses. Si cancelas, según los Términos pagas lo menor entre el litigio trabajado y los meses que faltan. La firma revisará tu caso y te dirá el monto por escrito antes de cerrar el plan. Mientras revisa, tu mensualidad se sigue cobrando.</p>
-        )}
-        <p>Detalle en los <Link href="/terminos#cancelacion-planes" className="font-medium text-brand underline">Términos y condiciones</Link>.</p>
+        <p>Puedes arrepentirte antes de esa fecha. Detalle en los <Link href="/terminos#cancelacion-planes" className="font-medium text-brand underline">Términos y condiciones</Link>.</p>
       </div>
-      <ActionForm action={cancelMyPlan} submitLabel="Sí, cancelar mi plan" pendingLabel="Cancelando…" className="mt-4" buttonClassName="rounded-lg bg-red-700 px-4 py-2 font-medium text-white hover:bg-red-800 disabled:opacity-50">
+      <ActionForm action={cancelMyPlan} submitLabel="Sí, cancelar mi plan" pendingLabel="Cancelando…" className="mt-4 space-y-3" buttonClassName="rounded-lg bg-red-700 px-4 py-2 font-medium text-white hover:bg-red-800 disabled:opacity-50">
         <input type="hidden" name="id" value={subId} />
+        {plan.kind === "programada" && asuntos.length > 0 && (
+          <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-900 ring-1 ring-red-200">
+            <p className="font-medium">Tienes asuntos abiertos con nuestros abogados:</p>
+            <ul className="mt-1 list-inside list-disc">{asuntos.map((a) => <li key={a}>{a}</li>)}</ul>
+            <p className="mt-2">Al terminar tu plan el {fecha(plan.endsAt)}, la firma ya no atenderá estos asuntos. Debes nombrar a otro abogado antes de esa fecha. Hasta entonces seguimos cuidando tus plazos. Te entregaremos tu expediente y, si hay un juicio en curso, avisaremos al tribunal.</p>
+            <label className="mt-2 flex items-start gap-2"><input type="checkbox" name="asuntos" value="si" required className="mt-1" /> Entiendo que la firma dejará de atender estos asuntos y que debo nombrar a otro abogado.</label>
+          </div>
+        )}
         <label className="flex items-start gap-2"><input type="checkbox" name="confirmo" value="si" required className="mt-1" /> Entiendo lo anterior y quiero cancelar mi plan.</label>
       </ActionForm>
     </details>

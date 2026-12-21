@@ -46,7 +46,7 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/plan/[id]">) {
       ) : info.due ? (
         <div className="mt-6 space-y-5">
           <p className="text-ink-soft">
-            Pagas el primer mes ahora y tu plan se activa de inmediato. Después se cobra el mismo monto cada mes a la misma tarjeta; puedes cancelar según las reglas de cancelación del plan.
+            Pagas el primer mes ahora y tu plan se activa de inmediato. Después se cobra el mismo monto cada mes a la misma tarjeta. Para cancelar se avisa con por lo menos 2 meses de anticipación y esas mensualidades se cobran (en Arranque, además, mínimo 3 meses). El pago anual no tiene devolución.
           </p>
           <PlanGastosAviso />
           <PaymentSummary lines={info.due.breakdown} total={info.due.amountCents} currency="GTQ" />
