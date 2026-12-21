@@ -129,6 +129,8 @@ const porConfirmar = (concepto: string, paga: string, fuente: SourceKey): CostLi
 
 const sinCostos = (nota: string): ServiceCosts => ({ lineas: [], nota });
 
+const POR_CONFIRMAR = sinCostos("Los costos oficiales te los confirma el abogado en el primer contacto, según tu caso (confirmar).");
+
 // ---- Por servicio ----
 
 const constitucion = (): ServiceCosts => ({
@@ -172,6 +174,7 @@ export const SERVICE_COSTS: Record<string, ServiceCosts> = {
     nota: "Una asamblea ordinaria se asienta en el libro de actas y no se inscribe.",
   },
   "resoluciones-del-organo-de-administracion": sinCostos("Se asientan en el libro de actas; no se pagan costos oficiales."),
+  "certificacion-de-punto-de-acta": sinCostos("La certificación notarial no paga costos oficiales; si se inscribe en un registro, se paga la inscripción aparte (confirmar)."),
   "mantenimiento-corporativo-anual-asamblea-anual-actas-nombramientos": sinCostos("Depende de lo que haya que inscribir ese año (por ejemplo, un nombramiento: Q 260 en total)."),
   "nombramiento-o-remocion-de-representante-legal": { lineas: nombramiento },
   "inscripcion-de-auxiliar-de-comercio-gerente-factor-agente": {
@@ -492,6 +495,23 @@ export const SERVICE_COSTS: Record<string, ServiceCosts> = {
     lineas: [...legalizacionFirmas, impuestoContrato, porConfirmar("Inscripción en el registro, si se inscribe", RPI, "rpi")],
   },
   "litigio-mercantil": litigio,
+  // Nuevos (21 dic): costos por confirmar con el abogado.
+  "cumplimiento-del-decreto-15-2026-administradores-gerentes-y-beneficiario-final": POR_CONFIRMAR,
+  "constitucion-de-asociacion-civil-ong-o-fundacion": POR_CONFIRMAR,
+  "inscripcion-como-proveedor-del-estado-rgae": POR_CONFIRMAR,
+  "registro-sanitario-o-licencia-sanitaria-mspas": POR_CONFIRMAR,
+  "queja-ante-diaco-defensa-del-consumidor": POR_CONFIRMAR,
+  "titulacion-supletoria": POR_CONFIRMAR,
+  "regimen-de-propiedad-horizontal-condominios-y-edificios": POR_CONFIRMAR,
+  "proceso-sucesorio-extrajudicial-intestado-o-testamentario-ante-notario": POR_CONFIRMAR,
+  "divorcio-voluntario-mutuo-acuerdo": POR_CONFIRMAR,
+  "pension-alimenticia-convenio-o-demanda": POR_CONFIRMAR,
+  "identificacion-de-persona-o-de-tercero-jurisdiccion-voluntaria-notarial": POR_CONFIRMAR,
+  "rectificacion-de-partida-o-asiento-en-renap": POR_CONFIRMAR,
+  "declaracion-de-union-de-hecho-ante-notario": POR_CONFIRMAR,
+  "matrimonio-civil-ante-notario": POR_CONFIRMAR,
+  "permiso-de-trabajo-para-extranjeros-mintrab-y-residencia-migracion": POR_CONFIRMAR,
+  "autorizacion-notarial-para-salida-del-pais-de-menores": POR_CONFIRMAR,
 };
 
 export function costsFor(slug: string): ServiceCosts | null {

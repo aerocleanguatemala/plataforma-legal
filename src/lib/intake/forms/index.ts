@@ -6,8 +6,9 @@ import { contratosForms } from "./contratos";
 import { contratosTipicos } from "./contratos-tipicos";
 import { litigioForms } from "./litigio";
 import { familiaLaboralForms } from "./familia-laboral";
+import { contactoAbogado } from "./contacto-abogado";
 
-export const INTAKE_FORMS: IntakeForm[] = [constitucionSociedad, ...corporativoForms, ...registrosForms, ...contratosTipicos, ...contratosForms, ...litigioForms, ...familiaLaboralForms];
+export const INTAKE_FORMS: IntakeForm[] = [constitucionSociedad, ...corporativoForms, ...registrosForms, ...contratosTipicos, ...contratosForms, ...litigioForms, ...familiaLaboralForms, contactoAbogado];
 
 /** Formulario de requisitos del servicio, si tiene uno. */
 export function formForService(slug: string): IntakeForm | null {

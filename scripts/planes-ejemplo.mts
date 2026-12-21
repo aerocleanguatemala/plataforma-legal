@@ -9,87 +9,73 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { eq, inArray } from "drizzle-orm";
 import * as schema from "../src/db/schema";
+import { TARJETA } from "../src/db/data/planes-restricciones";
 
 config({ path: ".env.local" });
 const sql = postgres(process.env.DATABASE_URL!);
 const db = drizzle(sql, { schema });
 
-const ASESORIA = ["consulta-legal-por-hora"];
-const CONTRATOS_SIMPLES = [
+// Pablo (21 dic 2026): el análisis de un conflicto ya no tiene cupo propio, usa una asesoría.
+const ASESORIA = ["consulta-legal-por-hora", "evaluacion-inicial-de-caso"];
+// Un solo cupo de documentos: contratos simples, pagarés, revisiones, cartas y legalizaciones.
+const DOCUMENTOS = [
   "acuerdo-de-confidencialidad", "contrato-individual-de-trabajo", "contrato-de-prestacion-de-servicios", "contrato-de-arrendamiento-local-oficina-o-vivienda",
   "compraventa-mercantil", "contrato-de-consignacion", "pagare", "letra-de-cambio", "reconocimiento-de-deuda",
+  "revision-de-un-contrato-existente", "carta-de-abogado-requerimiento-o-respuesta",
+  "legalizacion-de-firmas-y-actas-notariales-simples", "legalizacion-de-documentos-copias",
 ];
-const ANALISIS = ["revision-de-un-contrato-existente", "carta-de-abogado-requerimiento-o-respuesta"];
-const LEGALIZACIONES = ["legalizacion-de-firmas-y-actas-notariales-simples", "legalizacion-de-documentos-copias"];
+// Actas y nombramientos cuentan como documento solo en Pyme y Empresa.
 const CORPORATIVOS = ["acta-de-asamblea-de-accionistas", "resoluciones-del-organo-de-administracion", "nombramiento-o-remocion-de-representante-legal", "certificaciones-y-constancias-registrales"];
-const ANALISIS_CASO = ["evaluacion-inicial-de-caso"];
+const MARCA = ["registro-de-marca"];
+const SOCIEDAD = [
+  "constitucion-de-sociedad-anonima", "constitucion-de-sociedad-de-responsabilidad-limitada", "constitucion-de-sociedad-emergente-o-de-emprendimiento",
+  "modificacion-de-escritura-social-cambio-general", "cambio-de-domicilio-o-direccion", "cambio-de-denominacion-o-razon-social",
+  "ampliacion-o-cambio-de-objeto-social", "aumento-de-capital", "reduccion-de-capital",
+];
 const LITIGIO = [
   "litigio-civil", "cobro-judicial-juicio-ejecutivo", "ejecucion-de-garantia-en-la-via-de-apremio-hipoteca-o-prenda",
   "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir", "litigio-laboral",
 ];
 
-// Planes según lo que pidió la firma (12 dic). Donde dio rangos, el valor es una propuesta por validar:
-// 13 dic: Pablo aprobó Arranque Q990, Pyme Q2,500 y Empresa Q4,500 (sin IVA), con litigio incluido en Pyme y Empresa.
-// Los cupos se bajaron en proporción al precio: PROPUESTA por validar.
-const COMUNES = [
-  "Contratos simples: hasta 10 páginas, dos partes y términos estándar. Los contratos largos, con varias partes o complejos tienen costo adicional.",
-  "Cada asesoría equivale a 1 hora.",
-  "Legalizaciones de documentos de hasta 10 páginas; si es más largo, tiene costo adicional.",
-  "No trabajamos por recuperación ni por porcentaje de éxito: todo se cubre con el plan o con honorarios fijos.",
-  "El plan cubre solo honorarios y asesoría. Los gastos (registros, timbres, publicaciones, aranceles, notificaciones, impuestos y pagos a terceros) nunca están incluidos y se pagan aparte.",
-  // Días de gracia POR DECIDIR con Pablo (13 dic): se muestran 10 como propuesta.
-  "Si un pago no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan, pero cuidamos los plazos de tus juicios en curso.",
-  "Lo que no uses en el mes no se acumula.",
-];
-// Aprobado por Pablo (13 dic, 16:40).
-const LITIGIO_CANCELACION = [
-  "Permanencia mínima de 12 meses, porque el plan incluye litigio.",
-  "Si cancelas o dejas de pagar antes de tiempo, pagas el litigio ya trabajado según la etapa en que va, o los meses que faltan del plan, lo que sea menor. Si no se paga, la firma renuncia al patrocinio del caso.",
-];
-const LITIGIOS_GRANDES = "Los litigios de gran envergadura, montos muy altos o gran complejidad se cotizan aparte.";
+// Restricciones: viven en src/db/data/planes-restricciones.ts (la tarjeta muestra las 8 principales;
+// los términos de cada plan leen la lista completa de ahí).
 type A = readonly [string, number, string[], "mes" | "año"];
+// Pablo aprobó los planes completos el 21 dic 2026; precios Pyme Q2,900 y Empresa Q5,900 ("probemos así", 21 dic). Pago anual = 10 mensualidades (2 meses gratis), sin botón de cobro todavía.
+const anual = (q: number) => `Pago anual: Q${q.toLocaleString("en-US")} + IVA (2 meses gratis). Pídelo a la firma.`;
 const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: number; description: string; features: string[]; restrictions: string[]; allowances: A[] }[] = [
   {
     slug: "arranque", name: "Arranque", sortOrder: 1, priceMonthly: 99_000,
     description: "Para emprendedores y negocios pequeños que necesitan a su abogado a mano.",
-    features: ["Asesorías por videollamada", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
-    restrictions: ["Permanencia mínima de 3 meses. Después puedes cancelar cuando quieras, con aviso antes de tu siguiente cobro.", "Las asesorías son en línea (videollamada).", "No incluye litigios: el análisis de tu caso está incluido una vez al año y el juicio se cotiza aparte.", ...COMUNES],
+    features: ["3 documentos y 1 asesoría en línea al mes", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(9_900)],
+    restrictions: TARJETA.arranque,
     allowances: [
-      ["Asesorías en línea (1 hora)", 2, ASESORIA, "mes"],
-      ["Contratos simples", 1, CONTRATOS_SIMPLES, "mes"],
-      ["Análisis o revisión de documentos", 1, ANALISIS, "mes"],
-      ["Legalizaciones de firmas o documentos", 3, LEGALIZACIONES, "mes"],
-      ["Análisis de un conflicto", 1, ANALISIS_CASO, "año"],
+      ["Documentos", 3, DOCUMENTOS, "mes"],
+      ["Asesorías en línea (1 hora)", 1, ASESORIA, "mes"],
     ],
   },
   {
-    slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 250_000,
+    slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 290_000,
     description: "Para pequeñas y medianas empresas con contratos y trámites todos los meses.",
-    features: ["Asesorías virtuales; pueden ser presenciales según disponibilidad", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
-    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye 1 litigio al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, ...LITIGIO_CANCELACION, ...COMUNES],
+    features: ["6 documentos y 3 asesorías en línea al mes", "1 registro de marca y 1 litigio sencillo al año (gastos aparte)", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(29_000)],
+    restrictions: TARJETA.pyme,
     allowances: [
-      ["Asesorías (1 hora)", 3, ASESORIA, "mes"],
-      ["Contratos simples", 2, CONTRATOS_SIMPLES, "mes"],
-      ["Análisis o revisión de documentos", 2, ANALISIS, "mes"],
-      ["Legalizaciones de firmas o documentos", 5, LEGALIZACIONES, "mes"],
-      ["Documentos corporativos (actas, nombramientos)", 1, CORPORATIVOS, "mes"],
-      ["Análisis de un conflicto", 1, ANALISIS_CASO, "mes"],
-      ["Litigio", 1, LITIGIO, "año"],
+      ["Documentos (incluye actas y nombramientos)", 6, [...DOCUMENTOS, ...CORPORATIVOS], "mes"],
+      ["Asesorías en línea (1 hora)", 3, ASESORIA, "mes"],
+      ["Registro de marca (gastos aparte)", 1, MARCA, "año"],
+      ["Litigio (gastos aparte)", 1, LITIGIO, "año"],
     ],
   },
   {
-    slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 450_000,
+    slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 590_000,
     description: "Para empresas con operación constante que quieren un departamento legal externo.",
-    features: ["5 asesorías al mes, presenciales o virtuales", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas"],
-    restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye hasta 2 litigios al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, ...LITIGIO_CANCELACION, ...COMUNES],
+    features: ["10 documentos y 5 asesorías al mes", "Hasta 2 de tus 5 asesorías del mes pueden ser presenciales", "2 registros de marca, 1 sociedad y 2 litigios sencillos al año (gastos aparte)", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(59_000)],
+    restrictions: TARJETA.empresa,
     allowances: [
-      ["Asesorías (1 hora)", 5, ASESORIA, "mes"],
-      ["Contratos simples", 4, CONTRATOS_SIMPLES, "mes"],
-      ["Análisis o revisión de documentos", 3, ANALISIS, "mes"],
-      ["Legalizaciones de firmas o documentos", 8, LEGALIZACIONES, "mes"],
-      ["Documentos corporativos (actas, nombramientos)", 2, CORPORATIVOS, "mes"],
-      ["Asesoría o análisis de un conflicto", 2, ANALISIS_CASO, "mes"],
-      ["Litigios", 2, LITIGIO, "año"],
+      ["Documentos (incluye actas y nombramientos)", 10, [...DOCUMENTOS, ...CORPORATIVOS], "mes"],
+      ["Asesorías (1 hora), en línea o presenciales", 5, ASESORIA, "mes"],
+      ["Registro de marca (gastos aparte)", 2, MARCA, "año"],
+      ["Constitución o modificación de sociedad (gastos aparte)", 1, SOCIEDAD, "año"],
+      ["Litigios (gastos aparte)", 2, LITIGIO, "año"],
     ],
   },
 ];
@@ -126,11 +112,20 @@ for (const p of PLANES) {
   const current = await db.select().from(schema.planAllowances).where(eq(schema.planAllowances.planId, existing.id));
   const byName = new Map(current.map((a) => [a.name, a]));
   // Nombres anteriores que cambiaron (para no perder el historial de uso).
+  const ases = p.slug === "empresa" ? "Asesorías (1 hora), en línea o presenciales" : "Asesorías en línea (1 hora)";
+  const docs = p.slug === "arranque" ? "Documentos" : "Documentos (incluye actas y nombramientos)";
   const RENAMED: Record<string, string> = {
-    "Consultas legales (1 hora)": p.slug === "arranque" ? "Asesorías en línea (1 hora)" : "Asesorías (1 hora)",
-    "Reuniones de asesoría en línea (1 hora)": "Asesorías en línea (1 hora)",
-    "Reuniones de asesoría (1 hora)": "Asesorías (1 hora)",
-    "Contratos y documentos sencillos": "Contratos simples",
+    "Consultas legales (1 hora)": ases,
+    "Reuniones de asesoría en línea (1 hora)": ases,
+    "Reuniones de asesoría (1 hora)": ases,
+    "Asesorías (1 hora)": ases,
+    "Asesorías en línea (1 hora)": ases,
+    "Contratos y documentos sencillos": docs,
+    "Contratos simples": docs,
+    "Registro de marca": "Registro de marca (gastos aparte)",
+    "Constitución o modificación de sociedad": "Constitución o modificación de sociedad (gastos aparte)",
+    Litigio: "Litigio (gastos aparte)",
+    Litigios: "Litigios (gastos aparte)",
   };
   for (const [oldName, newName] of Object.entries(RENAMED)) {
     const a = byName.get(oldName);

@@ -8,6 +8,7 @@ import { SubscribeForm } from "@/components/subscribe-form";
 import { formatMoney } from "@/lib/quote/engine";
 import { requireUser } from "@/lib/session";
 import { getPlan } from "@/lib/subscriptions/data";
+import { planTermsHref } from "@/lib/subscriptions/terms-link";
 
 export const metadata: Metadata = { title: "Pedir un plan", robots: { index: false } };
 
@@ -48,6 +49,9 @@ async function Subscribe({ params }: PageProps<"/planes/[slug]">) {
           </ul>
         </div>
       )}
+      <p className="mt-3 text-sm">
+        <Link href={planTermsHref(plan.slug)} className="font-medium text-brand underline">Términos y condiciones del plan {plan.name}</Link>
+      </p>
       <SubscribeForm planId={plan.id} name={user.name} email={user.email} />
     </>
   );

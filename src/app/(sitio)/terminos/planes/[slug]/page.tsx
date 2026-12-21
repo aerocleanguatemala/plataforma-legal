@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LegalDocPage } from "@/components/legal-doc";
 import { LEGAL_DRAFT } from "@/lib/legal/documentos";
-import { planTerms } from "@/lib/legal/planes";
+import { hasPlanTerms, planTerms } from "@/lib/legal/planes";
 import { getPlan } from "@/lib/subscriptions/data";
 
 export const metadata: Metadata = { title: "Términos del plan", robots: LEGAL_DRAFT ? { index: false } : undefined };
@@ -19,7 +19,7 @@ export default function Page(props: PageProps<"/terminos/planes/[slug]">) {
 async function PlanTerms({ params }: PageProps<"/terminos/planes/[slug]">) {
   const { slug } = await params;
   const plan = await getPlan({ slug });
-  if (!plan || !plan.active) notFound();
-  const doc = planTerms(plan, plan.allowances);
+  if (!plan || !plan.active || !hasPlanTerms(plan.slug)) notFound();
+  const doc = planTerms({ ...plan, slug: plan.slug }, plan.allowances);
   return <LegalDocPage doc={doc} other={{ href: "/terminos", label: "Términos y condiciones generales" }} />;
 }

@@ -117,7 +117,7 @@ export default async function Home() {
                       </li>
                     ))}
                   </ul>
-                  {p.restrictions.length > 0 && <p className="mt-3 text-xs text-white/55">Aplican restricciones.</p>}
+                  <p className="mt-3 text-xs text-white/55">Gastos no incluidos.{p.restrictions.length > 0 && " Aplican restricciones."}</p>
                   <div className="mt-auto pt-7">
                     <Link href={`/planes/${p.slug}`} className={`block text-center ${gold}`}>Ver el plan</Link>
                   </div>

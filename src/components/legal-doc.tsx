@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LEGAL_DRAFT, LEGAL_UPDATED, type LegalDoc } from "@/lib/legal/documentos";
-import { planTermsHref } from "@/lib/legal/planes";
+import { planTermsHref } from "@/lib/subscriptions/terms-link";
 
 /** Página de un documento legal (términos o privacidad) con índice y, en borrador, los puntos por decidir. */
 export function LegalDocPage({ doc, other }: { doc: LegalDoc; other: { href: string; label: string } }) {

@@ -157,7 +157,7 @@ export function QuoteForm({
                 <p className="mt-2 text-xs text-ink-soft">Responde las preguntas para ver tu precio.</p>
               )}
               <p className="mt-3 text-xs leading-relaxed text-ink-soft">
-                Los costos oficiales (timbres, registros, tasas) se pagan aparte, al costo. Están en la sección "Lo que pagas".
+                Los costos oficiales (timbres, registros, tasas) se pagan aparte, al costo. Están en la sección «Lo que pagas».
               </p>
               {pricing.indicativeNote && (
                 <p className="mt-2 rounded-lg bg-white px-3 py-2 text-xs leading-relaxed text-ink ring-1 ring-line">{pricing.indicativeNote}</p>
@@ -201,7 +201,7 @@ export function QuoteForm({
           </button>
           <p className="mt-2 text-center text-xs text-ink-soft">
             {priceConfirmed && quote.status === "priced"
-              ? "Primero llenas tus datos y luego pagas con tarjeta: el 100 % de una vez o en cuotas con tu tarjeta de crédito."
+              ? "No pagas nada todavía. Llenas tus datos, un abogado te contacta en menos de 24 horas para confirmar tu caso y después pagas con tarjeta (de una vez o en cuotas)."
               : "No se te cobra nada todavía. Si aceptas la propuesta, pagas con tarjeta desde tu portal."}
           </p>
         </div>

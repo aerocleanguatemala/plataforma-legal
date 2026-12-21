@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/session";
 import { PaymentSummary, CardLogos } from "@/components/payment-summary";
 import { PayButton } from "@/components/pay-button";
 import { payPlan } from "../../actions";
+import { planTermsHref } from "@/lib/subscriptions/terms-link";
 
 export const metadata: Metadata = { title: "Pagar plan", robots: { index: false } };
 
@@ -47,7 +48,8 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/plan/[id]">) {
       ) : info.due ? (
         <div className="mt-6 space-y-5">
           <p className="text-ink-soft">
-            Pagas el primer mes ahora y tu plan se activa de inmediato. Después se cobra el mismo monto cada mes a la misma tarjeta; puedes cancelar según las reglas de cancelación del plan.
+            Pagas el primer mes ahora y tu plan se activa de inmediato. Después se cobra el mismo monto cada mes a la misma tarjeta. Para cancelar se avisa con por lo menos 2 meses de anticipación y esas mensualidades se cobran (en Arranque, además, mínimo 3 meses). El pago anual no tiene devolución.{" "}
+            <Link href={planTermsHref(info.plan.slug)} className="font-medium text-brand underline">Términos y condiciones del plan {info.plan.name}</Link>.
           </p>
           <PlanGastosAviso />
           <PlanCancelacionAviso />

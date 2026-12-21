@@ -6,6 +6,7 @@ Corporativo y societario	Constitución de sociedades	Consulta y reserva de nombr
 Corporativo y societario	Constitución de sociedades	Inscripción de sucursal de sociedad extranjera	Evaluar	Personalizado	8000	20000	Tasas, traducciones, apostillas	1 a 3 meses	Sí	Sí
 Corporativo y societario	Asambleas y actas	Acta de asamblea de accionistas	MVP	Fijo	1000	2500	Ninguno, salvo certificación o inscripción	3 a 5 días hábiles	Depende	Depende
 Corporativo y societario	Asambleas y actas	Resoluciones del órgano de administración	MVP	Fijo	800	2000	Ninguno	2 a 4 días hábiles	Depende	No
+Corporativo y societario	Asambleas y actas	Certificación de punto de acta	Nuevo	Personalizado			Ninguno, salvo legalización o inscripción	A definir con el abogado	Sí	Depende
 Corporativo y societario	Asambleas y actas	Mantenimiento corporativo anual (asamblea anual, actas, nombramientos)	MVP	Fijo	3000	6000	Según inscripciones	Anual	Depende	Depende
 Corporativo y societario	Representantes y nombramientos	Nombramiento o remoción de representante legal	MVP	Fijo	1500	3000	Tasas registrales	1 a 3 semanas	Por validar	Sí
 Corporativo y societario	Representantes y nombramientos	Inscripción de auxiliar de comercio (gerente, factor, agente)	Fase 2	Fijo	800	1500	Tasa del registro	1 a 2 semanas	Depende	Sí
@@ -14,6 +15,7 @@ Corporativo y societario	Acciones, capital y socios	Emisión de títulos de acci
 Corporativo y societario	Acciones, capital y socios	Aportación de bienes a una sociedad	MVP	Variable	3500	8000	Tasas registrales, timbres; avalúo si aplica	2 a 4 semanas	Sí	Sí
 Corporativo y societario	Acciones, capital y socios	Acuerdo de accionistas	Nuevo	Personalizado			Ninguno	A definir con el abogado	No	No
 Corporativo y societario	Acciones, capital y socios	Actualización de datos de accionistas	Nuevo	Personalizado			Aviso al Registro Mercantil (por definir)	A definir con el abogado	Por validar	Sí
+Corporativo y societario	Acciones, capital y socios	Cumplimiento del Decreto 15-2026 (administradores, gerentes y beneficiario final)	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	Sí	Sí
 Corporativo y societario	Cambios a la sociedad	Modificación de escritura social (cambio general)	MVP	Variable	3500	8000	Tasas registrales, timbres	2 a 5 semanas	Sí	Sí
 Corporativo y societario	Cambios a la sociedad	Cambio de domicilio o dirección	MVP	Fijo	2500	4000	Tasas registrales, timbres	2 a 4 semanas	Sí	Sí
 Corporativo y societario	Cambios a la sociedad	Cambio de denominación o razón social	Fase 2	Variable	3500	6000	Tasas registrales, timbres, publicación	3 a 6 semanas	Sí	Sí
@@ -35,6 +37,10 @@ Corporativo y societario	Empresa individual y SAT	Cambio de domicilio fiscal	Fas
 Corporativo y societario	Empresa individual y SAT	Habilitación de libros contables en la SAT	Nuevo	Fijo	300	800	Según la SAT	1 a 5 días hábiles	No	Sí
 Corporativo y societario	Reestructuración y cierre	Fusión, escisión o transformación	Evaluar	Personalizado	25000		Variables	Meses	Sí	Sí
 Corporativo y societario	Reestructuración y cierre	Disolución y liquidación	Fase 2	Personalizado	10000	30000	Tasas registrales, publicaciones, gastos fiscales	3 a 9 meses	Sí	Sí
+Corporativo y societario	Asociaciones y fundaciones	Constitución de asociación civil, ONG o fundación	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	Sí	Sí
+Corporativo y societario	Trámites con el Estado	Inscripción como proveedor del Estado (RGAE)	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	No	Sí
+Corporativo y societario	Trámites con el Estado	Registro sanitario o licencia sanitaria (MSPAS)	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	No	Sí
+Corporativo y societario	Trámites con el Estado	Queja ante DIACO (defensa del consumidor)	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	No	No
 Corporativo transaccional	Inversiones y adquisiciones	Carta de intención (LOI) o term sheet	Nuevo	Personalizado			Ninguno	A definir con el abogado	No	No
 Corporativo transaccional	Inversiones y adquisiciones	Due diligence legal (revisión antes de comprar o invertir)	Fase 2	Personalizado	10000	40000	Certificaciones registrales	2 a 4 semanas	No	No
 Corporativo transaccional	Inversiones y adquisiciones	Contrato de compraventa de acciones o de una empresa	Fase 2	Personalizado	8000	30000	Timbres	2 a 4 semanas	Sí	No
@@ -66,6 +72,8 @@ Contratos civiles y familia	Inmuebles	Contrato de arrendamiento (local, oficina 
 Contratos civiles y familia	Inmuebles	Usufructo, uso o habitación	Nuevo	Personalizado			Timbres e inscripción en el Registro de la Propiedad	A definir con el abogado	Sí	Sí
 Contratos civiles y familia	Inmuebles	Constitución de servidumbre	Nuevo	Personalizado			Timbres e inscripción en el Registro de la Propiedad	A definir con el abogado	Sí	Sí
 Contratos civiles y familia	Inmuebles	Desmembración o unificación de finca	Nuevo	Variable	3000	8000	Registro de la Propiedad, municipalidad y plano	1 a 3 meses	Sí	Sí
+Contratos civiles y familia	Inmuebles	Titulación supletoria	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	Sí	Sí
+Contratos civiles y familia	Inmuebles	Régimen de propiedad horizontal (condominios y edificios)	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	Sí	Sí
 Contratos civiles y familia	Vehículos y otros bienes	Compraventa de vehículo	Nuevo	Personalizado			Legalización de firmas, impuesto y traspaso en la SAT	A definir con el abogado	Sí	Sí
 Contratos civiles y familia	Vehículos y otros bienes	Comodato (préstamo de uso de un bien)	Nuevo	Personalizado			Legalización de firmas	A definir con el abogado	Depende	No
 Contratos civiles y familia	Obras y servicios	Contrato de obra	Nuevo	Personalizado			Ninguno, salvo fianzas	A definir con el abogado	Depende	No
@@ -76,6 +84,13 @@ Contratos civiles y familia	Mandatos y representación	Revocatoria de mandato	Fa
 Contratos civiles y familia	Familia y herencias	Testamento	MVP	Variable	2500	6000	Timbres; aviso al Registro de Testamentos	1 a 2 semanas	Sí	Sí
 Contratos civiles y familia	Familia y herencias	Donación	Fase 2	Variable	3000	8000	Timbres, impuestos y tasas registrales si es inmueble	2 a 4 semanas	Sí	Sí
 Contratos civiles y familia	Familia y herencias	Capitulaciones matrimoniales	Nuevo	Personalizado			Timbres; anotación en el Registro Civil (RENAP)	A definir con el abogado	Sí	Sí
+Contratos civiles y familia	Familia y herencias	Proceso sucesorio extrajudicial (intestado o testamentario) ante notario	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	Sí	Sí
+Contratos civiles y familia	Familia y herencias	Divorcio voluntario (mutuo acuerdo)	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	No	Sí
+Contratos civiles y familia	Familia y herencias	Pensión alimenticia (convenio o demanda)	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	No	No
+Contratos civiles y familia	Familia y herencias	Identificación de persona o de tercero (jurisdicción voluntaria notarial)	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	Sí	Sí
+Contratos civiles y familia	Familia y herencias	Rectificación de partida o asiento en RENAP	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	Sí	Sí
+Contratos civiles y familia	Familia y herencias	Declaración de unión de hecho ante notario	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	Sí	Sí
+Contratos civiles y familia	Familia y herencias	Matrimonio civil ante notario	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	Sí	Sí
 Contratos civiles y familia	Otros contratos civiles	Transacción o finiquito	Fase 2	Variable	2000	6000	Timbres	3 a 7 días hábiles	Depende	No
 Contratos civiles y familia	Otros contratos civiles	Cesión de derechos (hereditarios, posesorios o litigiosos)	Nuevo	Personalizado			Timbres e impuestos según el derecho que se cede	A definir con el abogado	Sí	Depende
 Contratos civiles y familia	Otros contratos civiles	Otro contrato civil	Nuevo	Personalizado			Según el contrato	A definir con el abogado	Depende	Depende
@@ -86,6 +101,7 @@ Laboral	Contratos y reglamentos	Acta administrativa laboral (llamada de atenció
 Laboral	Contratos y reglamentos	Finiquito laboral	Nuevo	Personalizado			Legalización de firmas, si se pide	A definir con el abogado	Depende	No
 Laboral	Asesoría laboral	Asesoría en terminación laboral y despidos	MVP	Variable	1500	5000		1 a 5 días	No	No
 Laboral	Asesoría laboral	Inscripción patronal en el IGSS	Nuevo	Fijo	800	2000	Según el IGSS	1 a 3 semanas	No	Sí
+Laboral	Asesoría laboral	Permiso de trabajo para extranjeros (Mintrab) y residencia (Migración)	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	No	Sí
 Marcas y propiedad intelectual	Marcas	Búsqueda de antecedentes de marca	MVP	Fijo	400	800	Tasa si aplica	2 a 5 días hábiles	No	No
 Marcas y propiedad intelectual	Marcas	Registro de marca	Evaluar	Variable	2500	5000	Tasas del registro de propiedad intelectual, publicación	Varios meses	No	Sí
 Marcas y propiedad intelectual	Marcas	Registro de nombre comercial	Fase 2	Variable	2000	4000	Tasas y publicación	Varios meses	No	Sí
@@ -134,3 +150,4 @@ Notarial	Documentos notariales	Acta notarial de hechos (presencia, notificación
 Notarial	Documentos notariales	Declaración jurada	Nuevo	Fijo	300	800	Timbres	1 a 3 días hábiles	Sí	No
 Notarial	Documentos notariales	Protocolización de documentos del extranjero	Fase 2	Variable	1000	3000	Timbres, traducción si aplica	1 a 2 semanas	Sí	No
 Notarial	Documentos notariales	Apostilla de documentos	Nuevo	Fijo	300	800	Ministerio de Relaciones Exteriores	1 a 2 semanas	No	No
+Notarial	Documentos notariales	Autorización notarial para salida del país de menores	Nuevo	Personalizado			Por confirmar con el abogado	A definir con el abogado	Sí	No
