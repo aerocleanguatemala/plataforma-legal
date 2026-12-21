@@ -62,7 +62,7 @@ const AUDIENCIAS = "Las audiencias y diligencias del litigio incluido se atiende
 const LITIGIOS_GRANDES =
   "Incluye litigios sencillos de cobro, desocupación, laborales y civiles, hasta 40 horas por litigio y hasta la sentencia de primera instancia. La firma evalúa cada caso y confirma por escrito si está incluido. Si por su valor, según el arancel, o por su complejidad supera lo que cubre el plan, te damos una cotización antes de empezar. No incluye asuntos penales, constitucionales, fiscales ni administrativos, arbitrajes ni casos con varias partes. No cubre conflictos anteriores al plan. Disponible después de 3 meses pagados.";
 type A = readonly [string, number, string[], "mes" | "año"];
-// Pablo aprobó los planes completos el 21 dic 2026. Pago anual = 10 mensualidades (2 meses gratis), sin botón de cobro todavía.
+// Pablo aprobó los planes completos el 21 dic 2026; precios Pyme Q2,900 y Empresa Q5,900 ("probemos así", 21 dic). Pago anual = 10 mensualidades (2 meses gratis), sin botón de cobro todavía.
 const anual = (q: number) => `Pago anual: Q${q.toLocaleString("en-US")} + IVA (2 meses gratis). Pídelo a la firma.`;
 const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: number; description: string; features: string[]; restrictions: string[]; allowances: A[] }[] = [
   {
@@ -76,9 +76,9 @@ const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: num
     ],
   },
   {
-    slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 250_000,
+    slug: "pyme", name: "Pyme", sortOrder: 2, priceMonthly: 290_000,
     description: "Para pequeñas y medianas empresas con contratos y trámites todos los meses.",
-    features: ["6 documentos y 3 asesorías en línea al mes", "1 registro de marca y 1 litigio sencillo al año", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(25_000)],
+    features: ["6 documentos y 3 asesorías en línea al mes", "1 registro de marca y 1 litigio sencillo al año", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(29_000)],
     restrictions: ["La atención y las asesorías son en línea (videollamada).", "Incluye 1 litigio sencillo al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, AUDIENCIAS, "No incluye constituir ni modificar sociedades: se cotizan aparte.", ...LITIGIO_CANCELACION, ...COMUNES],
     allowances: [
       ["Documentos (incluye actas y nombramientos)", 6, [...DOCUMENTOS, ...CORPORATIVOS], "mes"],
@@ -88,9 +88,9 @@ const PLANES: { slug: string; name: string; sortOrder: number; priceMonthly: num
     ],
   },
   {
-    slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 450_000,
+    slug: "empresa", name: "Empresa", sortOrder: 3, priceMonthly: 590_000,
     description: "Para empresas con operación constante que quieren un departamento legal externo.",
-    features: ["10 documentos y 5 asesorías al mes", "Hasta 2 de tus 5 asesorías del mes pueden ser presenciales", "2 registros de marca, 1 sociedad y 2 litigios sencillos al año", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(45_000)],
+    features: ["10 documentos y 5 asesorías al mes", "Hasta 2 de tus 5 asesorías del mes pueden ser presenciales", "2 registros de marca, 1 sociedad y 2 litigios sencillos al año", "Abogado asignado a tu empresa", "Seguimiento de todo en tu portal", "Respuesta en menos de 24 horas", anual(59_000)],
     restrictions: ["Las asesorías presenciales dependen de la disponibilidad de calendario.", "Incluye hasta 2 litigios sencillos al año (desde la demanda hasta la sentencia de primera instancia). Recursos y apelaciones se cotizan aparte.", LITIGIOS_GRANDES, AUDIENCIAS, "Incluye 1 constitución o modificación de sociedad al año.", ...LITIGIO_CANCELACION, ...COMUNES],
     allowances: [
       ["Documentos (incluye actas y nombramientos)", 10, [...DOCUMENTOS, ...CORPORATIVOS], "mes"],
