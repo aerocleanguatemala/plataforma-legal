@@ -1,4 +1,4 @@
-import { BRAND as DEFAULT_BRAND } from "@/lib/brand";
+import { BRAND } from "@/lib/brand";
 import { siteUrl } from "@/lib/site-url";
 /**
  * Textos de los avisos. Principio: el correo no lleva detalles del caso (puede reenviarse o leerse en un
@@ -6,7 +6,6 @@ import { siteUrl } from "@/lib/site-url";
  */
 export type Email = { subject: string; text: string; html: string };
 
-const BRAND = () => process.env.BRAND_NAME ?? DEFAULT_BRAND;
 export const appUrl = () => siteUrl();
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -14,13 +13,13 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 /** Arma texto plano y HTML sencillo a partir de párrafos y un botón. */
 export function compose(subject: string, greeting: string, paragraphs: string[], cta?: { label: string; path: string }): Email {
   const url = cta ? `${appUrl()}${cta.path}` : null;
-  const footer = `${BRAND()} · Este es un aviso automático; no respondas a este correo.`;
+  const footer = `${BRAND} · Este es un aviso automático; no respondas a este correo.`;
   const text = [greeting, "", ...paragraphs.flatMap((p) => [p, ""]), ...(url ? [`${cta!.label}: ${url}`, ""] : []), "—", footer].join("\n");
   const html = `<!doctype html><html><body style="margin:0;background:#f6f7f9;font-family:Arial,Helvetica,sans-serif;color:#111827">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;border:1px solid #e5e7eb">
 <tr><td style="padding:28px 32px">
-<p style="margin:0 0 20px;font-weight:bold;font-size:16px">${esc(BRAND())}</p>
+<p style="margin:0 0 20px;font-weight:bold;font-size:16px">${esc(BRAND)}</p>
 <p style="margin:0 0 16px;font-size:15px">${esc(greeting)}</p>
 ${paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.5">${esc(p)}</p>`).join("\n")}
 ${url ? `<p style="margin:24px 0"><a href="${esc(url)}" style="background:#111827;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold;display:inline-block">${esc(cta!.label)}</a></p>` : ""}

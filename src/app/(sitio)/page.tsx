@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 import { TrustNote } from "@/components/trust-note";
 import { RubroGrid } from "@/components/rubro-grid";
 import { getCatalog, getNeeds } from "@/lib/catalog";
@@ -29,18 +30,12 @@ export default async function Home() {
   const [catalog, needs, planList] = await Promise.all([getCatalog(), getNeeds(), plans()]);
   return (
     <>
-      {/* Portada (Pablo, 13 dic): la pared de nogal con el arco dorado, ARCO y "LEGAL" en pequeño. */}
+      {/* Portada: la pared de nogal con solo el nombre y "Servicios legales", sin isotipo (Pablo, 21 dic). */}
       <section className="tx-madera relative overflow-hidden text-white">
         <div className="relative mx-auto grid min-h-[340px] max-w-6xl place-items-center px-5 py-16 sm:min-h-[420px]">
           <div className="text-center">
-            <svg viewBox="0 0 32 20" className="mx-auto h-16 w-24 text-gold drop-shadow-[0_0_14px_rgba(255,200,120,0.7)] sm:h-20 sm:w-32" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
-              <path d="M3 18a13 13 0 0 1 26 0" />
-            </svg>
-            <h1 className="mt-2 text-4xl tracking-[0.3em] text-white sm:text-5xl">
-              <span className="sr-only">ARCO, servicios legales</span>
-              <span aria-hidden="true" className="pl-[0.3em]">ARCO</span>
-            </h1>
-            <p aria-hidden="true" className="mt-3 text-xs uppercase tracking-[0.55em] text-gold sm:text-sm">Legal</p>
+            <h1 className="text-4xl tracking-[0.06em] text-white sm:text-5xl">{BRAND}</h1>
+            <p className="mt-4 pl-[0.4em] text-xs uppercase tracking-[0.4em] text-gold sm:text-sm">Servicios legales</p>
           </div>
         </div>
         {/* Mostrador de mármol con luz cálida */}
@@ -145,16 +140,10 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Cierre (Pablo, 13 dic): la frase del arco va al final de la página. */}
+      {/* Cierre: solo el botón de contacto, sin frase (Pablo, 21 dic). */}
       <section className="tx-madera text-white">
         <div className="mx-auto max-w-4xl px-5 py-20 text-center">
-          <svg viewBox="0 0 32 20" className="mx-auto h-10 w-16 text-gold" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
-            <path d="M3 18a13 13 0 0 1 26 0" />
-          </svg>
-          <h2 className="mt-5 text-4xl leading-tight sm:text-5xl">
-            Todos tus asuntos legales, <span className="text-gold">bajo un mismo arco.</span>
-          </h2>
-          <Link href="/contacto" className="mt-9 inline-block rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-ink hover:brightness-110">
+          <Link href="/contacto" className="inline-block rounded-sm bg-gold px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-ink hover:brightness-110">
             Contáctanos
           </Link>
         </div>

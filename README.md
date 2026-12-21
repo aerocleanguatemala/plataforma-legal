@@ -1,4 +1,4 @@
-# ARCO — Plataforma de servicios legales
+# LegalFix — Plataforma de servicios legales
 
 Plataforma para cotizar, solicitar y dar seguimiento a servicios legales (Guatemala primero, preparada para LatAm).
 
@@ -138,7 +138,7 @@ npx vitest run                    # pruebas del motor de cotización
 ## Entrega 18: casos por abogado, entrega de documentos y "Mis documentos"
 
 - **Acceso por caso** (`src/lib/access.ts`): un abogado solo ve, descarga y modifica las solicitudes que tiene asignadas (lista, ficha, agenda, generar documento, descargas y todas las acciones). Las solicitudes sin asignar, clientes, suscripciones, pagos y métricas son solo para administradores, que son quienes asignan casos.
-- **Entregar al cliente** (ficha › Documentos › "Subir un documento para el cliente"): PDF, JPG o PNG con nombre visible, mensaje, marca de agua opcional "Copia para <cliente> · ARCO" (`src/lib/watermark.ts`, pdf-lib) y aviso por correo. El Word nunca se comparte: el generado queda interno y se rechaza subirlo o compartirlo.
+- **Entregar al cliente** (ficha › Documentos › "Subir un documento para el cliente"): PDF, JPG o PNG con nombre visible, mensaje, marca de agua opcional "Copia para <cliente> · LegalFix" (`src/lib/watermark.ts`, pdf-lib) y aviso por correo. El Word nunca se comparte: el generado queda interno y se rechaza subirlo o compartirlo.
 - **Mis documentos** (`/portal/historial`): por trámite, lo que se le entregó, lo que pagó (anticipo, saldo, cuotas) y lo que envió; más los pagos del plan. Sirve de respaldo si pierde un documento.
 - Migración `0015_documentos_para_cliente` (documents.title y client_message).
 
