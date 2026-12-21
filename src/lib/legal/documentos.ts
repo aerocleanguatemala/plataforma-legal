@@ -146,7 +146,7 @@ export const TERMINOS: LegalDoc = {
         "Cancelar un plan y volver a contratarlo no reinicia los cupos anuales.",
         "Planes con pago mensual: para cancelar debes pedirlo con al menos 2 meses de aviso. El plan termina al cierre del primer mes del plan que se cumpla 2 meses o más después de tu solicitud, y esas mensualidades se cobran. En el plan Arranque, que tiene una permanencia mínima de 3 meses, termina en la fecha que llegue más tarde: ese aviso o el final del mes 3.",
         "Planes con pago anual: no hay devolución si cancelas. El plan sigue activo hasta que termina el año pagado y ya no se renueva.",
-        "Cuando el plan termina, la firma deja de atender los litigios y demás asuntos que el plan cubría, y debes nombrar a otro abogado antes de esa fecha. Hasta entonces cuidamos los plazos de tus procesos y te entregamos el expediente. Los asuntos que pagaste aparte del plan no se afectan.",
+        "Cuando el plan termina, la firma deja de atender los litigios y demás asuntos que el plan cubría, y debes nombrar a otro abogado antes de esa fecha. Esos 2 meses de aviso son tu tiempo para hacerlo. Hasta entonces cuidamos los plazos de tus procesos. Te entregamos tu expediente y, si hay un juicio en curso, avisamos al tribunal, sin dejarte sin defensa. Los asuntos que pagaste aparte del plan no se afectan.",
       ],
       body: [],
       pending:
