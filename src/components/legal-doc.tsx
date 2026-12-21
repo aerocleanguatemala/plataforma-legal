@@ -3,7 +3,7 @@ import { LEGAL_DRAFT, LEGAL_UPDATED, type LegalDoc } from "@/lib/legal/documento
 import { planTermsHref } from "@/lib/subscriptions/terms-link";
 
 /** Página de un documento legal (términos o privacidad) con índice y, en borrador, los puntos por decidir. */
-export function LegalDocPage({ doc, other }: { doc: LegalDoc; other: { href: string; label: string } }) {
+export function LegalDocPage({ doc, other }: { doc: LegalDoc; other: { href: string; label: string; article?: "la" | "los" } }) {
   return (
     <div className="mx-auto max-w-5xl px-5 py-14">
       <h1 className="text-3xl font-semibold tracking-tight">{doc.title}</h1>
@@ -51,7 +51,7 @@ export function LegalDocPage({ doc, other }: { doc: LegalDoc; other: { href: str
             </section>
           ))}
           <p className="border-t border-line pt-6 text-sm text-ink-soft">
-            Lee también la <Link href={other.href} className="font-medium text-brand underline">{other.label}</Link>.
+            Lee también {other.article ?? "la"} <Link href={other.href} className="font-medium text-brand underline">{other.label}</Link>.
           </p>
         </article>
       </div>

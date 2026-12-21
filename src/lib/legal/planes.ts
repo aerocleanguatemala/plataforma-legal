@@ -11,7 +11,7 @@ import { formatMoney } from "@/lib/quote/engine";
 import type { LegalDoc, LegalSection } from "./documentos";
 
 /** Sube esta versión al cambiar el texto de estas páginas; se guarda con cada aceptación al pagar un plan. */
-export const PLAN_TERMS_VERSION = "plan-borrador-2026-12-21b";
+export const PLAN_TERMS_VERSION = "plan-borrador-2026-12-21c";
 
 /** El pago anual equivale a 10 mensualidades (2 meses gratis). Aprobado por Pablo, 21 dic. */
 export const MESES_PAGO_ANUAL = 10;
@@ -81,7 +81,7 @@ export function planTerms(plan: PlanForTerms & { slug: PlanSlug }, allowances: A
       "Además de estas condiciones, aplican los Términos y condiciones generales y la Política de privacidad (datos, confidencialidad, responsabilidad y pagos). Si algo no coincide, mandan estas condiciones del plan.",
     ],
     pending:
-      "Confirmar los 10 días de gracia y las cifras que propuso Claude: horas y rondas de cambios por documento, firmas por legalización, aviso para cancelar una asesoría, días para entregar información, documentos en trámite a la vez, puntos por acta, socios por sociedad, litigio solo en el departamento de Guatemala y aviso para cambiar condiciones.",
+      "Confirmar los 10 días de gracia y las cifras propuestas: horas y rondas de cambios por documento, firmas por legalización, aviso para cancelar una asesoría, días para entregar información, documentos en trámite a la vez, puntos por acta, socios por sociedad, litigio solo en el departamento de Guatemala y aviso para cambiar condiciones.",
   });
 
   return {

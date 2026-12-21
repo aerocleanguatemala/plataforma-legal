@@ -61,10 +61,10 @@ const SECCIONES: Seccion[] = [
   {
     titulo: "Quién usa el plan",
     items: [
-      { texto: "Solo la empresa o persona del NIT contratado. No cubre a empresas relacionadas, socios a título personal, familiares ni clientes del cliente. No se puede revender ni ceder." },
+      { texto: "Solo la empresa o persona del NIT contratado. No cubre a empresas relacionadas, socios a título personal, familiares ni a tus propios clientes. No se puede revender ni ceder." },
       { texto: "Un solo plan vigente por empresa o persona (por NIT). Si necesitas más, cambias a un plan mayor." },
       { texto: "La firma puede rechazar un encargo por conflicto de interés, ilegalidad, falta de información o riesgo ético. Si lo rechaza, no gasta cupo." },
-      { texto: "El cliente responde por la veracidad de sus datos y documentos." },
+      { texto: "Respondes por la veracidad de tus datos y documentos." },
     ],
   },
   {
@@ -95,7 +95,7 @@ const SECCIONES: Seccion[] = [
     items: [
       { texto: "Cada asesoría es una hora seguida, sobre temas de la empresa y con cita. Lo que sobre de la hora no se guarda. El análisis de un conflicto usa una asesoría." },
       { texto: "La atención y las asesorías son en línea (videollamada).", planes: ["arranque", "pyme"] },
-      { texto: "Hasta 2 de las 5 asesorías del mes pueden ser presenciales, en la oficina de la firma y según disponibilidad. Ir a donde el cliente tiene costo adicional.", planes: ["empresa"] },
+      { texto: "Hasta 2 de las 5 asesorías del mes pueden ser presenciales, en la oficina de la firma y según disponibilidad. Ir a donde tú estés tiene costo adicional.", planes: ["empresa"] },
       { texto: "Cancelar con menos de 24 horas o no llegar usa la asesoría." },
       { texto: "No incluye dictámenes ni opiniones por escrito, que se cotizan." },
       { texto: "Los mensajes y llamadas son para dar seguimiento a lo que ya está en trámite. Una consulta nueva usa una asesoría." },
@@ -109,7 +109,7 @@ const SECCIONES: Seccion[] = [
       { texto: "Documentos en trámite al mismo tiempo: 2. Los demás esperan turno y cuentan en el mes en que se pidieron.", planes: ["pyme"] },
       { texto: "Documentos en trámite al mismo tiempo: 3. Los demás esperan turno y cuentan en el mes en que se pidieron.", planes: ["empresa"] },
       { texto: "Trabajos urgentes: sujetos a disponibilidad y a costo adicional." },
-      { texto: "Si el cliente no entrega la información en 30 días, el encargo se cierra y el cupo se da por usado." },
+      { texto: "Si no entregas la información en 30 días, el encargo se cierra y el cupo se da por usado." },
     ],
   },
   {
@@ -158,7 +158,7 @@ const SECCIONES: Seccion[] = [
       { texto: "No incluye reconvenciones, amparos, medidas o incidentes que alarguen el caso, ni ejecutar la sentencia: se cotizan." },
       { texto: "La firma avisa antes de llegar a 40 horas. Lo que siga se cotiza." },
       { texto: "Un litigio del plan en trámite a la vez.", planes: ["empresa"] },
-      { texto: "No cubre pleitos entre socios del cliente ni contra otros clientes de la firma." },
+      { texto: "No cubre pleitos entre tus socios ni contra otros clientes de la firma." },
       { texto: "Las audiencias y diligencias del litigio incluido se atienden como lo pida el tribunal." },
       { texto: "No se garantiza el resultado." },
       { texto: "Gastos aparte." },
@@ -169,12 +169,13 @@ const SECCIONES: Seccion[] = [
     items: [
       { texto: GASTOS_APARTE },
       { texto: "No trabajamos por recuperación ni por porcentaje de éxito: todo se cubre con el plan o con honorarios fijos." },
-      { texto: "Si un pago no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan, pero cuidamos los plazos de tus juicios en curso." },
+      { texto: "Si un pago no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan.", planes: ["arranque"] },
+      { texto: "Si un pago no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan, pero cuidamos los plazos de tus juicios en curso.", planes: CON_LITIGIO },
       { texto: "Con un pago atrasado no se inician trabajos nuevos, también durante los 10 días de gracia." },
-      { texto: "Subir de plan: en cualquier momento. Bajar de plan: con 2 meses de aviso." },
-      { texto: "En Pyme y Empresa, bajar de plan solo después de los 12 meses.", planes: CON_LITIGIO },
-      { texto: "La firma puede ajustar precios o condiciones avisando con 2 meses. El cliente que no acepte puede cancelar. No afecta el año ya pagado." },
-      { texto: "Todo lo que pase de los límites se cotiza y no se empieza sin aprobación del cliente." },
+      { texto: "Subir de plan: en cualquier momento. Bajar de plan: con 2 meses de aviso.", planes: ["arranque"] },
+      { texto: "Subir de plan: en cualquier momento. Bajar de plan: después de los 12 meses y con 2 meses de aviso.", planes: CON_LITIGIO },
+      { texto: "La firma puede ajustar precios o condiciones avisando con 2 meses. Si no lo aceptas, puedes cancelar. No afecta el año ya pagado." },
+      { texto: "Todo lo que pase de los límites se cotiza y no se empieza sin tu aprobación." },
     ],
   },
   {
@@ -188,8 +189,10 @@ const SECCIONES: Seccion[] = [
         texto: "Si cancelas o dejas de pagar antes de tiempo, pagas el litigio ya trabajado según la etapa en que va, o los meses que faltan del plan, lo que sea menor. Si no se paga, la firma renuncia al patrocinio del caso, con aviso previo.",
         planes: CON_LITIGIO,
       },
-      { texto: "Si cancelas antes de 12 meses, pagas a precio normal las marcas y la sociedad que ya usaste.", planes: CON_LITIGIO },
-      { texto: "Si al cancelar tienes litigios u otros asuntos abiertos del plan, la firma deja de atenderlos cuando termina el plan y debes nombrar a otro abogado antes de esa fecha. Hasta entonces cuidamos tus plazos, te entregamos tu expediente y, si hay un juicio en curso, avisamos al tribunal." },
+      { texto: "Si cancelas antes de 12 meses, pagas a precio normal la marca que ya usaste.", planes: ["pyme"] },
+      { texto: "Si cancelas antes de 12 meses, pagas a precio normal las marcas y la sociedad que ya usaste.", planes: ["empresa"] },
+      { texto: "Si al cancelar tienes asuntos abiertos del plan, la firma deja de atenderlos cuando termina el plan y debes nombrar a otro abogado antes de esa fecha. Hasta entonces cuidamos tus plazos y te entregamos tu expediente.", planes: ["arranque"] },
+      { texto: "Si al cancelar tienes litigios u otros asuntos abiertos del plan, la firma deja de atenderlos cuando termina el plan y debes nombrar a otro abogado antes de esa fecha. Hasta entonces cuidamos tus plazos, te entregamos tu expediente y, si hay un juicio en curso, avisamos al tribunal.", planes: CON_LITIGIO },
     ],
   },
 ];

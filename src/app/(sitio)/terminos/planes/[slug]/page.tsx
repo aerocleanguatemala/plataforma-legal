@@ -21,5 +21,5 @@ async function PlanTerms({ params }: PageProps<"/terminos/planes/[slug]">) {
   const plan = await getPlan({ slug });
   if (!plan || !plan.active || !hasPlanTerms(plan.slug)) notFound();
   const doc = planTerms({ ...plan, slug: plan.slug }, plan.allowances);
-  return <LegalDocPage doc={doc} other={{ href: "/terminos", label: "Términos y condiciones generales" }} />;
+  return <LegalDocPage doc={doc} other={{ href: "/terminos", label: "Términos y condiciones generales", article: "los" }} />;
 }
