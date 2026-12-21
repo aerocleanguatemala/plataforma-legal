@@ -219,7 +219,7 @@ const AJUSTES_3: Record<string, Precio> = {
   "constitucion-de-sociedad-de-responsabilidad-limitada": 4000,
   "constitucion-de-sociedad-emergente-o-de-emprendimiento": 3500,
   "consulta-y-reserva-de-nombre-de-empresa-o-sociedad": { q: 350, nota: "Si constituyes tu sociedad con nosotros, la consulta y reserva del nombre ya va incluida." },
-  "inscripcion-de-sucursal-de-sociedad-extranjera": COT,
+  "inscripcion-de-sucursal-de-sociedad-extranjera": R(8500), // Pablo, 21 dic: precio fijo
   "acta-de-asamblea-de-accionistas": 1400,
   "resoluciones-del-organo-de-administracion": 1400,
   "mantenimiento-corporativo-anual-asamblea-anual-actas-nombramientos": 1400,
@@ -228,8 +228,8 @@ const AJUSTES_3: Record<string, Precio> = {
   "transmision-de-acciones": 1800,
   "emision-de-titulos-de-acciones": 1200,
   "aumento-de-capital": 4000,
-  "aportacion-de-bienes-a-una-sociedad": COT,
-  "reduccion-de-capital": COT,
+  "aportacion-de-bienes-a-una-sociedad": 4500, // Pablo, 21 dic: precio fijo
+  "reduccion-de-capital": 5000, // Pablo, 21 dic: precio fijo
   "acuerdo-de-accionistas": COT,
   "actualizacion-de-datos-de-accionistas": 1000,
   "modificacion-de-escritura-social-cambio-general": 4000,
@@ -251,7 +251,7 @@ const AJUSTES_3: Record<string, Precio> = {
   "habilitacion-de-libros-contables-en-la-sat": 750,
   "fusion-escision-o-transformacion": COT,
   "disolucion-y-liquidacion": COT,
-  "carta-de-intencion-loi-o-term-sheet": COT,
+  "carta-de-intencion-loi-o-term-sheet": 1800, // Pablo, 21 dic: precio fijo
   "due-diligence-legal-revision-antes-de-comprar-o-invertir": COT,
   "contrato-de-compraventa-de-acciones-o-de-una-empresa": COT,
   "estructura-de-inversion-para-emprendimientos": COT,
@@ -307,27 +307,27 @@ const AJUSTES_3: Record<string, Precio> = {
   "registro-de-nombre-comercial": 3000,
   "registro-de-senal-o-expresion-de-publicidad": 3000,
   "renovacion-de-marca": 2500,
-  "oposicion-a-registro-de-marca-de-un-tercero": COT,
+  "oposicion-a-registro-de-marca-de-un-tercero": R(6000), // Pablo, 21 dic: precio fijo
   "traspaso-o-licencia-de-uso-de-marca": 3000,
   "vigilancia-de-marca-monitoreo-anual": 2500,
-  "marca-colectiva-de-certificacion-o-denominacion-de-origen": COT,
+  "marca-colectiva-de-certificacion-o-denominacion-de-origen": R(4500), // Pablo, 21 dic: precio fijo
   "registro-de-derechos-de-autor-obras-y-software": 2500,
   "contrato-de-licencia-o-cesion-de-derechos-de-autor-y-software": 3000,
   "patentes-y-disenos-industriales": COT,
   "contrato-de-prestamo-o-mutuo-con-garantia": R(3500),
-  "contrato-de-apertura-de-credito": COT,
+  "contrato-de-apertura-de-credito": R(3500), // Pablo, 21 dic: precio fijo
   "contrato-de-hipoteca": 3500,
   "contrato-de-prenda": 3500,
   "contrato-de-fianza": 3500,
   "inscripcion-de-garantia-mobiliaria": 3500,
   "cancelacion-o-liberacion-de-hipoteca-o-prenda": 3500,
   "reconocimiento-de-deuda": 3500,
-  "convenio-de-reestructuracion-de-deuda": COT,
+  "convenio-de-reestructuracion-de-deuda": R(3500), // Pablo, 21 dic: precio fijo
   "cesion-de-creditos": 3500,
-  "contrato-de-leasing-arrendamiento-financiero": COT,
+  "contrato-de-leasing-arrendamiento-financiero": R(3500), // Pablo, 21 dic: precio fijo
   "contrato-de-factoraje": COT,
   "contrato-de-fideicomiso": COT,
-  "carta-de-credito-importacion-o-exportacion": COT,
+  "carta-de-credito-importacion-o-exportacion": R(3500), // Pablo, 21 dic: precio fijo
   "legalizacion-de-documentos-copias": 350,
   "legalizacion-de-firmas-y-actas-notariales-simples": 350,
   "acta-notarial-de-hechos-presencia-notificacion-o-sobrevivencia": 1800,
