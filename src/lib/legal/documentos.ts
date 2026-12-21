@@ -12,8 +12,8 @@
 import { BRAND } from "@/lib/brand";
 
 export const LEGAL_DRAFT = true;
-export const TERMS_VERSION = "borrador-2026-12-21d";
-export const PRIVACY_VERSION = "borrador-2026-12-21d";
+export const TERMS_VERSION = "borrador-2026-12-21e";
+export const PRIVACY_VERSION = "borrador-2026-12-21e";
 export const LEGAL_UPDATED = "21 de diciembre de 2026";
 
 export type LegalSection = {
@@ -114,18 +114,22 @@ export const TERMINOS: LegalDoc = {
     },
     {
       id: "planes",
-      title: "8. Planes mensuales",
+      title: "8. Planes",
       list: [
-        "Cada plan incluye una cantidad de servicios por mes o por año (créditos), descritos en la página del plan junto con sus restricciones.",
+        "Cada plan incluye una cantidad de servicios por mes o por año (cupos), descritos en la página del plan junto con sus restricciones.",
+        "Puedes pagar el plan cada mes o una vez al año. El pago anual equivale a 10 mensualidades: dos meses gratis.",
+        "El cupo de documentos es uno solo y lo puedes usar en contratos simples, pagarés, revisiones de contratos, cartas y legalizaciones. Las actas y los nombramientos entran en el cupo solo en los planes Pyme y Empresa.",
+        "El análisis de un conflicto usa una de tus asesorías del plan.",
+        "Los documentos que pasen de tu cupo se cobran aparte, al precio publicado en la página del plan.",
         "Los planes cubren solo honorarios y asesoría. Los gastos (registros, timbres, publicaciones, aranceles, notificaciones, impuestos y pagos a terceros) nunca están incluidos y se pagan aparte, al costo.",
         "Lo que no uses en el período no se acumula ni se reembolsa.",
         "Lo que el plan no incluye se cotiza aparte, con los precios del catálogo o los que acordemos.",
         "Las reuniones son virtuales. En los planes que lo indican, pueden ser presenciales según disponibilidad.",
-        "En litigio, el plan cubre lo que indica su página. El resto del proceso se cotiza aparte.",
-        "El plan se cobra cada mes a la misma tarjeta.",
+        "En litigio, el plan cubre lo que indica la sección 9. El resto del proceso se cotiza aparte.",
+        "El plan se cobra a la misma tarjeta cada mes o cada año, según la forma de pago que elijas.",
       ],
       body: [],
-      pending: "Confirmar si habrá pago anual con descuento.",
+      pending: "Definir qué se devuelve si alguien cancela un plan anual antes de que termine el año."
     },
     {
       id: "cancelacion-planes",
@@ -141,11 +145,11 @@ export const TERMINOS: LegalDoc = {
         "Si un cobro mensual no pasa, te avisamos y tienes 10 días para ponerte al día. Después se suspenden los servicios del plan hasta que pagues. Mientras tanto cuidamos los plazos de tus procesos, para no dejarte sin defensa de un día para otro.",
         "Cada persona o empresa, identificada por su NIT, puede tener un solo plan vigente. Si necesitas más servicios de los que cubre tu plan, puedes cambiar a un plan mayor o pagar lo adicional.",
         "Cancelar un plan y volver a contratarlo no reinicia los cupos anuales.",
-        "Los planes sin litigio tienen la permanencia mínima que indica su página. Después puedes cancelar cuando quieras, con aviso antes del siguiente cobro, y el plan sigue activo hasta el final del período ya pagado.",
+        "El plan Arranque, que no incluye litigio, tiene una permanencia mínima de 3 meses. Después puedes cancelar cuando quieras, con aviso antes del siguiente cobro, y el plan sigue activo hasta el final del período ya pagado.",
       ],
       body: [],
       pending:
-        "Confirmar los 10 días de gracia, la permanencia de los planes sin litigio (propuesta: 3 meses en Arranque) y cómo se valora el litigio ya trabajado en cada etapa.",
+        "Confirmar los 10 días de gracia y cómo se valora el litigio ya trabajado en cada etapa.",
     },
     {
       id: "tu-parte",
