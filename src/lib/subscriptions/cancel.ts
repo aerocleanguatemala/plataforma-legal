@@ -137,7 +137,8 @@ export function pendingCharges(startedAt: Date | null, cancelAt: Date, now = new
   return n;
 }
 
-const fecha = (d: Date) => d.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" });
+// Último día del plan: la fecha de fin es la medianoche en que empezaría el mes siguiente.
+const fecha = (d: Date) => new Date(d.getTime() - 1).toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" });
 
 /** Lo que verá el cliente antes de confirmar. */
 export async function previewCancellation(subId: string) {
@@ -186,7 +187,7 @@ export async function requestCancellation(subId: string, actor: string, opts: { 
       nota: "note" in stop ? stop.note : null,
     },
   });
-  const endsAt = fecha(plan.kind === "programada" ? plan.endsAt : now);
+  const endsAt = plan.kind === "programada" ? fecha(plan.endsAt) : now.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" });
   const info = {
     planName,
     endsAt,

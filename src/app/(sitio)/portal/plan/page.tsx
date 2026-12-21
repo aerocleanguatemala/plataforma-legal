@@ -77,7 +77,8 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
   );
 }
 
-const fecha = (d: Date) => d.toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" });
+// Último día del plan: la fecha de fin es la medianoche en que empezaría el mes siguiente.
+const fecha = (d: Date) => new Date(d.getTime() - 1).toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" });
 
 /** Cancelar el plan: muestra la fecha de fin y lo que implica antes de confirmar, y deja arrepentirse antes de esa fecha. */
 async function CancelSection({ subId, startedAt, cancelAt, review }: { subId: string; startedAt: Date | null; cancelAt: Date | null; review: boolean }) {
