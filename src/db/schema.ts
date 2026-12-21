@@ -619,3 +619,27 @@ export const contactMessages = pgTable("contact_messages", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 export type ContactMessage = typeof contactMessages.$inferSelect;
+
+/**
+ * Constancia de aceptación de los Términos y la Política de privacidad: qué versión aceptó,
+ * dónde (registro, solicitud, pago, plan), cuándo y desde qué conexión.
+ */
+export const legalAcceptances = pgTable(
+  "legal_acceptances",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    email: text("email"),
+    /** "registro", "solicitud", "pago", "plan". */
+    context: varchar("context", { length: 20 }).notNull(),
+    /** Referencia de la solicitud o id de la suscripción, si aplica. */
+    subject: text("subject"),
+    termsVersion: varchar("terms_version", { length: 40 }).notNull(),
+    privacyVersion: varchar("privacy_version", { length: 40 }).notNull(),
+    ip: text("ip"),
+    userAgent: text("user_agent"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("legal_acceptances_user_idx").on(t.userId)],
+);
+export type LegalAcceptance = typeof legalAcceptances.$inferSelect;

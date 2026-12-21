@@ -129,6 +129,13 @@
       "breakpoints": true
     },
     {
+      "idx": 18,
+      "version": "7",
+      "when": 1797177912971,
+      "tag": "0018_aceptacion_terminos",
+        "breakpoints": true
+      },
+      {
       "idx": 19,
       "version": "7",
       "when": 1797895000000,

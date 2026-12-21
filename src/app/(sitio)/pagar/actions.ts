@@ -2,22 +2,29 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db, payments, subscriptions } from "@/db";
+import { db, payments, subscriptionPlans, subscriptions } from "@/db";
 import { and, eq } from "drizzle-orm";
 import { getSession } from "@/lib/session";
+import { acceptedLegal, planAcceptanceVersion, recordAcceptance } from "@/lib/legal/acceptance";
 import { destinationAfterPayment, markPaid, providerName, startPlanPayment, startRequestPayment } from "@/lib/payments";
 
 export type PayState = { error?: string };
+
+const LEGAL_ERROR = "Para pagar acepta los Términos y condiciones y la Política de privacidad.";
+const PLAN_LEGAL_ERROR = "Para pagar acepta los Términos y condiciones, los términos del plan y la Política de privacidad.";
 
 /** Abre el pago de una solicitud. Se puede pagar con el código de referencia (también sin cuenta). */
 export async function payRequest(_prev: PayState, fd: FormData): Promise<PayState> {
   const reference = String(fd.get("reference") ?? "");
   if (!/^NF-[A-Z0-9]{8}$/.test(reference)) return { error: "Referencia inválida." };
+  if (!acceptedLegal(fd)) return { error: LEGAL_ERROR };
   let url: string;
   try {
     const plan = fd.get("plan") === "mitad" ? "mitad" : "total";
     const r = await startRequestPayment(reference, plan);
     if ("error" in r) return { error: r.error };
+    const session = await getSession();
+    await recordAcceptance({ context: "pago", userId: session?.user.id, email: session?.user.email, subject: reference });
     url = r.url;
   } catch (e) {
     console.error("payRequest", e);
@@ -31,9 +38,11 @@ export async function payPlan(_prev: PayState, fd: FormData): Promise<PayState> 
   if (!session) return { error: "Inicia sesión para continuar." };
   const id = z.uuid().safeParse(fd.get("subscriptionId"));
   if (!id.success) return { error: "Datos inválidos." };
+  if (!acceptedLegal(fd)) return { error: PLAN_LEGAL_ERROR };
   const [mine] = await db
-    .select({ id: subscriptions.id })
+    .select({ id: subscriptions.id, slug: subscriptionPlans.slug })
     .from(subscriptions)
+    .innerJoin(subscriptionPlans, eq(subscriptionPlans.id, subscriptions.planId))
     .where(and(eq(subscriptions.id, id.data), eq(subscriptions.userId, session.user.id)))
     .limit(1);
   if (!mine) return { error: "Ese plan no es tuyo." };
@@ -41,6 +50,7 @@ export async function payPlan(_prev: PayState, fd: FormData): Promise<PayState> 
   try {
     const r = await startPlanPayment(id.data);
     if ("error" in r) return { error: r.error };
+    await recordAcceptance({ context: "plan", userId: session.user.id, email: session.user.email, subject: id.data, termsVersion: planAcceptanceVersion(mine.slug) });
     url = r.url;
   } catch (e) {
     console.error("payPlan", e);

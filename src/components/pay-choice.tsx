@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { PayState } from "@/app/(sitio)/pagar/actions";
+import { AcceptLegalLabel } from "@/components/legal-doc";
 import { formatMoney } from "@/lib/quote/engine";
 
 /** Pago del 100 % con opción de cuotas en la pasarela. El 50 % / 50 % quedó desactivado (17 dic 2026) y solo aplica a pagos antiguos. */
@@ -50,6 +51,10 @@ export function PayChoice({
           Pagas el 100 % del servicio. Con tarjeta de crédito puedes elegir cuotas (3, 6, 12, 18 o 24) al pagar, según tu banco.
         </p>
       )}
+      <label className="flex items-start gap-2.5 text-sm">
+        <input type="checkbox" name="acceptLegal" required className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
+        <span className="text-ink-soft"><AcceptLegalLabel prefix="Al pagar acepto los" /></span>
+      </label>
       {state.error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{state.error}</p>}
       <button
         type="submit"

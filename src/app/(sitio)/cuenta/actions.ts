@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { APIError } from "better-auth/api";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { acceptedLegal, recordAcceptance } from "@/lib/legal/acceptance";
 
 export type AuthState = { error?: string; email?: string; name?: string };
 
@@ -26,11 +27,13 @@ export async function signUp(_prev: AuthState, fd: FormData): Promise<AuthState>
   const parsed = signUpSchema.safeParse(Object.fromEntries(fd));
   const keep = { email: String(fd.get("email") ?? ""), name: String(fd.get("name") ?? "") };
   if (!parsed.success) return { error: parsed.error.issues[0].message, ...keep };
+  if (!acceptedLegal(fd)) return { error: "Para crear tu cuenta acepta los Términos y condiciones y la Política de privacidad.", ...keep };
   try {
-    await auth.api.signUpEmail({
+    const res = await auth.api.signUpEmail({
       body: { name: parsed.data.name, email: parsed.data.email, password: parsed.data.password },
       headers: await headers(),
     });
+    await recordAcceptance({ context: "registro", userId: res.user.id, email: parsed.data.email });
   } catch (e) {
     if (e instanceof APIError) {
       return { error: "No pudimos crear la cuenta. Si ya tienes una, ingresa con tu correo.", ...keep };

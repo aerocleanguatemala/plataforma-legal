@@ -1,4 +1,5 @@
 import { PlanGastosAviso } from "@/components/plan-aviso";
+import { PlanCancelacionAviso } from "@/components/plan-cancelacion";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -51,8 +52,9 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/plan/[id]">) {
             <Link href={planTermsHref(info.plan.slug)} className="font-medium text-brand underline">Términos y condiciones del plan {info.plan.name}</Link>.
           </p>
           <PlanGastosAviso />
+          <PlanCancelacionAviso />
           <PaymentSummary lines={info.due.breakdown} total={info.due.amountCents} currency="GTQ" />
-          <PayButton action={payPlan} hidden={{ subscriptionId: id }} label={`Pagar ${formatMoney(info.due.amountCents, "GTQ")} y activar`} />
+          <PayButton action={payPlan} hidden={{ subscriptionId: id }} plan={{ slug: info.plan.slug, name: info.plan.name }} label={`Pagar ${formatMoney(info.due.amountCents, "GTQ")} y activar`} />
           <CardLogos />
           <p className={`text-center text-xs ${provider.name === "prueba" ? "font-medium text-amber-800" : "text-ink-soft"}`}>{provider.label}</p>
         </div>
