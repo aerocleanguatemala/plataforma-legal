@@ -11,6 +11,7 @@ import { requireUser } from "@/lib/session";
 import { paymentInfoForSubscription } from "@/lib/payments";
 import { formatMoney } from "@/lib/quote/engine";
 import { getCreditHistory, getOpenSubscriptionForUser } from "@/lib/subscriptions/data";
+import { planTermsHref } from "@/lib/subscriptions/terms-link";
 
 export const metadata: Metadata = { title: "Mi plan", robots: { index: false } };
 
@@ -58,7 +59,8 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
         <SubscriptionUsage v={v} showServices />
         <p className="mt-4 text-xs text-ink-soft">Al pedir un servicio incluido, tu abogado lo aplica a tu plan y lo verás en la solicitud.</p>
       </section>
-      <CancelSection subId={v.sub.id} startedAt={v.sub.startedAt} cancelAt={v.sub.cancelAt} review={v.sub.cancelReview} />
+      <p className="mt-3 text-sm"><Link href={planTermsHref(v.plan.slug)} className="font-medium text-brand underline">Términos y condiciones de tu plan {v.plan.name}</Link></p>
+      <CancelSection planSlug={v.plan.slug} subId={v.sub.id} startedAt={v.sub.startedAt} cancelAt={v.sub.cancelAt} review={v.sub.cancelReview} />
       {history.length > 0 && (
         <>
           <h2 className="mt-8 font-semibold">Solicitudes cubiertas por el plan</h2>
@@ -81,7 +83,7 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
 const fecha = (d: Date) => new Date(d.getTime() - 1).toLocaleDateString("es-GT", { timeZone: "America/Guatemala", dateStyle: "long" });
 
 /** Cancelar el plan: muestra la fecha de fin y lo que implica antes de confirmar, y deja arrepentirse antes de esa fecha. */
-async function CancelSection({ subId, startedAt, cancelAt, review }: { subId: string; startedAt: Date | null; cancelAt: Date | null; review: boolean }) {
+async function CancelSection({ planSlug, subId, startedAt, cancelAt, review }: { planSlug: string; subId: string; startedAt: Date | null; cancelAt: Date | null; review: boolean }) {
   const pre = await previewCancellation(subId);
   if (!pre) return null;
   const { plan, matters } = pre;
@@ -108,7 +110,7 @@ async function CancelSection({ subId, startedAt, cancelAt, review }: { subId: st
         ) : (
           cancelacionTextos({ endsAt: fecha(plan.endsAt), review: plan.revision, pendientes: plan.pendientes, anual: plan.anual, matters: [] }).map((t) => <p key={t}>{t}</p>)
         )}
-        <p>Puedes arrepentirte antes de esa fecha. Detalle en los <Link href="/terminos#cancelacion-planes" className="font-medium text-brand underline">Términos y condiciones</Link>.</p>
+        <p>Puedes arrepentirte antes de esa fecha. Detalle en los <Link href={planTermsHref(planSlug)} className="font-medium text-brand underline">Términos y condiciones</Link>.</p>
       </div>
       <ActionForm action={cancelMyPlan} submitLabel="Sí, cancelar mi plan" pendingLabel="Cancelando…" className="mt-4 space-y-3" buttonClassName="rounded-lg bg-red-700 px-4 py-2 font-medium text-white hover:bg-red-800 disabled:opacity-50">
         <input type="hidden" name="id" value={subId} />
