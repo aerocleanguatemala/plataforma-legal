@@ -41,7 +41,7 @@ export const SINONIMOS: { dice: string[]; busca: string[] }[] = [
   { dice: ["viaj"], busca: ["salida", "menores"] },
   { dice: ["pasaporte", "visa", "migra", "residen"], busca: ["residencia"] },
   { dice: ["partida", "dpi"], busca: ["renap", "identificacion"] },
-  { dice: ["casar", "matrimonio", "boda"], busca: ["matrimonio", "matrimoniales"] },
+  { dice: ["casar", "matrimonio", "boda"], busca: ["matrimonio"] },
   { dice: ["divorci", "separar", "separacion"], busca: ["divorcio"] },
   { dice: ["manutencion", "alimentos"], busca: ["pension"] },
   { dice: ["pareja", "conviv"], busca: ["union"] },
