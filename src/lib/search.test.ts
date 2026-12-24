@@ -47,6 +47,23 @@ describe("buscador de servicios", () => {
     ["auténtica de firma", "legalizacion-de-firmas-y-actas-notariales-simples"],
     ["inquilino no paga", "desocupacion-de-inmueble-inquilino-que-no-se-quiere-salir"],
     ["herencia", "testamento"],
+    ["herencia", "proceso-sucesorio-extrajudicial-intestado-o-testamentario-ante-notario"],
+    ["murió mi papá", "proceso-sucesorio-extrajudicial-intestado-o-testamentario-ante-notario"],
+    ["separarme de mi esposo", "divorcio-voluntario-mutuo-acuerdo"],
+    ["casarme", "matrimonio-civil-ante-notario"],
+    ["unión libre", "declaracion-de-union-de-hecho-ante-notario"],
+    ["manutención", "pension-alimenticia-convenio-o-demanda"],
+    ["viajar con mi hijo", "autorizacion-notarial-para-salida-del-pais-de-menores"],
+    ["visa", "permiso-de-trabajo-para-extranjeros-mintrab-y-residencia-migracion"],
+    ["mi partida tiene un error", "rectificacion-de-partida-o-asiento-en-renap"],
+    ["dos nombres distintos", "identificacion-de-persona-o-de-tercero-jurisdiccion-voluntaria-notarial"],
+    ["terreno sin escritura", "titulacion-supletoria"],
+    ["condominio", "regimen-de-propiedad-horizontal-condominios-y-edificios"],
+    ["guatecompras", "inscripcion-como-proveedor-del-estado-rgae"],
+    ["restaurante permiso salud", "registro-sanitario-o-licencia-sanitaria-mspas"],
+    ["reclamo de un producto defectuoso", "queja-ante-diaco-defensa-del-consumidor"],
+    ["fundación", "constitucion-de-asociacion-civil-ong-o-fundacion"],
+    ["beneficiario final", "cumplimiento-del-decreto-15-2026-administradores-gerentes-y-beneficiario-final"],
   ])("%s → %s", (q, slug) => {
     expect(slugs(q).slice(0, 3)).toContain(slug);
   });

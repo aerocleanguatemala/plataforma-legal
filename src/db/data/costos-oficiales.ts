@@ -129,7 +129,7 @@ const porConfirmar = (concepto: string, paga: string, fuente: SourceKey): CostLi
 
 const sinCostos = (nota: string): ServiceCosts => ({ lineas: [], nota });
 
-const POR_CONFIRMAR = sinCostos("Los costos oficiales te los confirma el abogado en el primer contacto, según tu caso (confirmar).");
+const POR_CONFIRMAR = sinCostos("Los costos oficiales te los confirma el abogado en el primer contacto, según tu caso.");
 
 // ---- Por servicio ----
 

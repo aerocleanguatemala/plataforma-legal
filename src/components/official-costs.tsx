@@ -41,7 +41,7 @@ export function OfficialCosts({ costs }: { costs: ServiceCosts }) {
       )}
       {costs.nota && <p className="mt-3 text-sm">{costs.nota}</p>}
       <p className="mt-3 text-xs leading-relaxed text-ink-soft">
-        Montos de referencia. El abogado te confirma el total en tu cotización antes de pagar.
+        {costs.lineas.length > 0 && "Montos de referencia. "}El abogado te confirma el total en tu cotización antes de pagar.
         {sources.length > 0 && (
           <>
             {" "}Fuente:{" "}

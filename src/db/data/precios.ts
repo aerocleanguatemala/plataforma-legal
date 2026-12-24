@@ -1,3 +1,5 @@
+import { SERVICIOS_COTIZAR } from "./servicios-cotizar";
+
 /**
  * Honorarios que dio el fundador (13 dic, noche). Montos en quetzales, SIN IVA: la plataforma suma el 12 %.
  * Los costos oficiales (timbres, registros, impuestos) van aparte, en costos-oficiales.ts.
@@ -335,23 +337,11 @@ const AJUSTES_3: Record<string, Precio> = {
   "protocolizacion-de-documentos-del-extranjero": 1800,
   "apostilla-de-documentos": 1800,
   "certificacion-de-punto-de-acta": 1300,
-  // Servicios nuevos (21 dic): precios de la hoja de Pablo.
-  "cumplimiento-del-decreto-15-2026-administradores-gerentes-y-beneficiario-final": 2500,
-  "constitucion-de-asociacion-civil-ong-o-fundacion": R(4500),
-  "inscripcion-como-proveedor-del-estado-rgae": 4500,
-  "registro-sanitario-o-licencia-sanitaria-mspas": COT,
-  "queja-ante-diaco-defensa-del-consumidor": 1800,
-  "titulacion-supletoria": COT,
-  "regimen-de-propiedad-horizontal-condominios-y-edificios": COT,
-  "proceso-sucesorio-extrajudicial-intestado-o-testamentario-ante-notario": COT,
-  "divorcio-voluntario-mutuo-acuerdo": { q: 7500, restricciones: true, nota: "Precio desde: sube si hay hijos o bienes que repartir." },
-  "pension-alimenticia-convenio-o-demanda": COT,
-  "identificacion-de-persona-o-de-tercero-jurisdiccion-voluntaria-notarial": 2500,
-  "rectificacion-de-partida-o-asiento-en-renap": 2500,
-  "declaracion-de-union-de-hecho-ante-notario": 3500,
-  "matrimonio-civil-ante-notario": 2500,
-  "permiso-de-trabajo-para-extranjeros-mintrab-y-residencia-migracion": { q: 3500, nota: "Precio desde, por persona." },
-  "autorizacion-notarial-para-salida-del-pais-de-menores": 1000,
+  // Los 16 servicios nuevos se publican con "Cotizar", sin monto (Pablo, 23 dic). Montos que tenía su hoja,
+  // por si después se fijan: Decreto 15-2026 Q2,500; asociación u ONG Q4,500; RGAE Q4,500; DIACO Q1,800;
+  // divorcio desde Q7,500; identificación Q2,500; rectificación Q2,500; unión de hecho Q3,500;
+  // matrimonio Q2,500; permiso de trabajo desde Q3,500 por persona; salida de menores Q1,000.
+  ...Object.fromEntries(SERVICIOS_COTIZAR.map((slug) => [slug, COT])),
 };
 Object.assign(PRECIOS, AJUSTES_3);
 

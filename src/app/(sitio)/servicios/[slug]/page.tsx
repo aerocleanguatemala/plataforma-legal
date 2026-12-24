@@ -12,6 +12,7 @@ import { checklist } from "@/lib/intake/logic";
 import { EXPLICACIONES } from "@/db/data/explicaciones";
 import { deliverablesFor } from "@/lib/intake/entregables";
 import { isNotarialService } from "@/lib/phases/templates";
+import { seCotiza } from "@/db/data/servicios-cotizar";
 
 export async function generateStaticParams() {
   const slugs = await getActiveSlugs();
@@ -38,11 +39,12 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
   if (!s) notFound();
   const intakeForm = formForService(s.slug);
   const costs = costsFor(s.slug);
+  const cotizar = seCotiza(s.slug);
 
   const flags = [
     s.requiresLawyerReview && "Revisión de abogado incluida",
-    s.requiresNotary && "Requiere intervención notarial",
-    s.requiresRegistry && "Requiere inscripción registral",
+    !cotizar && s.requiresNotary && "Requiere intervención notarial",
+    !cotizar && s.requiresRegistry && "Requiere inscripción registral",
   ].filter(Boolean) as string[];
 
   return (
@@ -82,11 +84,17 @@ async function ServiceDetail({ params }: { params: PageProps<"/servicios/[slug]"
             Ficha en borrador: contenido y precios pendientes de validación. No representa una oferta.
           </p>
         )}
+        {cotizar && !s.isDraft && (
+          <p className="mt-4 rounded-xl border border-line bg-paper p-3 text-sm">
+            <strong className="font-medium">Este servicio se cotiza según tu caso.</strong> Un abogado te contacta y te confirma el
+            precio, el plazo, los requisitos y los costos oficiales antes de que pagues.
+          </p>
+        )}
       </header>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <InfoList title="Qué incluye" items={s.scope} />
-        <InfoList title="Qué recibes" items={deliverablesFor(s.slug, s.deliverables)} />
+        <InfoList title={cotizar ? "Qué recibes (por confirmar)" : "Qué recibes"} items={deliverablesFor(s.slug, s.deliverables)} />
         <InfoList title="Qué necesitas" items={s.requirements} />
         <InfoList title="No incluye" items={s.excluded} muted />
       </div>

@@ -1,3 +1,4 @@
+import { SERVICIOS_COTIZAR } from "@/db/data/servicios-cotizar";
 import type { IntakeForm } from "../types";
 
 /**
@@ -8,24 +9,7 @@ export const contactoAbogado: IntakeForm = {
   id: "contacto-abogado",
   title: "Cuéntanos tu caso",
   callFirst: true,
-  services: [
-    "cumplimiento-del-decreto-15-2026-administradores-gerentes-y-beneficiario-final",
-    "constitucion-de-asociacion-civil-ong-o-fundacion",
-    "inscripcion-como-proveedor-del-estado-rgae",
-    "registro-sanitario-o-licencia-sanitaria-mspas",
-    "queja-ante-diaco-defensa-del-consumidor",
-    "titulacion-supletoria",
-    "regimen-de-propiedad-horizontal-condominios-y-edificios",
-    "proceso-sucesorio-extrajudicial-intestado-o-testamentario-ante-notario",
-    "divorcio-voluntario-mutuo-acuerdo",
-    "pension-alimenticia-convenio-o-demanda",
-    "identificacion-de-persona-o-de-tercero-jurisdiccion-voluntaria-notarial",
-    "rectificacion-de-partida-o-asiento-en-renap",
-    "declaracion-de-union-de-hecho-ante-notario",
-    "matrimonio-civil-ante-notario",
-    "permiso-de-trabajo-para-extranjeros-mintrab-y-residencia-migracion",
-    "autorizacion-notarial-para-salida-del-pais-de-menores",
-  ],
+  services: SERVICIOS_COTIZAR,
   summary: ["Tu nombre y cómo contactarte", "Una descripción breve de lo que necesitas", "El abogado te contacta primero y te dice qué documentos hacen falta"],
   steps: [
     {

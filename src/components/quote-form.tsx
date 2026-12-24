@@ -196,7 +196,7 @@ export function QuoteForm({
               : !priceConfirmed
                 ? "Solicitar cotización"
                 : quote.status === "custom"
-                  ? "Solicitar propuesta"
+                  ? "Cotizar"
                   : "Continuar"}
           </button>
           <p className="mt-2 text-center text-xs text-ink-soft">

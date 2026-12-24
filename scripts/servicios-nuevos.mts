@@ -6,6 +6,8 @@
  *    como borrador y con "precio por confirmar". No toca precios, textos ni estado de los existentes.
  * 4. Borra rubros y áreas que quedaron vacíos y ya no están en la hoja.
  * 5. Pone al día las entradas "¿Qué necesitas?" según src/db/data/needs.ts.
+ * 6. Pone los honorarios en los servicios que siguen en borrador.
+ * 7. Publica (quita el borrador) los servicios que se ofrecen con "Cotizar".
  * Se corre en la nube antes de compilar. Uso: npx tsx scripts/servicios-nuevos.mts
  */
 import { config } from "dotenv";
@@ -20,6 +22,7 @@ import { NEEDS } from "../src/db/data/needs";
 import { NOTA_HORA, NOTA_RESTRICCIONES, precioDe } from "../src/db/data/precios";
 import { RENAMED_SERVICES, RETIRED_SERVICES } from "../src/db/data/cambios-catalogo";
 import { RESUMENES } from "../src/db/data/resumenes";
+import { SERVICIOS_COTIZAR } from "../src/db/data/servicios-cotizar";
 
 const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
 const [header, ...lines] = readFileSync("src/db/data/catalogo-propuesto.tsv", "utf8").trim().split("\n");
@@ -149,5 +152,11 @@ for (const r of rows) {
   precios += res.count;
 }
 
-console.log(`Catálogo al día: ${added} servicios nuevos, ${moved} reacomodados, ${NEEDS.length} entradas por necesidad, ${textos} textos actualizados, ${precios} precios.`);
+// 7. Servicios que el fundador aprobó ofrecer con "Cotizar" (23 dic). Una sola vez: la nota interna evita volver a
+// publicar una ficha que la firma regresó a borrador desde el panel.
+const PUBLICADO = 'Publicado con "Cotizar" (23 dic).';
+const publicados = await sql`update services set is_draft = false, internal_notes = concat_ws(' ', nullif(internal_notes, ''), ${PUBLICADO}::text), updated_at = now()
+  where slug = any(${SERVICIOS_COTIZAR}) and is_draft and pricing_type = 'custom' and position(${PUBLICADO} in coalesce(internal_notes, '')) = 0`;
+
+console.log(`Catálogo al día: ${added} servicios nuevos, ${moved} reacomodados, ${NEEDS.length} entradas por necesidad, ${textos} textos actualizados, ${precios} precios, ${publicados.count} publicados.`);
 await sql.end();

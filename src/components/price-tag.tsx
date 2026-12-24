@@ -15,7 +15,7 @@ export function PriceTag({
     return <span className="text-sm font-medium text-ink-soft">Precio por confirmar</span>;
   }
   if (pricingType === "custom" || from === null) {
-    return <span className="text-sm font-medium text-ink">Cotización personalizada</span>;
+    return <span className="text-sm font-medium text-ink">Cotizar</span>;
   }
   return (
     <span className="text-sm text-ink-soft">
