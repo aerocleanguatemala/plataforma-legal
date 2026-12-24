@@ -6,6 +6,8 @@ import {
   type Quote,
 } from "./types";
 
+export { formatMoney } from "./money";
+
 /**
  * Motor de cotización. Función pura: misma entrada, mismo resultado.
  * Se usa en el navegador (precio en vivo) y en el servidor (precio que se guarda),
@@ -112,7 +114,7 @@ export function computeQuote(config: PricingConfig, answers: Answers): Quote {
   };
 }
 
-/** Precio "desde": el mínimo posible eligiendo la opción más barata de cada pregunta. */
+/** Precio "desde", SIN IVA: el mínimo posible eligiendo la opción más barata de cada pregunta. Se muestra "+ IVA", igual que los planes. */
 export function startingPrice(config: PricingConfig): number | null {
   if (config.type === "custom") return null;
   const answers: Answers = {};
@@ -133,17 +135,9 @@ export function startingPrice(config: PricingConfig): number | null {
     }
   }
   const quote = computeQuote(config, answers);
-  return quote.status === "priced" ? quote.total : null;
+  return quote.status === "priced" ? quote.total - quote.tax : null;
 }
 
 function sum(lines: PriceLine[]) {
   return lines.reduce((a, l) => a + l.amount, 0);
-}
-
-export function formatMoney(cents: number, currency: string) {
-  return new Intl.NumberFormat("es-GT", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 2,
-  }).format(cents / 100);
 }

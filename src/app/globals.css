@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --color-ink: #0f1729;
-  --color-ink-soft: #475069;
-  --color-line: #e4e7ee;
-  --color-paper: #f7f8fb;
-  --color-brand: #1d3fd8;
-  --color-brand-dark: #142c9c;
-  --color-brand-soft: #eef1fe;
-  --color-gold: #b08a3e;
+  /* Dirección "Lobby: madera y latón" (elegida por Pablo, 13 dic 2026): madera oscura, cobre y latón. */
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-marcellus), Georgia, serif;
+  --color-ink: #1d1813;
+  --color-ink-soft: #6a5f55;
+  --color-line: #e5ddd1;
+  --color-paper: #f3eee6;
+  --color-brand: #8a6a2f;
+  --color-brand-dark: #6b511f;
+  --color-brand-soft: #f1e8d6;
+  --color-gold: #c9a463;
 }
 
 html {
@@ -17,7 +19,7 @@ html {
 }
 
 body {
-  background: #ffffff;
+  background-color: #f7f3ec;
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
@@ -25,4 +27,35 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+/* Títulos con letra clásica (Marcellus solo tiene un grosor). */
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+/* Texturas inspiradas en las recepciones de hotel que mandó Pablo. */
+.tx-madera {
+  background-color: #24190f;
+  background-image:
+    radial-gradient(ellipse 34px 220px at 50% 0, rgba(255, 196, 120, 0.22), transparent 75%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.45)),
+    repeating-linear-gradient(90deg, #3a2819 0 15px, #2b1d12 15px 17px, #35241a 17px 32px, #1c130c 32px 34px);
+  background-size: 68px 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat-x, no-repeat, repeat;
+}
+/* Mármol crema pulido, como el piso de los lobbies. */
+.tx-travertino {
+  background-color: #f1e9dc;
+  background-image:
+    linear-gradient(180deg, rgba(255, 250, 240, 0.7), rgba(255, 250, 240, 0) 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600' viewBox='0 0 900 600'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-20 140 C 160 100 260 230 430 190 S 680 70 920 150' stroke='%23d9cbb4' stroke-width='1.6' opacity='.6'/%3E%3Cpath d='M-20 380 C 140 320 320 430 480 360 S 760 280 920 350' stroke='%23d2c2a8' stroke-width='1' opacity='.55'/%3E%3Cpath d='M620 -10 C 660 140 580 260 700 360 S 820 520 770 620' stroke='%23dccfba' stroke-width='1.4' opacity='.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%, 900px 600px;
+}
+/* Línea de luz cálida (LED indirecto). */
+.luz-led {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #f3d08a 12%, #ffe3a8 50%, #f3d08a 88%, transparent);
+  box-shadow: 0 0 14px 3px rgba(255, 200, 120, 0.55);
 }
