@@ -54,6 +54,16 @@ body {
   letter-spacing: 0.14em;
   font-weight: 400;
 }
+/* Las medidas van en em para que la línea crezca con la letra. */
+.logo-linea {
+  display: inline-block;
+  width: 0.03em;
+  min-width: 2px;
+  height: 0.8em;
+  margin: 0 0.26em 0 0.12em;
+  vertical-align: -0.05em;
+  background: var(--color-gold);
+}
 
 .sobre-negro [data-ejemplos] {
   color: rgb(255 255 255 / 0.7);
@@ -159,6 +169,12 @@ body {
 @media (min-aspect-ratio: 1/1) {
   .escena-portada .escena-texto {
     padding-bottom: 42vh;
+  }
+}
+/* En el teléfono el nombre va en la parte oscura del cielo, para que se vea la línea dorada. */
+@media (max-aspect-ratio: 3/4) {
+  .escena-portada .escena-texto {
+    padding-bottom: 36vh;
   }
 }
 @media (max-width: 760px) {

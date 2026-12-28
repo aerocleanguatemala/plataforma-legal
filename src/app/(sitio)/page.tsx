@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
-import { BRAND } from "@/lib/brand";
+import { Logo } from "@/components/logo";
 import { groupSlug } from "@/components/area-parts";
 import { Foto } from "@/components/foto";
 import { NeedGrid } from "@/components/need-grid";
@@ -53,7 +53,7 @@ export default async function Home() {
         <div>
           <div className="escena-foto"><Foto name="portada" alt="La Ciudad de Guatemala y sus volcanes al atardecer" priority /></div>
           <div className="escena-texto">
-            <h1 className="logo-portada">{BRAND}</h1>
+            <h1 className="logo-portada"><Logo className="" /></h1>
             <p>Servicios legales</p>
           </div>
         </div>
