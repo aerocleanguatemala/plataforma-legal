@@ -2,7 +2,7 @@ import Link from "next/link";
 import { fotoDe } from "@/db/data/portada";
 import { Foto } from "./foto";
 
-type RubroTile = { id: string; slug: string; name: string; description: string; count: number };
+type RubroTile = { id: string; slug: string; name: string; description: string };
 
 /** Cuadros con foto de las áreas del catálogo: al tocar uno se abren sus servicios en /areas/[slug]. */
 export function RubroGrid({ rubros }: { rubros: RubroTile[] }) {
@@ -15,7 +15,7 @@ export function RubroGrid({ rubros }: { rubros: RubroTile[] }) {
             <span className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/65 to-black/5" />
             <h3 className="titulo-marca text-xl font-normal!">{c.name}</h3>
             <p className="mt-3 leading-relaxed text-white/85">{c.description}</p>
-            <span className="mt-4 font-medium text-[#f0c67c]">Ver los {c.count} servicios <span className="inline-block transition group-hover:translate-x-1">›</span></span>
+            <span className="mt-4 font-medium text-[#f0c67c]">Ver servicios <span className="inline-block transition group-hover:translate-x-1">›</span></span>
           </Link>
         </li>
       ))}

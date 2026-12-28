@@ -73,7 +73,7 @@ async function AreaDetail({ params }: { params: PageProps<"/areas/[slug]">["para
       )}
 
         <section>
-          <h2 className="text-3xl sm:text-4xl">{c.slug === "resolucion-de-conflictos" ? "Todos los procesos" : `Los ${c.count} servicios`}</h2>
+          <h2 className="text-3xl sm:text-4xl">{c.slug === "resolucion-de-conflictos" ? "Todos los procesos" : "Nuestros servicios"}</h2>
           {c.areas.length > 1 && <p className="mt-2 text-lg text-ink-soft">Abre un tema para ver qué es cada servicio, cuánto tarda y cuánto cuesta.</p>}
           <GroupList rubroSlug={c.slug} groups={c.areas} />
         </section>

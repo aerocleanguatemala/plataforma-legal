@@ -30,7 +30,6 @@ const enlace = "inline-block py-2 text-lg font-medium text-[#f0c67c] hover:under
 
 export default async function Home() {
   const [catalog, needs, planList] = await Promise.all([getCatalog(), getNeeds(), plans()]);
-  const total = catalog.reduce((n, c) => n + c.count, 0);
   const capitulos = CAPITULOS.flatMap((c) => {
     const area = catalog.find((a) => a.slug === c.area);
     const tema = area?.areas.find((g) => g.slug === c.tema);
@@ -39,7 +38,6 @@ export default async function Home() {
     return [{
       ...c,
       href: tema ? `/areas/${area.slug}/${groupSlug(area.slug, tema.slug)}` : `/areas/${area.slug}`,
-      count: todos.length,
       servicios: c.destacados.map((s) => todos.find((x) => x.slug === s)).filter((s) => !!s),
     }];
   });
@@ -95,7 +93,7 @@ export default async function Home() {
                     </li>
                   ))}
                 </ul>
-                <Link href={c.href} className={`mt-2 ${enlace}`}>Ver los {c.count} servicios ›</Link>
+                <Link href={c.href} className={`mt-2 ${enlace}`}>Ver más servicios ›</Link>
               </div>
             </div>
           </div>
@@ -113,13 +111,13 @@ export default async function Home() {
                   <span className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/60 to-black/5" />
                   <h3 className="titulo-marca text-2xl">{c.name}</h3>
                   <p className="mt-3 leading-relaxed text-white/85">{c.description}</p>
-                  <span className="mt-4 font-medium text-[#f0c67c]">Ver los {c.count} servicios ›</span>
+                  <span className="mt-4 font-medium text-[#f0c67c]">Ver más servicios ›</span>
                 </Link>
               </li>
             ))}
           </ul>
           <p className="mt-10 text-center">
-            <Link href="/servicios" className={enlace}>Ver los {total} servicios por área ›</Link>
+            <Link href="/servicios" className={enlace}>Ver todas las áreas ›</Link>
           </p>
         </div>
       </section>

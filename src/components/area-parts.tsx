@@ -31,8 +31,7 @@ export function GroupList({ rubroSlug, groups }: { rubroSlug: string; groups: Gr
               <span className="block text-2xl leading-snug sm:text-3xl sm:font-light">{g.name}</span>
               <span className="mt-1 block text-ink-soft group-open/tema:hidden">{g.services.map((s) => s.name).join(" · ")}</span>
             </span>
-            <span className="flex shrink-0 items-center gap-4 text-ink-soft">
-              <span className="hidden sm:inline">{g.services.length} {g.services.length === 1 ? "servicio" : "servicios"}</span>
+            <span className="shrink-0">
               <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-paper text-2xl font-light text-ink transition group-open/tema:rotate-45">+</span>
             </span>
           </summary>
@@ -58,7 +57,7 @@ export function GroupTabs({ rubroSlug, groups, current }: { rubroSlug: string; g
             aria-current={active ? "page" : undefined}
             className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 ${active ? "bg-ink text-white" : "bg-paper hover:bg-line"}`}
           >
-            {g.name} <span className={active ? "text-white/70" : "text-ink-soft"}>{g.services.length}</span>
+            {g.name}
           </Link>
         );
       })}
