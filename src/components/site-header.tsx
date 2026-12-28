@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AccountLink } from "@/components/account-link";
 import { SearchButton } from "@/components/service-search";
 import { Logo } from "@/components/logo";
+import { CONTACT } from "@/lib/brand";
 
 const item = "whitespace-nowrap rounded-full px-2 py-2 text-white/85 hover:text-white sm:px-3";
 
@@ -38,6 +39,11 @@ export function SiteFooter() {
         <div>
           <p className="text-white"><Logo className="logo text-lg" /></p>
           <p className="mt-3 max-w-md">Todo lo legal de tu empresa, en un solo lugar. Los precios mostrados son indicativos: un abogado revisa cada solicitud antes de iniciar.</p>
+          <address className="mt-5 not-italic leading-relaxed">
+            <a href={CONTACT.address.map} target="_blank" rel="noopener noreferrer" className="hover:text-gold">
+              {CONTACT.address.street}<br />{CONTACT.address.building}<br />{CONTACT.address.city}
+            </a>
+          </address>
         </div>
         <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Pie de página">
           <Link href="/servicios" className="hover:text-gold">Servicios</Link>
