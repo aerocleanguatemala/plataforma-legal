@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Crea tu cuenta", robots: { index: fa
 export default function Page({ searchParams }: PageProps<"/registro">) {
   return (
     <div className="mx-auto max-w-md px-5 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Crea tu cuenta</h1>
+      <h1 className="text-4xl leading-tight sm:text-5xl">Crea tu cuenta</h1>
       <p className="mt-2 text-ink-soft">Para dar seguimiento a tus trámites y compartir documentos de forma segura.</p>
       <div className="mt-8">
         <Suspense>

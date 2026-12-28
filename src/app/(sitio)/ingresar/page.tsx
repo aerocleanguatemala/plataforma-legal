@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Ingresa a tu cuenta", robots: { inde
 export default function Page({ searchParams }: PageProps<"/ingresar">) {
   return (
     <div className="mx-auto max-w-md px-5 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Ingresa a tu cuenta</h1>
+      <h1 className="text-4xl leading-tight sm:text-5xl">Ingresa a tu cuenta</h1>
       <p className="mt-2 text-ink-soft">Da seguimiento a tus solicitudes y documentos.</p>
       <div className="mt-8">
         <Suspense>

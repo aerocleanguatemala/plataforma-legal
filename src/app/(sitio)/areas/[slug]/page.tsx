@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { getCatalog } from "@/lib/catalog";
 import { ServiceCard } from "@/components/service-card";
 import { RubroIcon } from "@/components/rubro-icon";
-import { AreaHeader, GroupGrid, OtherAreas } from "@/components/area-parts";
+import { GroupList, OtherAreas } from "@/components/area-parts";
+import { PageHero } from "@/components/page-hero";
+import { fotoDe } from "@/db/data/portada";
 import { CONFLICT_BRANCHES, CONFLICT_CHOICES } from "@/db/data/conflictos";
 import { RELATED_SERVICES } from "@/db/data/rubros";
 
@@ -33,27 +35,27 @@ async function AreaDetail({ params }: { params: PageProps<"/areas/[slug]">["para
   const c = catalog.find((x) => x.slug === slug);
   if (!c) notFound();
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10">
-      <nav className="text-sm text-ink-soft">
-        <Link href="/servicios" className="hover:text-ink">Servicios</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{c.name}</span>
-      </nav>
-
-      <AreaHeader slug={c.slug} name={c.name} description={c.description} />
-
+    <>
+      <PageHero
+        foto={fotoDe(c.slug)}
+        title={c.name}
+        description={c.description}
+        crumbs={[{ href: "/", label: "Inicio" }, { href: "/servicios", label: "Servicios" }]}
+        trust
+      />
+      <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
       {c.slug === "resolucion-de-conflictos" && (
-        <section className="mt-8 rounded-3xl bg-paper p-5 ring-1 ring-line sm:p-7">
-          <h2 className="text-xl font-semibold tracking-tight">¿Qué conflicto tienes?</h2>
+        <section className="mb-16 rounded-[28px] bg-paper p-6 sm:p-10">
+          <h2 className="text-3xl sm:text-4xl">¿Qué conflicto tienes?</h2>
           <p className="mt-1 text-ink-soft">Elige lo que más se parece. No necesitas saber el nombre legal: cuéntanos qué pasa y un abogado te dice cómo seguir.</p>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {CONFLICT_CHOICES.map((ch) => (
               <li key={ch.title}>
                 <Link
                   href={`/servicios/${ch.service}`}
-                  className="flex h-full items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-line transition hover:ring-brand/50 hover:shadow-sm"
+                  className="flex h-full items-start gap-3 rounded-3xl bg-white p-5 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/10"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
                     <RubroIcon slug={ch.icon} className="h-5 w-5" />
                   </span>
                   <span>
@@ -70,24 +72,15 @@ async function AreaDetail({ params }: { params: PageProps<"/areas/[slug]">["para
         </section>
       )}
 
-      {c.areas.length > 1 ? (
-        <section className="mt-10">
-          <h2 className="text-lg font-semibold tracking-tight">{c.slug === "resolucion-de-conflictos" ? "O busca por tipo de proceso" : "Elige un tema"}</h2>
-          <div className="mt-4">
-            <GroupGrid rubroSlug={c.slug} groups={c.areas} />
-          </div>
+        <section>
+          <h2 className="text-3xl sm:text-4xl">{c.slug === "resolucion-de-conflictos" ? "Todos los procesos" : "Nuestros servicios"}</h2>
+          {c.areas.length > 1 && <p className="mt-2 text-lg text-ink-soft">Abre un tema para ver qué es cada servicio, cuánto tarda y cuánto cuesta.</p>}
+          <GroupList rubroSlug={c.slug} groups={c.areas} />
         </section>
-      ) : (
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {c.areas[0]?.services.map((s) => (
-            <ServiceCard key={s.slug} {...s} />
-          ))}
-        </div>
-      )}
 
       {RELATED_SERVICES[c.slug] && (
-        <section className="mt-10">
-          <h2 className="text-lg font-semibold tracking-tight">{RELATED_SERVICES[c.slug].title}</h2>
+        <section className="mt-16">
+          <h2 className="text-3xl">{RELATED_SERVICES[c.slug].title}</h2>
           <p className="mt-1 text-sm text-ink-soft">{RELATED_SERVICES[c.slug].note}</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {RELATED_SERVICES[c.slug].slugs
@@ -101,6 +94,7 @@ async function AreaDetail({ params }: { params: PageProps<"/areas/[slug]">["para
       )}
 
       <OtherAreas catalog={catalog} current={c.slug} />
-    </div>
+      </div>
+    </>
   );
 }

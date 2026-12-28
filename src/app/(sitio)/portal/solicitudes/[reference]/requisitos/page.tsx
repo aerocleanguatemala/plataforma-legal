@@ -41,7 +41,7 @@ async function Requisitos({ params }: PageProps<"/portal/solicitudes/[reference]
       <Link href={`/portal/solicitudes/${reference}`} className="mt-4 inline-block text-sm text-brand hover:underline">
         ← Volver a la solicitud
       </Link>
-      <h1 className="mt-3 text-2xl font-semibold tracking-tight">{form.title}</h1>
+      <h1 className="mt-3 text-3xl leading-tight sm:text-4xl">{form.title}</h1>
       <p className="mt-1 text-sm text-ink-soft">
         {row.serviceName} · <span className="font-mono">{reference}</span>. Con estos datos el abogado puede empezar a trabajar. Se guarda en cada paso.
       </p>

@@ -1,4 +1,4 @@
-import { BRAND } from "@/lib/brand";
+import { Logo } from "@/components/logo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/(sitio)/cuenta/actions";
@@ -9,10 +9,10 @@ const link = "shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-white/85 ho
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <>
-      <header className="tx-madera sticky top-0 z-20 border-b border-gold/25 text-white">
+      <header className="sticky top-0 z-20 bg-[#161617] text-white">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-5">
           <Link href="/admin" className="flex shrink-0 items-center gap-2 font-semibold">
-            <span><span className="font-display tracking-[0.06em]">{BRAND}</span> <span className="font-normal text-white/60">Panel</span></span>
+            <span><Logo /> <span className="font-normal text-white/60">Panel</span></span>
           </Link>
           <nav aria-label="Panel" className="-mx-1 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-sm [scrollbar-width:none]">
             <Link href="/admin" className={link}>Solicitudes</Link>
@@ -26,7 +26,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           </Suspense>
         </div>
       </header>
-      <main className="flex-1 bg-[#f7f3ec] pb-16">{children}</main>
+      <main className="flex-1 bg-paper pb-16">{children}</main>
     </>
   );
 }

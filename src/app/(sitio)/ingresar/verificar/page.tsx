@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Verificación en dos pasos", robots:
 export default function Page({ searchParams }: PageProps<"/ingresar/verificar">) {
   return (
     <div className="mx-auto max-w-md px-5 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Verificación en dos pasos</h1>
+      <h1 className="text-4xl leading-tight sm:text-5xl">Verificación en dos pasos</h1>
       <p className="mt-2 text-ink-soft">Abre tu app autenticadora y escribe el código de 6 dígitos.</p>
       <div className="mt-8">
         <Suspense>

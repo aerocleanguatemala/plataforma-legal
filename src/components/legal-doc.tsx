@@ -6,7 +6,7 @@ import { planTermsHref } from "@/lib/subscriptions/terms-link";
 export function LegalDocPage({ doc, other }: { doc: LegalDoc; other: { href: string; label: string; article?: "la" | "los" } }) {
   return (
     <div className="mx-auto max-w-5xl px-5 py-14">
-      <h1 className="text-3xl font-semibold tracking-tight">{doc.title}</h1>
+      <h1 className="text-4xl leading-tight sm:text-6xl">{doc.title}</h1>
       <p className="mt-2 text-sm text-ink-soft">Última actualización: {LEGAL_UPDATED}</p>
       {LEGAL_DRAFT && (
         <p className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">

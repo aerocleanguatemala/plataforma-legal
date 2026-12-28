@@ -86,7 +86,7 @@ export function ServiceSearch({ className = "", inline = false, onNavigate }: { 
           if (showList) document.getElementById(`${id}-${active}`)?.click();
           else input.current?.focus();
         }}
-        className="flex items-center gap-3 rounded-sm border border-ink/25 bg-white pl-4 shadow-sm focus-within:border-brand focus-within:ring-1 focus-within:ring-brand"
+        className="flex items-center gap-3 overflow-hidden rounded-full border border-ink/20 bg-white pl-5 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand"
       >
         <Lupa className="h-5 w-5 shrink-0 text-brand" />
         <input
@@ -110,11 +110,11 @@ export function ServiceSearch({ className = "", inline = false, onNavigate }: { 
           enterKeyHint="search"
           className="min-w-0 flex-1 bg-transparent py-3.5 text-base outline-none! placeholder:text-ink-soft"
         />
-        <button className="self-stretch rounded-r-sm bg-ink px-4 text-sm font-medium text-white hover:bg-black sm:px-5">Buscar</button>
+        <button className="self-stretch bg-gold px-5 text-sm font-medium text-ink hover:brightness-110 sm:px-7">Buscar</button>
       </form>
 
       {!typed && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-ink-soft">
+        <p data-ejemplos className="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink-soft in-[.sobre-negro]:justify-center">
           Por ejemplo:
           {EJEMPLOS.map((t) => (
             <button
@@ -133,7 +133,7 @@ export function ServiceSearch({ className = "", inline = false, onNavigate }: { 
       )}
 
       {showPanel && (
-        <div className={inline ? "mt-3" : "absolute inset-x-0 top-full z-10 mt-2 max-h-[60vh] overflow-y-auto rounded-sm border border-line bg-white shadow-xl shadow-ink/10"}>
+        <div className={inline ? "mt-3" : "absolute inset-x-0 top-full z-10 mt-2 max-h-[60vh] overflow-y-auto rounded-3xl border border-line bg-white shadow-xl shadow-ink/10"}>
           <ul id={`${id}-list`} role="listbox" aria-label="Servicios encontrados" className="divide-y divide-line">
             {results.map((s, i) => (
               <li key={s.slug} role="presentation">
@@ -208,11 +208,11 @@ export function SearchButton({ className = "" }: { className?: string }) {
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
-        className="mx-auto mt-[8vh] max-h-[84vh] w-[min(42rem,calc(100vw-2rem))] overflow-y-auto rounded-sm bg-paper p-0 text-ink shadow-2xl backdrop:bg-black/60"
+        className="mx-auto mt-[8vh] max-h-[84vh] w-[min(42rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-paper p-0 text-ink shadow-2xl backdrop:bg-black/60"
       >
         <div className="p-4 sm:p-6">
           <div className="mb-3 flex items-center justify-between">
-            <p className="font-display text-xl">¿Qué necesitas?</p>
+            <p className="text-xl">¿Qué necesitas?</p>
             <button type="button" onClick={close} className="rounded-sm px-2 py-1 text-sm text-ink-soft hover:text-ink">Cerrar</button>
           </div>
           <ServiceSearch key={session} inline onNavigate={close} />

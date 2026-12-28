@@ -31,7 +31,7 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
   if (!v) {
     return (
       <>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight">Mi plan</h1>
+        <h1 className="mt-4 text-4xl leading-tight sm:text-5xl">Mi plan</h1>
         <p className="mt-4 rounded-2xl border border-dashed border-line p-10 text-center text-ink-soft">
           No tienes un plan. <Link href="/planes" className="font-medium text-brand">Ver planes</Link>
         </p>
@@ -42,7 +42,7 @@ async function Plan({ searchParams }: PageProps<"/portal/plan">) {
   const pay = v.sub.status === "solicitada" ? await paymentInfoForSubscription(v.sub.id) : null;
   return (
     <>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Mi plan</h1>
+      <h1 className="mt-4 text-4xl leading-tight sm:text-5xl">Mi plan</h1>
       {sp.pago === "ok" && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Recibimos tu pago. Tu plan ya está activo.</p>}
       {sp.nuevo === "1" && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Recibimos tu solicitud. Te contactaremos para acordar el pago y activar el plan.</p>}
       <PlanGastosAviso className="mt-4" />

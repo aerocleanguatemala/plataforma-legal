@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Elige una contraseña nueva", robots
 export default function Page({ searchParams }: PageProps<"/restablecer">) {
   return (
     <div className="mx-auto max-w-md px-5 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Elige una contraseña nueva</h1>
+      <h1 className="text-4xl leading-tight sm:text-5xl">Elige una contraseña nueva</h1>
       <div className="mt-8">
         <Suspense>
           <Content searchParams={searchParams} />

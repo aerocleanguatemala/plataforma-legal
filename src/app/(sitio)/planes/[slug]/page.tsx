@@ -30,7 +30,7 @@ async function Subscribe({ params }: PageProps<"/planes/[slug]">) {
   if (!plan || !plan.active) notFound();
   return (
     <>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">Plan {plan.name}</h1>
+      <h1 className="mt-3 text-4xl leading-tight sm:text-5xl">Plan {plan.name}</h1>
       <p className="mt-2 text-ink-soft">
         {plan.priceMonthly == null ? "Precio por confirmar" : `${formatMoney(plan.priceMonthly, plan.currency)} al mes + IVA`}.{" "}
         Un abogado te contactará para acordar la forma de pago. El plan empieza a contar cuando lo activemos.

@@ -26,18 +26,18 @@ async function NeedDetail({ params }: { params: PageProps<"/necesito/[slug]">["p
   const need = await getNeed((await params).slug);
   if (!need) notFound();
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10">
-      <Link href="/#necesito" className="text-sm text-ink-soft hover:text-ink">← ¿Qué necesitas?</Link>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">{need.title}</h1>
-      <p className="mt-3 max-w-2xl text-lg text-ink-soft">{need.description}</p>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+      <Link href="/#necesito" className="text-ink-soft hover:text-ink">‹ ¿Qué necesitas?</Link>
+      <h1 className="mt-5 max-w-4xl text-balance text-5xl leading-[1.08] sm:text-7xl">{need.title}</h1>
+      <p className="mt-5 max-w-2xl text-xl leading-relaxed text-ink-soft">{need.description}</p>
+      <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {need.services.map((s) => (
           <ServiceCard key={s.slug} {...s} />
         ))}
       </div>
       {need.extras.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-xl font-semibold tracking-tight">También te puede servir</h2>
+        <section className="mt-16">
+          <h2 className="text-3xl">También te puede servir</h2>
           <p className="mt-1 text-sm text-ink-soft">Servicios adicionales que puedes pedir junto con lo anterior o después.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {need.extras.map((s) => (
@@ -46,7 +46,7 @@ async function NeedDetail({ params }: { params: PageProps<"/necesito/[slug]">["p
           </div>
         </section>
       )}
-      <div className="mt-10 rounded-2xl bg-paper p-6 text-sm">
+      <div className="mt-12 rounded-[28px] bg-paper p-8 text-lg">
         <p className="font-medium">¿No sabes cuál elegir?</p>
         <p className="mt-1 text-ink-soft">
           Pide una consulta y un abogado te orienta.{" "}
