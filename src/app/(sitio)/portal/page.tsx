@@ -30,7 +30,7 @@ async function Portal() {
 
   return (
     <>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Hola, {user.name.split(" ")[0]}</h1>
+      <h1 className="mt-4 text-4xl leading-tight sm:text-5xl">Hola, {user.name.split(" ")[0]}</h1>
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <Stat label="Solicitudes activas" value={active.length} />
         <Stat label="Total de solicitudes" value={rows.length} />

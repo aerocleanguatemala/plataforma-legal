@@ -50,7 +50,7 @@ async function History() {
 
   return (
     <>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Mis documentos</h1>
+      <h1 className="mt-4 text-4xl leading-tight sm:text-5xl">Mis documentos</h1>
       <p className="mt-2 max-w-2xl text-ink-soft">
         Todo lo que has hecho con nosotros: qué pediste, qué pagaste y los documentos que te entregamos. Si pierdes alguno, aquí lo puedes volver a descargar.
       </p>

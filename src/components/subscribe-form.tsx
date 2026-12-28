@@ -33,7 +33,7 @@ export function SubscribeForm({ planId, plan, name, email }: { planId: string; p
         </span>
       </label>
       {state.error && <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{state.error}</p>}
-      <button disabled={pending} className="w-full rounded-sm bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
+      <button disabled={pending} className="w-full rounded-full bg-ink px-5 py-3 font-medium text-white hover:bg-black disabled:opacity-50">
         {pending ? "Enviando…" : "Pedir este plan"}
       </button>
     </form>

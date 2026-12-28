@@ -40,7 +40,7 @@ async function Confirmation({ params }: { params: PageProps<"/solicitud/[referen
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
       <div className="grid h-12 w-12 place-items-center rounded-full bg-emerald-50 text-xl text-emerald-700 ring-1 ring-emerald-200">✓</div>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight">Recibimos tu solicitud</h1>
+      <h1 className="mt-6 text-4xl leading-tight sm:text-5xl">Recibimos tu solicitud</h1>
       <p className="mt-3 text-ink-soft">
         Un abogado revisará tu información y te contactará por correo o WhatsApp. No se ha realizado ningún cobro todavía.
       </p>

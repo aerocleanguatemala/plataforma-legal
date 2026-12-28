@@ -35,7 +35,7 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/plan/[id]">) {
   return (
     <div className="mx-auto max-w-xl px-5 py-12">
       <p className="text-sm text-ink-soft">Plan mensual</p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight">{info.plan.name}</h1>
+      <h1 className="mt-1 text-4xl leading-tight sm:text-5xl">{info.plan.name}</h1>
       {sp.cancelado === "1" && (
         <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
           No se completó el pago. No se hizo ningún cobro; puedes intentarlo de nuevo.

@@ -35,7 +35,7 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/[reference]">) {
       <p className="text-sm text-ink-soft">
         Solicitud <span className="font-mono">{reference}</span>
       </p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight">{info.serviceName}</h1>
+      <h1 className="mt-1 text-4xl leading-tight sm:text-5xl">{info.serviceName}</h1>
 
       {sp.datos === "1" && info.due && (
         <p className="mt-5 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900 ring-1 ring-emerald-200">
@@ -54,7 +54,7 @@ async function Pay({ params, searchParams }: PageProps<"/pagar/[reference]">) {
           <p className="mt-1 text-ink-soft">
             Antes de pagar, completa los datos que necesita el abogado. Así empezamos a trabajar en cuanto pagues, sin idas y vueltas.
           </p>
-          <Link href={`/portal/solicitudes/${reference}/requisitos`} className="mt-3 inline-block rounded-sm bg-ink px-4 py-2 font-medium text-white">
+          <Link href={`/portal/solicitudes/${reference}/requisitos`} className="mt-3 inline-block rounded-full bg-ink px-4 py-2 font-medium text-white">
             Completar mis datos
           </Link>
         </div>

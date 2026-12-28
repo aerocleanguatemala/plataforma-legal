@@ -3,8 +3,8 @@ import Link from "next/link";
 /** Reglas de permanencia y cancelación de los planes (aprobadas por Pablo el 13 y el 21 dic). Detalle en /terminos#cancelacion-planes. */
 export function PlanCancelacionAviso({ className = "" }: { className?: string }) {
   return (
-    <div role="note" className={`rounded-xl bg-paper px-4 py-3 text-sm text-ink-soft ring-1 ring-line ${className}`}>
-      <p className="font-semibold text-ink">Permanencia y cancelación</p>
+    <div role="note" className={`rounded-3xl bg-paper p-6 leading-relaxed text-ink-soft ${className}`}>
+      <p className="text-xl text-ink">Permanencia y cancelación</p>
       <ul className="mt-1.5 list-disc space-y-1 pl-5">
         <li>Los planes con litigio tienen permanencia mínima de 12 meses.</li>
         <li>

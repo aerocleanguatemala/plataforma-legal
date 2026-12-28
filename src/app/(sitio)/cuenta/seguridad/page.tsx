@@ -12,7 +12,7 @@ export default function Page({ searchParams }: PageProps<"/cuenta/seguridad">) {
   return (
     <div className="mx-auto max-w-2xl px-5 py-14">
       <Link href="/portal" className="text-sm font-medium text-brand">← Mi cuenta</Link>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">Seguridad de tu cuenta</h1>
+      <h1 className="mt-3 text-4xl leading-tight sm:text-5xl">Seguridad de tu cuenta</h1>
       <section className="mt-8">
         <h2 className="text-xl font-semibold">Verificación en dos pasos</h2>
         <Suspense fallback={<p className="mt-4 text-ink-soft">Cargando…</p>}>
