@@ -1,0 +1,1 @@
+ALTER TABLE "need_services" ADD COLUMN "extra" boolean DEFAULT false NOT NULL;

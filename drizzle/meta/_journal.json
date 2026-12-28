@@ -22,6 +22,125 @@
       "when": 1796784309385,
       "tag": "0002_precio_mostrado",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796785341972,
+      "tag": "0003_cuentas_y_documentos",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796787251240,
+      "tag": "0004_panel_firma",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796788596348,
+      "tag": "0005_clientes",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796789023470,
+      "tag": "0006_plantillas",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796789740073,
+      "tag": "0007_suscripciones",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796790802478,
+      "tag": "0008_expedientes",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796791294763,
+      "tag": "0009_correos",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796794197551,
+      "tag": "0010_archivos_en_base",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796878284231,
+      "tag": "0011_requisitos",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797001487850,
+      "tag": "0012_pagos",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797010885805,
+      "tag": "0013_fases_y_anticipos",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797099865102,
+      "tag": "0014_firma_y_restricciones",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797100760620,
+      "tag": "0015_documentos_para_cliente",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797115785951,
+      "tag": "0016_creditos_anuales_y_contacto",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797125557667,
+      "tag": "0017_necesidades_adicionales",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797177912971,
+      "tag": "0018_aceptacion_terminos",
+        "breakpoints": true
+      },
+      {
+      "idx": 19,
+      "version": "7",
+      "when": 1797895000000,
+      "tag": "0019_cancelacion_planes",
+      "breakpoints": true
     }
   ]
 }

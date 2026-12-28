@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { asc, desc, eq, and } from "drizzle-orm";
 import { db, services, serviceAreas, serviceCategories, auditLog } from "@/db";
-import { requireAdmin } from "@/lib/admin-session";
+import { requireStaff } from "@/lib/staff";
 import { pricingConfigSchema } from "@/lib/quote/types";
 import { ServiceEditor } from "./service-editor";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Panel · Editar servicio", robots: {
 
 export default function Page({ params }: PageProps<"/admin/servicios/[id]">) {
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-5 py-8">
       <Link href="/admin/servicios" className="text-sm text-ink-soft hover:text-ink">← Servicios y precios</Link>
       <Suspense fallback={<p className="mt-8 text-ink-soft">Cargando…</p>}>
         <Editor params={params} />
@@ -22,7 +22,7 @@ export default function Page({ params }: PageProps<"/admin/servicios/[id]">) {
 }
 
 async function Editor({ params }: { params: PageProps<"/admin/servicios/[id]">["params"] }) {
-  await requireAdmin();
+  await requireStaff("/admin/servicios", { adminOnly: true });
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
 
